@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { SurfaceCard, ModalConfirmacion } from '@/components/comunes';
+import { DialogoTrasladoSucursal } from './dialogo-traslado-sucursal';
 import {
   CreditCard,
   Coins,
@@ -67,6 +68,10 @@ interface POSDialogsProps {
     alertaEliminarItemAbierta: boolean;
     itemParaEliminar: { item: any; index: number } | null;
     procesandoEliminarItem: boolean;
+    sucursalId?: string | null;
+    dialogoTrasladoSucursalAbierto?: boolean;
+    ventaParaTrasladoSucursal?: Venta | null;
+    procesandoTrasladoSucursal?: boolean;
   };
   actions: {
     setDialogoPagoAbierto: (val: boolean) => void;
@@ -91,6 +96,8 @@ interface POSDialogsProps {
     confirmarConsumoInterno: () => void;
     setAlertaEliminarItemAbierta: (val: boolean) => void;
     confirmarEliminarItem: () => void;
+    setDialogoTrasladoSucursalAbierto?: (val: boolean) => void;
+    manejarConfirmarTrasladoSucursal?: (params: any) => Promise<void> | void;
   };
   refs: {
     abonoInputRef: React.RefObject<HTMLInputElement | null>;
@@ -776,6 +783,18 @@ export function POSDialogs({ state, actions, refs }: POSDialogsProps) {
           )}
         </div>
       </ModalConfirmacion>
+
+      {/* Traslado de Cuenta entre Sucursales */}
+      {actions.setDialogoTrasladoSucursalAbierto && actions.manejarConfirmarTrasladoSucursal && state.sucursalId && (
+        <DialogoTrasladoSucursal
+          open={Boolean(state.dialogoTrasladoSucursalAbierto)}
+          onOpenChange={actions.setDialogoTrasladoSucursalAbierto}
+          venta={state.ventaParaTrasladoSucursal ?? null}
+          sucursalActualId={state.sucursalId}
+          procesando={Boolean(state.procesandoTrasladoSucursal)}
+          onConfirmar={actions.manejarConfirmarTrasladoSucursal}
+        />
+      )}
     </>
   );
 }

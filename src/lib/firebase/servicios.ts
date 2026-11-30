@@ -35,3 +35,4 @@ export * from './servicios/suscripciones';
 export * from './servicios/pagos-suscripcion';
 export * from './servicios/auditoria';
 export * from './servicios/traslados';
+export * from './servicios/traslados-cuentas';

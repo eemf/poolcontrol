@@ -12,9 +12,229 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
+    build: 262,
+    fecha: "2026-11-28",
+    estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b262",
+    descripcion: "Corregido reinicio inesperado de la cantidad al seleccionar producto en Nuevo Traslado.",
+    cambios: [
+      "Traslados (`nuevo-traslado-dialog.tsx`): Eliminado el reinicio `setCantidadInput('1')` dentro del `useEffect` de selección de producto para respetar la cantidad ingresada previamente (igual que en Compras y POS)."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 261,
+    fecha: "2026-11-28",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b261",
+    descripcion: "Indicador acumuladoMonedasTraslado en generales, barra superior y reinicio en Cuadre de Tragamonedas.",
+    cambios: [
+      "Modelo y Generales (`tipos.ts`, `utils.ts`, `cierre-caja.ts`): Agregado `acumuladoMonedasTraslado` en `generales/actual`, preservándolo entre cierres de caja diarios al igual que `acumuladoMonedasTarjeta`.",
+      "Traslados (`traslados-cuentas.ts`): Al trasladar una cuenta con monedas locales, acumula automáticamente ese monto en `acumuladoMonedasTraslado` de la sucursal origen.",
+      "Barra superior (`header.tsx`): Muestra `+ Q{monto} Trasl.` en tono violeta junto a `Créd` y `Tarj.` cuando hay monedas trasladadas acumuladas.",
+      "Cuadre de Tragamonedas (`cuadre-tragamonedas.ts`): Reinicia `acumuladoMonedasTraslado: 0` al ejecutar el cuadre de tragamonedas."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 260,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b260",
+    descripcion: "Descuento inmediato de totalMonedasCredito al trasladar cuentas y aislamiento de caja de tragamonedas en sucursal destino.",
+    cambios: [
+      "Traslados (`traslados-cuentas.ts`): Al trasladar una cuenta en estado `credito` con monedas locales, se descuenta inmediatamente ese saldo de `totalMonedasCredito` en la sucursal origen.",
+      "Protección de tragamonedas en destino (`pagos.ts`, `ventas.ts`): Los ítems con `esTrasladoCuenta` jamás modifican `totalMonedasCredito` ni `totalVentasMonedas` en la sucursal destino (contabilizándose en caja general para compensarse con el Egreso por Traslado de Cuentas en Cuadre Semanal), y `sincronizarContadorCredito` excluye cuentas trasladadas."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 259,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b259",
+    descripcion: "Actualización inmediata de datos en vista móvil tras procesar Cuadre Semanal o Cuadre Mensual.",
+    cambios: [
+      "Cuadre Semanal y Mensual (`use-cuadre-semanal.ts`, `use-cuadre-mensual.ts`, `page.tsx`): Se evita el cierre prematuro del modal de confirmación antes de completar la transacción (`e.preventDefault()`), se fuerza la re-suscripción fresca de consultas Firestore (`refreshKey` + `router.refresh()`) y se desplaza suavemente al inicio de la página al finalizar."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 258,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b258",
+    descripcion: "Sincronización inmediata de todos los pagos/abonos de traslados en Cuadres Semanales y prioridad a traslados en Abono General.",
+    cambios: [
+      "Pagos (`pagos.ts`): Integrada la sincronización transaccional con `traslados_cuentas` en `registrarAbonoGeneral`, `procesarPagoUnificado` y `liquidarVentaACredito` (además de `registrarAbonoACuenta` y `procesarPagoVenta`), actualizando el monto pendiente si el traslado aún no se cuadra o generando un nuevo pendiente por la diferencia si ya fue liquidado en un Cuadre Semanal previo.",
+      "Abono General (`pagos.ts`): Las cuentas e ítems trasladados de otras sucursales ahora tienen prioridad absoluta al distribuir un abono general en cascada."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 257,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b257",
+    descripcion: "Ajustes de visualización de traslados en POS: insignia de sucursal origen en cuenta trasladada y resumen unificado en Crédito.",
+    cambios: [
+      "POS (`pos-accounts.tsx`): Ocultado el bloque superior de `Traslado de Cuentas` en la pestaña `Pendientes`.",
+      "POS (`pos-accounts.tsx`): Unificado en una sola tarjeta compacta `Total Cuentas a Crédito` + `Traslado de Cuentas` dentro de la pestaña `Crédito`.",
+      "POS (`pos-accounts.tsx`): Agregada la insignia violeta `Traslado • [Sucursal Origen]` directamente sobre las cuentas trasladadas (sin repetirla en cuentas pendientes locales que ya muestran el desglose)."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 256,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b256",
+    descripcion: "Corrección integral en Flujo de Monedas (despachos a cuenta, premios parciales, pagos con tarjeta y apertura en 0).",
+    cambios: [
+      "Monitoreo Integral (`use-monitoreo-integral.ts`, `page.tsx`): Habilitada la consulta de `historial_inventario` también en la pestaña `Flujo de Monedas` para reflejar los despachos de monedas a cuentas (`-N` sin efectivo), devoluciones/anulaciones (`+N` sin efectivo) y ajustes manuales, manteniendo los cobros/abonos como `+Q` sin salida de stock.",
+      "Premios parciales y Tarjeta (`use-monitoreo-integral.ts`): Los premios parciales suman al stock solo `metadata.montoSumadoExistencia` (lo realmente entregado en monedas) y los pagos con tarjeta no se suman al efectivo físico de monedas.",
+      "Cierre de Caja (`cierre-caja.ts`): Corregido `existenciaAlInicio` usando `??` en lugar de `||` para respetar correctamente turnos iniciados en `0` monedas."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 255,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b255",
+    descripcion: "Restaurado el historial de las últimas 5 compras cronológicas del proveedor en Nueva Compra.",
+    cambios: [
+      "Historial de precios (`purchase-modal.tsx`): Muestra nuevamente los precios de las últimas 5 compras cronológicas del producto con ese proveedor (sin deduplicar por precio y en formato `Q0.00`), manteniendo la carga histórica completa de compras del proveedor."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 254,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b254",
+    descripcion: "Historial completo de precios distintos por proveedor en Nueva Compra.",
+    cambios: [
+      "Compras (`use-compras.ts`, `page.tsx`): Agregada consulta bajo demanda (`historialProveedorQuery`) de compras históricas del proveedor seleccionado (incluyendo compras ya liquidadas/pagadas) mientras el modal está abierto.",
+      "Historial de precios (`purchase-modal.tsx`): Muestra hasta 6 precios distintos registrados para el producto con ese proveedor (conservando la fecha más reciente de cada precio) y respetando decimales exactos cuando aplican."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 254,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b253",
+    descripcion: "Eliminación rápida de proveedores desde el selector de Nueva Compra (igual que en POS).",
+    cambios: [
+      "Compras (`purchase-modal.tsx`, `use-compras.ts`, `page.tsx`): Habilitado el botón de borrado rápido (`onOptionAction`) en el `AutocompleteInput` de proveedores con `ModalConfirmacion` destructivo, sincronizando la selección activa si se elimina el proveedor seleccionado."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 253,
+    fecha: "2026-11-27",
+    estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b254",
+    descripcion: "Historial completo de precios distintos por proveedor en Nueva Compra.",
+    cambios: [
+      "Compras (`use-compras.ts`, `page.tsx`): Agregada consulta bajo demanda (`historialProveedorQuery`) de compras históricas del proveedor seleccionado (incluyendo compras ya liquidadas/pagadas) mientras el modal está abierto.",
+      "Historial de precios (`purchase-modal.tsx`): Muestra hasta 6 precios distintos registrados para el producto con ese proveedor (conservando la fecha más reciente de cada precio) y respetando decimales exactos cuando aplican."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 253,
+    fecha: "2026-11-27",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b253",
+    descripcion: "Eliminación rápida de proveedores desde el selector de Nueva Compra (igual que en POS).",
+    cambios: [
+      "Compras (`purchase-modal.tsx`, `use-compras.ts`, `page.tsx`): Habilitado el botón de borrado rápido (`onOptionAction`) en el `AutocompleteInput` de proveedores con `ModalConfirmacion` destructivo, sincronizando la selección activa si se elimina el proveedor seleccionado."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 252,
+    fecha: "2026-11-23",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b252",
+    descripcion: "Preservación completa del historial de consumos y pagos en cuentas trasladadas sin afectar inventario de la sucursal destino.",
+    cambios: [
+      "Traslados (`traslados-cuentas.ts`): Se copian todos los ítems de la venta origen (pagados, parcialmente pagados y pendientes) conservando su `subtotal`, `saldo`, `pagadoEfectivo`, `pagadoTarjeta` y `estado` exacto como referencia, manteniendo únicamente el saldo pendiente por cobrar.",
+      "Protección de inventario (`ventas.ts` y `traslados-cuentas.ts`): Se omiten `ingredientesConsumidos` en ítems trasladados y se protege `guardarVentaYActualizarStock` y `eliminarProductoDeVenta` para que ítems con `esTrasladoCuenta` nunca modifiquen el stock de la sucursal destino."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 251,
+    fecha: "2026-11-22",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b251",
+    descripcion: "Ajuste visual en tarjetas de cuentas: eliminación del badge de traslado y nuevo color violeta para Traslado de cuentas.",
+    cambios: [
+      "POS (`pos-accounts.tsx`): Eliminado el badge `Traslado • [Sucursal]` del encabezado de la cuenta y actualizado el texto, ícono y monto de `Traslado de cuentas` a tono violeta (`text-violet-300` / `text-violet-400`) para diferenciarlo claramente del saldo pendiente (`sky`), crédito (`amber`) y total (`emerald`)."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 250,
+    fecha: "2026-11-22",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b250",
+    descripcion: "Mejoras en traslado de cuentas: creación como crédito, insignia unificada en cuentas pendientes y preservación de detalle exacto de consumos.",
+    cambios: [
+      "Traslados (`traslados-cuentas.ts`): Las cuentas nuevas trasladadas se crean ahora con estado `credito` (`fueCredito: true`) para no duplicar cuentas pendientes del mismo cliente.",
+      "Detalle exacto (`traslados-cuentas.ts`): Copia todos los ítems pendientes de `ventaOrigen.detalles` (productos, tiempos de mesa, cantidades y saldos) manteniendo la trazabilidad inter-sucursal.",
+      "POS (`pos-accounts.tsx` y `dialogo-traslado-sucursal.tsx`): Muestra el resumen `Traslado de Cuentas` en Pendientes y Crédito, e integra la insignia `Traslado` y desglose `Traslado de cuentas` cuando el cliente tiene cuenta abierta."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 249,
+    fecha: "2026-11-22",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b249",
+    descripcion: "Añadidas reglas de seguridad de Firestore para traslados_cuentas.",
+    cambios: [
+      "Reglas Firestore (`firestore.rules`): Habilitado `read, create, update` para usuarios autenticados y `delete` para SuperAdmin en `traslados_cuentas/{trasladoId}`."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 248,
+    fecha: "2026-11-22",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b248",
+    descripcion: "Traslado de cuentas entre sucursales con selección de cliente destino y liquidación exclusiva en Cuadre Semanal.",
+    cambios: [
+      "Permisos y Tipos (`permisos.ts`, `tipos.ts`): Añadido permiso asignable por rol `ventas.trasladar_sucursal` y modelo `TrasladoCuentaInterSucursal`.",
+      "Servicios Firestore (`traslados-cuentas.ts`, `pagos.ts`, `cuadre-semanal.ts`): Transacción atómica para trasladar saldo a cliente/cuenta existente o nueva en sucursal destino, sincronización automática de abonos/pagos en destino y liquidación como Ingreso/Egreso en Cuadre Semanal.",
+      "POS y Cuadre Semanal (`dialogo-traslado-sucursal.tsx`, `pos-accounts.tsx`, `use-ventas.ts`, `lista-traslados-cuentas.tsx`, `use-cuadre-semanal.ts`): Insignia `Traslado` en Cuentas Pendientes, ítem de resumen `Traslado de Cuentas` con su total general y secciones de Ingreso/Egreso por traslados de cuentas en Cuadre Semanal."
+    ]
+  },
+  {
+    version: "2.0.0",
     build: 247,
     fecha: "2026-11-21",
-    estado: "publicada_actual",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b247",
     descripcion: "Conversión global de tamaños de texto fijos (px) a rem para escalado uniforme por usuario.",

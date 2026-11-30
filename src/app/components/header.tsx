@@ -75,6 +75,7 @@ function CashDisplay({ features }: { features?: { [key: string]: boolean } }) {
         monedasIniciales = 0,
         totalMonedasCredito = 0,
         acumuladoMonedasTarjeta = 0,
+        acumuladoMonedasTraslado = 0,
     } = estadoCaja || {};
     
     const totalEfectivo = (estadoCaja?.efectivoInicial || 0) + (estadoCaja?.totalEfectivo || 0) + (estadoCaja?.totalMesas || 0);
@@ -125,6 +126,9 @@ function CashDisplay({ features }: { features?: { [key: string]: boolean } }) {
                             )}
                             {acumuladoMonedasTarjeta > 0 && (
                                 <span className="ml-1 text-indigo-400">+ Q{acumuladoMonedasTarjeta.toFixed(0)} Tarj.</span>
+                            )}
+                            {acumuladoMonedasTraslado > 0 && (
+                                <span className="ml-1 text-violet-400">+ Q{acumuladoMonedasTraslado.toFixed(0)} Trasl.</span>
                             )}
                         </div>
                     </div>

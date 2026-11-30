@@ -75,6 +75,7 @@ export const getFullGenerales = (data: Partial<Generales> | undefined): Generale
         monedasTurnoAbierto: data?.monedasTurnoAbierto ?? data?.monedasIniciales ?? 0,
         efectivoAcumuladoMonedas: data?.efectivoAcumuladoMonedas ?? 0,
         acumuladoMonedasTarjeta: data?.acumuladoMonedasTarjeta ?? 0,
+        acumuladoMonedasTraslado: data?.acumuladoMonedasTraslado ?? 0,
         totalMonedasCredito: data?.totalMonedasCredito ?? 0,
         totalMonedasTarjeta: data?.totalMonedasTarjeta ?? 0,
         fechacuadretragamonedas: data?.fechacuadretragamonedas ?? Timestamp.now(),

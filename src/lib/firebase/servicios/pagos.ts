@@ -1,6 +1,6 @@
 'use client';
 import { doc, runTransaction, Timestamp, Firestore, increment, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
-import type { Venta, DetalleVenta, Pago, Cliente, Generales } from '@/lib/tipos';
+import type { Venta, DetalleVenta, Pago, Cliente, Generales, TrasladoCuentaInterSucursal } from '@/lib/tipos';
 import { validarSucursal } from './utils';
 import { registrarAuditoria } from './auditoria';
 
@@ -12,6 +12,45 @@ const esAlquilerMesa = (idProducto: string, nombre: string) =>
     idProducto.startsWith('division-mesa-') ||
     nombre.includes('Mesa #') ||
     nombre.includes('Consola #');
+
+const esVentaConTraslado = (venta?: Venta | null) =>
+    Boolean(venta?.esTrasladoCuenta || venta?.detalles?.some((d) => d.esTrasladoCuenta));
+
+const obtenerIdsTrasladosDeVentas = (ventas: (Venta | null | undefined)[]): string[] => {
+    const ids = new Set<string>();
+    for (const v of ventas) {
+        if (!v) continue;
+        if (v.trasladoCuentaId) ids.add(v.trasladoCuentaId);
+        for (const d of v.detalles || []) {
+            if (d.esTrasladoCuenta && d.trasladoCuentaId) {
+                ids.add(d.trasladoCuentaId);
+            }
+        }
+    }
+    return Array.from(ids);
+};
+
+const aplicarActualizacionTraslados = (
+    transaction: any,
+    trasladosSnaps: any[],
+    montosPorTraslado: Map<string, number>
+) => {
+    trasladosSnaps.forEach((snap) => {
+        if (!snap?.exists()) return;
+        const montoPagadoAhora = montosPorTraslado.get(snap.id) || 0;
+        if (montoPagadoAhora <= 0.001) return;
+        const tData = snap.data() as TrasladoCuentaInterSucursal;
+        const nuevoPagado = (tData.montoPagadoEnDestino || 0) + montoPagadoAhora;
+        const esTotal = nuevoPagado >= (tData.montoTrasladado || 0) - 0.01;
+        transaction.update(snap.ref, {
+            montoPagadoEnDestino: nuevoPagado,
+            estadoCobro: esTotal ? 'pagado_total' : 'pagado_parcial',
+            estadoIngresoOrigen: 'pendiente',
+            estadoEgresoDestino: 'pendiente',
+            fechaUltimoPago: Timestamp.now(),
+        });
+    });
+};
 
 /**
  * Registra un abono parcial a una cuenta abierta (Pendiente o Crédito).
@@ -63,8 +102,10 @@ export async function registrarAbonoACuenta(
         const aplicarAbono = (detalle: DetalleVenta) => {
             if (abonoRestante <= 0) return detalle;
             const montoAAplicar = Math.min(detalle.saldo, abonoRestante);
+            const esItemTraslado = Boolean(detalle.esTrasladoCuenta || venta.esTrasladoCuenta);
             
-            if (detalle.esVirtual) abonoAplicadoAMonedas += montoAAplicar;
+            if (esItemTraslado) abonoAplicadoAOtros += montoAAplicar;
+            else if (detalle.esVirtual) abonoAplicadoAMonedas += montoAAplicar;
             else if (esAlquilerMesa(detalle.idProducto, detalle.nombreProducto)) abonoAplicadoAMesas += montoAAplicar;
             else abonoAplicadoAOtros += montoAAplicar;
 
@@ -112,11 +153,46 @@ export async function registrarAbonoACuenta(
         const detallesFinales = detallesOriginales.map(original => detallesActualizadosMap.get(original.idDetalle) || original);
         const nuevoSaldoTotal = detallesFinales.reduce((acc, item) => acc + item.saldo, 0);
         const ventaFinalizada = nuevoSaldoTotal < 0.01;
+        const nuevoMontoTrasladoPendiente = detallesFinales
+            .filter(d => d.esTrasladoCuenta)
+            .reduce((acc, d) => acc + (d.saldo || 0), 0);
+
+        // Sincronizar pagos sobre ítems provenientes de traslados entre sucursales
+        const montosPorTraslado = new Map<string, number>();
+        itemsSaldados.forEach(it => {
+            const detOrig = detallesOriginales.find(d => d.idDetalle === it.idDetalle);
+            if (detOrig?.esTrasladoCuenta && detOrig.trasladoCuentaId && it.montoAplicado > 0) {
+                montosPorTraslado.set(
+                    detOrig.trasladoCuentaId,
+                    (montosPorTraslado.get(detOrig.trasladoCuentaId) || 0) + it.montoAplicado
+                );
+            }
+        });
+        const trasladosSnaps = await Promise.all(
+            Array.from(montosPorTraslado.keys()).map(tId =>
+                transaction.get(doc(firestore, 'traslados_cuentas', tId))
+            )
+        );
 
         transaction.update(ventaRef, {
             saldo: nuevoSaldoTotal,
             detalles: detallesFinales,
             estado: ventaFinalizada ? 'Pagada' : venta.estado,
+            ...(venta.esTrasladoCuenta ? { montoTrasladoPendiente: nuevoMontoTrasladoPendiente } : {}),
+        });
+
+        trasladosSnaps.forEach(snap => {
+            if (!snap.exists()) return;
+            const tData = snap.data() as TrasladoCuentaInterSucursal;
+            const abonado = montosPorTraslado.get(snap.id) || 0;
+            const nuevoPagado = (tData.montoPagadoEnDestino || 0) + abonado;
+            const completamentePagado = nuevoPagado >= (tData.montoTrasladado || 0) - 0.01;
+            transaction.update(snap.ref, {
+                montoPagadoEnDestino: nuevoPagado,
+                estadoCobro: completamentePagado ? 'pagado' : 'parcial',
+                estadoIngresoOrigen: 'pendiente',
+                estadoEgresoDestino: 'pendiente',
+            });
         });
 
         // Actualizar contadores globales de ingresos
@@ -216,15 +292,18 @@ export async function procesarPagoVenta(
                 });
 
                 const esMesa = esAlquilerMesa(detalle.idProducto, detalle.nombreProducto);
+                const esItemTraslado = Boolean(detalle.esTrasladoCuenta || ventaActual.esTrasladoCuenta);
 
                 if (metodoDePago === 'Tarjeta') {
-                    if (detalle.esVirtual) totalPagoTarjetaMonedas += montoAPagar;
+                    if (esItemTraslado) totalPagoTarjetaConsumo += montoAPagar;
+                    else if (detalle.esVirtual) totalPagoTarjetaMonedas += montoAPagar;
                     else if (esMesa) totalPagoTarjetaMesas += montoAPagar;
                     else totalPagoTarjetaConsumo += montoAPagar;
                     
                     return { ...detalle, estado: 'Pagada', saldo: 0, pagadoTarjeta: (detalle.pagadoTarjeta || 0) + montoAPagar, metodoPago: (detalle.pagadoEfectivo > 0 ? 'Mixto' : 'Tarjeta') };
                 } else {
-                    if (detalle.esVirtual) totalPagoEfectivoMonedas += montoAPagar;
+                    if (esItemTraslado) totalPagoEfectivoConsumo += montoAPagar;
+                    else if (detalle.esVirtual) totalPagoEfectivoMonedas += montoAPagar;
                     else if (esMesa) totalPagoEfectivoMesas += montoAPagar;
                     else totalPagoEfectivoConsumo += montoAPagar;
                     
@@ -235,10 +314,45 @@ export async function procesarPagoVenta(
         });
 
         const nuevoSaldoActual = nuevosDetallesActual.reduce((acc, item) => acc + item.saldo, 0);
+        const nuevoMontoTrasladoPendiente = nuevosDetallesActual
+            .filter(d => d.esTrasladoCuenta)
+            .reduce((acc, d) => acc + (d.saldo || 0), 0);
+
+        const montosPorTraslado = new Map<string, number>();
+        resumenSaldados.forEach(it => {
+            const detOrig = ventaActual.detalles.find(d => d.idDetalle === it.idDetalle);
+            if (detOrig?.esTrasladoCuenta && detOrig.trasladoCuentaId && it.montoAplicado > 0) {
+                montosPorTraslado.set(
+                    detOrig.trasladoCuentaId,
+                    (montosPorTraslado.get(detOrig.trasladoCuentaId) || 0) + it.montoAplicado
+                );
+            }
+        });
+        const trasladosSnaps = await Promise.all(
+            Array.from(montosPorTraslado.keys()).map(tId =>
+                transaction.get(doc(firestore, 'traslados_cuentas', tId))
+            )
+        );
+
         transaction.update(ventaRef, { 
             detalles: nuevosDetallesActual, 
             saldo: nuevoSaldoActual, 
-            estado: nuevoSaldoActual < 0.01 ? 'Pagada' : ventaActual.estado 
+            estado: nuevoSaldoActual < 0.01 ? 'Pagada' : ventaActual.estado,
+            ...(ventaActual.esTrasladoCuenta ? { montoTrasladoPendiente: nuevoMontoTrasladoPendiente } : {}),
+        });
+
+        trasladosSnaps.forEach(snap => {
+            if (!snap.exists()) return;
+            const tData = snap.data() as TrasladoCuentaInterSucursal;
+            const abonado = montosPorTraslado.get(snap.id) || 0;
+            const nuevoPagado = (tData.montoPagadoEnDestino || 0) + abonado;
+            const completamentePagado = nuevoPagado >= (tData.montoTrasladado || 0) - 0.01;
+            transaction.update(snap.ref, {
+                montoPagadoEnDestino: nuevoPagado,
+                estadoCobro: completamentePagado ? 'pagado' : 'parcial',
+                estadoIngresoOrigen: 'pendiente',
+                estadoEgresoDestino: 'pendiente',
+            });
         });
         
         // --- ACTUALIZAR GENERALES ---
@@ -348,7 +462,9 @@ export async function pasarVentaACredito(firestore: Firestore, sucursalId: strin
         if (!ventaDoc.exists()) throw new Error("La venta a mover a crédito no existe.");
         
         const venta = ventaDoc.data() as Venta;
-        const saldoMonedas = venta.detalles.filter(d => d.esVirtual).reduce((acc, item) => acc + item.saldo, 0);
+        const saldoMonedas = venta.detalles
+            .filter(d => d.esVirtual && !d.esTrasladoCuenta && !venta.esTrasladoCuenta)
+            .reduce((acc, item) => acc + item.saldo, 0);
 
         if (saldoMonedas > 0) {
             transaction.update(generalesRef, {
@@ -390,7 +506,7 @@ export async function liquidarVentaACredito(firestore: Firestore, sucursalId: st
         
         const [ventaSnap, generalesSnap, corrPagosSnap] = await Promise.all([
           transaction.get(ventaRef),
-          transaction.get(generalesSnap),
+          transaction.get(generalesRef),
           transaction.get(correlativoPagosRef)
         ]);
 
@@ -398,13 +514,32 @@ export async function liquidarVentaACredito(firestore: Firestore, sucursalId: st
         
         const venta = ventaSnap.data() as Venta;
         
-        // Calcular saldos pendientes reales por tipo
-        const saldoMonedas = venta.detalles.filter(d => d.esVirtual).reduce((acc, item) => acc + item.saldo, 0);
-        const saldoConsumo = venta.detalles.filter(d => !d.esVirtual && !esAlquilerMesa(d.idProducto, d.nombreProducto)).reduce((acc, item) => acc + item.saldo, 0);
-        const saldoMesas = venta.detalles.filter(d => !d.esVirtual && esAlquilerMesa(d.idProducto, d.nombreProducto)).reduce((acc, item) => acc + item.saldo, 0);
+        // Calcular saldos pendientes reales por tipo (ítems trasladados entran a consumo/efectivo local sin tocar tragamonedas de destino)
+        const saldoMonedas = venta.detalles
+            .filter(d => d.esVirtual && !d.esTrasladoCuenta && !venta.esTrasladoCuenta)
+            .reduce((acc, item) => acc + item.saldo, 0);
+        const saldoMesas = venta.detalles
+            .filter(d => !d.esVirtual && !d.esTrasladoCuenta && !venta.esTrasladoCuenta && esAlquilerMesa(d.idProducto, d.nombreProducto))
+            .reduce((acc, item) => acc + item.saldo, 0);
+        const saldoConsumo = venta.detalles
+            .filter(d => d.esTrasladoCuenta || venta.esTrasladoCuenta || (!d.esVirtual && !esAlquilerMesa(d.idProducto, d.nombreProducto)))
+            .reduce((acc, item) => acc + item.saldo, 0);
         
         const totalALiquidar = saldoMonedas + saldoConsumo + saldoMesas;
         if (totalALiquidar <= 0) return { success: true };
+
+        const montosPorTraslado = new Map<string, number>();
+        for (const d of venta.detalles) {
+            const tId = d.trasladoCuentaId || (venta.esTrasladoCuenta ? venta.trasladoCuentaId : undefined);
+            if ((d.esTrasladoCuenta || venta.esTrasladoCuenta) && tId && d.saldo > 0) {
+                montosPorTraslado.set(tId, (montosPorTraslado.get(tId) || 0) + d.saldo);
+            }
+        }
+        const trasladosSnaps = await Promise.all(
+            Array.from(montosPorTraslado.keys()).map(tId =>
+                transaction.get(doc(firestore, 'traslados_cuentas', tId))
+            )
+        );
 
         // 1. Actualizar Contadores Globales
         transaction.update(generalesRef, {
@@ -415,7 +550,13 @@ export async function liquidarVentaACredito(firestore: Firestore, sucursalId: st
         });
         
         // 2. Marcar Venta como Pagada
-        transaction.update(ventaRef, { estado: 'Pagada', saldo: 0, metodoPago: 'Mixto' });
+        transaction.update(ventaRef, {
+            estado: 'Pagada',
+            saldo: 0,
+            metodoPago: 'Mixto',
+            ...(venta.esTrasladoCuenta ? { montoTrasladoPendiente: 0 } : {}),
+        });
+        aplicarActualizacionTraslados(transaction, trasladosSnaps, montosPorTraslado);
 
         // 3. REGISTRAR EL PAGO
         const siguienteIdPago = (corrPagosSnap.data()?.correlativo || 0) + 1;
@@ -506,11 +647,22 @@ export async function procesarPagoUnificado(
             ventasCreditoDocs = snap.docs;
         }
 
+        const ventaPrincipal = ventaPrincipalSnap.data() as Venta;
+        const idsTrasladosUnificado = obtenerIdsTrasladosDeVentas([
+            ventaPrincipal,
+            ...ventasCreditoDocs.map((d) => d.data() as Venta),
+        ]);
+        const trasladosSnapsUnificado = await Promise.all(
+            idsTrasladosUnificado.map((tId) =>
+                transaction.get(doc(firestore, 'traslados_cuentas', tId))
+            )
+        );
+        const montosPorTrasladoUnificado = new Map<string, number>();
+
         const grupoPagoId = `grp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
         let siguienteIdPago = (corrPagosSnap.data()?.correlativo || 0) + 1;
         
         // --- PROCESAMIENTO VENTA PRINCIPAL ---
-        const ventaPrincipal = ventaPrincipalSnap.data() as Venta;
         const itemsAOperar = detalleIdsVentaPrincipal;
 
         let totalPagadoPrincipal = 0;
@@ -519,9 +671,13 @@ export async function procesarPagoUnificado(
         const saldadosPrincipal: any[] = [];
 
         const nuevosDetallesPrincipal = ventaPrincipal.detalles.map(detalle => {
-            if (itemsAOperar.includes(detalle.idDetalle) && detalle.estado === 'Pendiente de pago') {
+            if (itemsAOperar.includes(detalle.idDetalle) && detalle.estado !== 'Pagada' && detalle.saldo > 0) {
                 const monto = detalle.saldo;
                 totalPagadoPrincipal += monto;
+                const tId = detalle.trasladoCuentaId || (ventaPrincipal.esTrasladoCuenta ? ventaPrincipal.trasladoCuentaId : undefined);
+                if ((detalle.esTrasladoCuenta || ventaPrincipal.esTrasladoCuenta) && tId && monto > 0) {
+                    montosPorTrasladoUnificado.set(tId, (montosPorTrasladoUnificado.get(tId) || 0) + monto);
+                }
                 saldadosPrincipal.push({
                     idDetalle: detalle.idDetalle, nombreProducto: detalle.nombreProducto, montoAplicado: monto, 
                     subtotalItem: detalle.subtotal, cantidad: detalle.cantidad, esVirtual: !!detalle.esVirtual, idProducto: detalle.idProducto,
@@ -529,11 +685,18 @@ export async function procesarPagoUnificado(
                 });
 
                 const esMesa = esAlquilerMesa(detalle.idProducto, detalle.nombreProducto);
+                const esItemTraslado = Boolean(detalle.esTrasladoCuenta || ventaPrincipal.esTrasladoCuenta);
                 if (metodoDePago === 'Tarjeta') {
-                    if (detalle.esVirtual) tarMonedas += monto; else if (esMesa) tarMesas += monto; else tarConsumo += monto;
+                    if (esItemTraslado) tarConsumo += monto;
+                    else if (detalle.esVirtual) tarMonedas += monto;
+                    else if (esMesa) tarMesas += monto;
+                    else tarConsumo += monto;
                     return { ...detalle, estado: 'Pagada', saldo: 0, pagadoTarjeta: (detalle.pagadoTarjeta || 0) + monto, metodoPago: (detalle.pagadoEfectivo > 0 ? 'Mixto' : 'Tarjeta') };
                 } else {
-                    if (detalle.esVirtual) efeMonedas += monto; else if (esMesa) efeMesas += monto; else efeConsumo += monto;
+                    if (esItemTraslado) efeConsumo += monto;
+                    else if (detalle.esVirtual) efeMonedas += monto;
+                    else if (esMesa) efeMesas += monto;
+                    else efeConsumo += monto;
                     return { ...detalle, estado: 'Pagada', saldo: 0, pagadoEfectivo: (detalle.pagadoEfectivo || 0) + monto, metodoPago: (detalle.pagadoTarjeta > 0 ? 'Mixto' : 'Efectivo') };
                 }
             }
@@ -541,10 +704,14 @@ export async function procesarPagoUnificado(
         });
 
         const nuevoSaldoPrincipal = nuevosDetallesPrincipal.reduce((acc, item) => acc + item.saldo, 0);
+        const nuevoMontoTrasladoPrincipal = nuevosDetallesPrincipal
+            .filter(d => d.esTrasladoCuenta)
+            .reduce((acc, d) => acc + (d.saldo || 0), 0);
         transaction.update(ventaPrincipalSnap.ref, { 
             detalles: nuevosDetallesPrincipal, 
             saldo: nuevoSaldoPrincipal, 
-            estado: nuevoSaldoPrincipal < 0.01 ? 'Pagada' : ventaPrincipal.estado 
+            estado: nuevoSaldoPrincipal < 0.01 ? 'Pagada' : ventaPrincipal.estado,
+            ...(ventaPrincipal.esTrasladoCuenta ? { montoTrasladoPendiente: nuevoMontoTrasladoPrincipal } : {}),
         });
 
         // --- PROCESAMIENTO VENTAS CRÉDITO ---
@@ -554,9 +721,13 @@ export async function procesarPagoUnificado(
             const saldadosVenta: any[] = [];
 
             const nuevosDetalles = vData.detalles.map(detalle => {
-                if (detalle.estado !== 'Pagada') {
+                if (detalle.estado !== 'Pagada' && detalle.saldo > 0) {
                     const monto = detalle.saldo;
                     totalPagadoVenta += monto;
+                    const tId = detalle.trasladoCuentaId || (vData.esTrasladoCuenta ? vData.trasladoCuentaId : undefined);
+                    if ((detalle.esTrasladoCuenta || vData.esTrasladoCuenta) && tId && monto > 0) {
+                        montosPorTrasladoUnificado.set(tId, (montosPorTrasladoUnificado.get(tId) || 0) + monto);
+                    }
                     saldadosVenta.push({
                         idDetalle: detalle.idDetalle, nombreProducto: detalle.nombreProducto, montoAplicado: monto,
                         subtotalItem: detalle.subtotal, cantidad: detalle.cantidad, esVirtual: !!detalle.esVirtual, idProducto: detalle.idProducto,
@@ -564,24 +735,39 @@ export async function procesarPagoUnificado(
                     });
 
                     const esMesa = esAlquilerMesa(detalle.idProducto, detalle.nombreProducto);
+                    const esItemTraslado = Boolean(detalle.esTrasladoCuenta || vData.esTrasladoCuenta);
                     if (metodoDePago === 'Tarjeta') {
-                        if (detalle.esVirtual) tarMonedas += monto; else if (esMesa) tarMesas += monto; else tarConsumo += monto;
+                        if (esItemTraslado) tarConsumo += monto;
+                        else if (detalle.esVirtual) tarMonedas += monto;
+                        else if (esMesa) tarMesas += monto;
+                        else tarConsumo += monto;
                         return { ...detalle, estado: 'Pagada', saldo: 0, pagadoTarjeta: (detalle.pagadoTarjeta || 0) + monto, metodoPago: (detalle.pagadoEfectivo > 0 ? 'Mixto' : 'Tarjeta') };
                     } else {
-                        if (detalle.esVirtual) efeMonedas += monto; else if (esMesa) efeMesas += monto; else efeConsumo += monto;
+                        if (esItemTraslado) efeConsumo += monto;
+                        else if (detalle.esVirtual) efeMonedas += monto;
+                        else if (esMesa) efeMesas += monto;
+                        else efeConsumo += monto;
                         return { ...detalle, estado: 'Pagada', saldo: 0, pagadoEfectivo: (detalle.pagadoEfectivo || 0) + monto, metodoPago: (detalle.pagadoTarjeta > 0 ? 'Mixto' : 'Efectivo') };
                     }
                 }
                 return detalle;
             });
 
-            // Restar del contador global de monedas a crédito
-            const monedasLiquidadasVenta = vData.detalles.filter(d => d.esVirtual).reduce((acc, d) => acc + d.saldo, 0);
+            // Restar del contador global de monedas a crédito (solo monedas locales de esta sucursal)
+            const monedasLiquidadasVenta = vData.detalles
+                .filter(d => d.esVirtual && !d.esTrasladoCuenta && !vData.esTrasladoCuenta)
+                .reduce((acc, d) => acc + d.saldo, 0);
             if (monedasLiquidadasVenta > 0) {
                 transaction.update(generalesRef, { totalMonedasCredito: increment(-monedasLiquidadasVenta) });
             }
 
-            transaction.update(vDoc.ref, { detalles: nuevosDetalles, saldo: 0, estado: 'Pagada', metodoPago: metodoDePago });
+            transaction.update(vDoc.ref, {
+                detalles: nuevosDetalles,
+                saldo: 0,
+                estado: 'Pagada',
+                metodoPago: metodoDePago,
+                ...(vData.esTrasladoCuenta ? { montoTrasladoPendiente: 0 } : {}),
+            });
 
             // Registrar Pago para esta venta de crédito
             const idP = siguienteIdPago++;
@@ -591,6 +777,8 @@ export async function procesarPagoUnificado(
                 metodoPago: metodoDePago, usuarioId, itemsSaldados: saldadosVenta, grupoPagoId
             });
         }
+
+        aplicarActualizacionTraslados(transaction, trasladosSnapsUnificado, montosPorTrasladoUnificado);
 
         // --- ACTUALIZAR GENERALES Y REGISTRAR PAGO PRINCIPAL ---
         if (totalPagadoPrincipal > 0) {
@@ -692,16 +880,32 @@ export async function registrarAbonoGeneral(
             }
         }
 
-        // Ordenar las ventas de crédito de la más antigua a la más reciente
+        // Ordenar las ventas de crédito: primero traslados de otras sucursales, luego cronológicamente (más antigua primero)
         const creditDocsSorted = Array.from(creditDocsMap.values())
             .filter(d => d.exists() && (d.data() as Venta).saldo > 0)
             .sort((a, b) => {
                 const vA = a.data() as Venta;
                 const vB = b.data() as Venta;
+                const trasA = esVentaConTraslado(vA) ? 0 : 1;
+                const trasB = esVentaConTraslado(vB) ? 0 : 1;
+                if (trasA !== trasB) return trasA - trasB;
                 const tA = vA.fecha instanceof Timestamp ? vA.fecha.toDate().getTime() : new Date(vA.fecha).getTime();
                 const tB = vB.fecha instanceof Timestamp ? vB.fecha.toDate().getTime() : new Date(vB.fecha).getTime();
                 return tA - tB;
             });
+
+        // Leer todos los documentos de traslados_cuentas referenciados (en fase de lectura)
+        const idsTrasladosGeneral = obtenerIdsTrasladosDeVentas([
+            ventaPrincipalDoc?.exists() ? (ventaPrincipalDoc.data() as Venta) : null,
+            ventaCreditoDoc?.exists() ? (ventaCreditoDoc.data() as Venta) : null,
+            ...creditDocsSorted.map(d => d.data() as Venta),
+        ]);
+        const trasladosSnapsGeneral = await Promise.all(
+            idsTrasladosGeneral.map(tId =>
+                transaction.get(doc(firestore, 'traslados_cuentas', tId))
+            )
+        );
+        const montosPorTrasladoGeneral = new Map<string, number>();
 
         // Calcular deuda total disponible
         let saldoTotalDisponible = 0;
@@ -746,21 +950,39 @@ export async function registrarAbonoGeneral(
             detallesOriginales.forEach(d => detallesActualizadosMap.set(d.idDetalle, { ...d }));
 
             const detallesPendientes = detallesOriginales.filter(d => d.saldo > 0);
-            const detallesMonedas = detallesPendientes.filter(d => d.esVirtual);
-            const detallesTiempo = detallesPendientes.filter(d => !d.esVirtual && esAlquilerMesa(d.idProducto, d.nombreProducto));
-            const detallesConsumo = detallesPendientes.filter(d => !d.esVirtual && !esAlquilerMesa(d.idProducto, d.nombreProducto));
+            const ordenarConPrioridadTraslado = (lista: DetalleVenta[]) => [
+                ...lista.filter(d => d.esTrasladoCuenta),
+                ...lista.filter(d => !d.esTrasladoCuenta),
+            ];
+            const detallesMonedas = ordenarConPrioridadTraslado(detallesPendientes.filter(d => d.esVirtual));
+            const detallesTiempo = ordenarConPrioridadTraslado(detallesPendientes.filter(d => !d.esVirtual && esAlquilerMesa(d.idProducto, d.nombreProducto)));
+            const detallesConsumo = ordenarConPrioridadTraslado(detallesPendientes.filter(d => !d.esVirtual && !esAlquilerMesa(d.idProducto, d.nombreProducto)));
+            const detallesOrdenados = [
+                ...detallesPendientes.filter(d => d.esTrasladoCuenta),
+                ...detallesMonedas.filter(d => !d.esTrasladoCuenta),
+                ...detallesTiempo.filter(d => !d.esTrasladoCuenta),
+                ...detallesConsumo.filter(d => !d.esTrasladoCuenta),
+            ];
 
             const aplicarDetalle = (detalle: DetalleVenta) => {
                 if (montoLocalRestante <= 0) return detalle;
                 const montoAplicar = Math.min(detalle.saldo, montoLocalRestante);
 
-                if (detalle.esVirtual) {
+                const esItemTraslado = Boolean(detalle.esTrasladoCuenta || venta.esTrasladoCuenta);
+                if (esItemTraslado) {
+                    totalEfectivoSum += montoAplicar;
+                } else if (detalle.esVirtual) {
                     totalMonedasSum += montoAplicar;
                     if (esCredito) totalMonedasCreditoRestar += montoAplicar;
                 } else if (esAlquilerMesa(detalle.idProducto, detalle.nombreProducto)) {
                     totalMesasSum += montoAplicar;
                 } else {
                     totalEfectivoSum += montoAplicar;
+                }
+
+                const tId = detalle.trasladoCuentaId || (venta.esTrasladoCuenta ? venta.trasladoCuentaId : undefined);
+                if ((detalle.esTrasladoCuenta || venta.esTrasladoCuenta) && tId && montoAplicar > 0) {
+                    montosPorTrasladoGeneral.set(tId, (montosPorTrasladoGeneral.get(tId) || 0) + montoAplicar);
                 }
 
                 itemsSaldados.push({
@@ -789,17 +1011,7 @@ export async function registrarAbonoGeneral(
                 } as DetalleVenta;
             };
 
-            detallesMonedas.forEach(d => {
-                const det = detallesActualizadosMap.get(d.idDetalle);
-                if (det) detallesActualizadosMap.set(d.idDetalle, aplicarDetalle(det));
-            });
-            detallesTiempo.forEach(d => {
-                if (montoLocalRestante > 0) {
-                    const det = detallesActualizadosMap.get(d.idDetalle);
-                    if (det) detallesActualizadosMap.set(d.idDetalle, aplicarDetalle(det));
-                }
-            });
-            detallesConsumo.forEach(d => {
+            detallesOrdenados.forEach(d => {
                 if (montoLocalRestante > 0) {
                     const det = detallesActualizadosMap.get(d.idDetalle);
                     if (det) detallesActualizadosMap.set(d.idDetalle, aplicarDetalle(det));
@@ -809,11 +1021,15 @@ export async function registrarAbonoGeneral(
             const detallesFinales = detallesOriginales.map(orig => detallesActualizadosMap.get(orig.idDetalle) || orig);
             const nuevoSaldoTotal = detallesFinales.reduce((acc, item) => acc + item.saldo, 0);
             const ventaFinalizada = nuevoSaldoTotal < 0.01;
+            const nuevoMontoTrasladoPendiente = detallesFinales
+                .filter(d => d.esTrasladoCuenta)
+                .reduce((acc, d) => acc + (d.saldo || 0), 0);
 
             transaction.update(ventaDocSnap.ref, {
                 saldo: nuevoSaldoTotal,
                 detalles: detallesFinales,
                 estado: ventaFinalizada ? 'Pagada' : venta.estado,
+                ...(venta.esTrasladoCuenta ? { montoTrasladoPendiente: nuevoMontoTrasladoPendiente } : {}),
             });
 
             // Registrar comprobante de Pago para esta venta
@@ -838,23 +1054,51 @@ export async function registrarAbonoGeneral(
             abonoRestante -= montoParaVenta;
         };
 
-        // 1. Aplicar primero a la venta principal (cuenta abierta / pendiente)
-        if (ventaPrincipalDoc && ventaPrincipalDoc.exists()) {
+        const ventasProcesadasIds = new Set<string>();
+
+        // 1. PRIORIDAD ABSOLUTA: Cuentas trasladadas de otras sucursales (primero entre abiertas y créditos)
+        const cuentasTrasladadas: { snap: any; esCredito: boolean }[] = [];
+        if (ventaPrincipalDoc && ventaPrincipalDoc.exists() && esVentaConTraslado(ventaPrincipalDoc.data() as Venta)) {
+            cuentasTrasladadas.push({
+                snap: ventaPrincipalDoc,
+                esCredito: (ventaPrincipalDoc.data() as Venta).estado === 'credito',
+            });
+        }
+        for (const creditDocSnap of creditDocsSorted) {
+            if (ventaPrincipalDoc && creditDocSnap.id === ventaPrincipalDoc.id) continue;
+            if (esVentaConTraslado(creditDocSnap.data() as Venta)) {
+                cuentasTrasladadas.push({ snap: creditDocSnap, esCredito: true });
+            }
+        }
+        for (const item of cuentasTrasladadas) {
+            if (abonoRestante <= 0) break;
+            if (ventasProcesadasIds.has(item.snap.id)) continue;
+            procesarVentaConAbono(item.snap, item.esCredito);
+            ventasProcesadasIds.add(item.snap.id);
+        }
+
+        // 2. Aplicar a la venta principal local (cuenta abierta / pendiente)
+        if (abonoRestante > 0 && ventaPrincipalDoc && ventaPrincipalDoc.exists() && !ventasProcesadasIds.has(ventaPrincipalDoc.id)) {
             procesarVentaConAbono(ventaPrincipalDoc, (ventaPrincipalDoc.data() as Venta).estado === 'credito');
+            ventasProcesadasIds.add(ventaPrincipalDoc.id);
         }
 
-        // 2. Si se abrió desde una venta a crédito específica y no había venta principal
-        if (!ventaPrincipalDoc && ventaCreditoDoc && ventaCreditoDoc.exists()) {
+        // 3. Si se abrió desde una venta a crédito específica y no había venta principal
+        if (abonoRestante > 0 && !ventaPrincipalDoc && ventaCreditoDoc && ventaCreditoDoc.exists() && !ventasProcesadasIds.has(ventaCreditoDoc.id)) {
             procesarVentaConAbono(ventaCreditoDoc, true);
+            ventasProcesadasIds.add(ventaCreditoDoc.id);
         }
 
-        // 3. Si aún queda dinero del abono, distribuir en las ventas a crédito cronológicamente
+        // 4. Si aún queda dinero del abono, distribuir en las ventas a crédito locales cronológicamente
         for (const creditDocSnap of creditDocsSorted) {
             if (abonoRestante <= 0) break;
-            if (ventaPrincipalDoc && creditDocSnap.id === ventaPrincipalDoc.id) continue;
-            if (ventaCreditoDoc && creditDocSnap.id === ventaCreditoDoc.id) continue;
+            if (ventasProcesadasIds.has(creditDocSnap.id)) continue;
             procesarVentaConAbono(creditDocSnap, true);
+            ventasProcesadasIds.add(creditDocSnap.id);
         }
+
+        // Sincronizar traslados_cuentas para que aparezcan inmediatamente en ambos Cuadres Semanales
+        aplicarActualizacionTraslados(transaction, trasladosSnapsGeneral, montosPorTrasladoGeneral);
 
         // Actualizar contadores globales de caja
         if (totalEfectivoSum > 0) transaction.update(generalesRef, { totalEfectivo: increment(totalEfectivoSum) });

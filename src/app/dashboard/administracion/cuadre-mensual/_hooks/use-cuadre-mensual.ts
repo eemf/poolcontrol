@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { collection, query, where, Timestamp } from 'firebase/firestore';
 import { useFirebase, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import type { CuadreSemanal, Cuenta } from '@/lib/tipos';
@@ -21,6 +22,7 @@ export function useCuadreMensual() {
   const { toast } = useToast();
   const { sucursalId, isLoading: isLoadingSucursal } = useSucursal();
 
+  const router = useRouter();
   const [selectedCuadres, setSelectedCuadres] = useState<Set<string>>(new Set());
   const [balanceALiquidar, setBalanceALiquidar] = useState<number | ''>('');
   const [cuentaOrigenId, setCuentaOrigenId] = useState('');
@@ -28,6 +30,7 @@ export function useCuadreMensual() {
   const [observaciones, setObservaciones] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Consulta únicamente cuadres semanales pendientes de cierre mensual (sin orderBy compuesto para no requerir índice adicional)
   const cuadresQuery = useMemoFirebase(() => {
@@ -36,12 +39,12 @@ export function useCuadreMensual() {
       collection(firestore, `sucursales/${sucursalId}/cuadre_semanal`),
       where('estadoMensual', '==', 'pendiente')
     );
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   const cuentasQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(collection(firestore, `sucursales/${sucursalId}/cuentas`));
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   const { data: todosLosCuadres, isLoading, error } = useCollection<CuadreSemanalConId>(cuadresQuery);
   const { data: cuentas, isLoading: isLoadingCuentas } = useCollection<Cuenta>(cuentasQuery);
@@ -160,6 +163,11 @@ export function useCuadreMensual() {
       setSelectedCuadres(new Set());
       setObservaciones('');
       setBalanceALiquidar('');
+      setRefreshKey((k) => k + 1);
+      router.refresh();
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } catch (error: any) {
       console.error("Error al procesar cuadre mensual:", error);
       toast({ title: "Error al Procesar", description: error.message || 'Ocurrió un error inesperado.', variant: "destructive" });

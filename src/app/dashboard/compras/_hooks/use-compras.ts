@@ -15,6 +15,7 @@ import { useSucursal } from "@/hooks/use-sucursal";
 import type { Compra, ItemCompra, Cliente, Producto } from "@/lib/tipos";
 import {
   guardarCliente,
+  eliminarCliente,
   registrarMovimientoInventario,
   registrarAuditoria,
 } from "@/lib/firebase/servicios";
@@ -50,6 +51,8 @@ export function useCompras() {
   // Estados de Formulario y Selección
   const [editingCompra, setEditingCompra] = useState<CompraConDocId | null>(null);
   const [compraToDelete, setCompraToDelete] = useState<CompraConDocId | null>(null);
+  const [proveedorToDelete, setProveedorToDelete] = useState<ClienteConDocId | null>(null);
+  const [deletingProveedor, setDeletingProveedor] = useState(false);
   const [proveedorSeleccionadoId, setProveedorSeleccionadoId] = useState('');
   const [itemsEnCompra, setItemsEnCompra] = useState<ItemCompra[]>([]);
 
@@ -63,6 +66,18 @@ export function useCompras() {
   }, [firestore, sucursalId, mostrarTodas, limiteCompras]);
 
   const { data: rawCompras, isLoading: isLoadingCompras } = useCollection<Compra>(comprasQuery);
+
+  // Historial completo de compras del proveedor seleccionado (solo activo mientras el modal está abierto)
+  const historialProveedorQuery = useMemoFirebase(() => {
+    if (!firestore || !sucursalId || !isModalOpen || !proveedorSeleccionadoId) return null;
+    return query(
+      collection(firestore, `sucursales/${sucursalId}/compras`),
+      where("proveedorId", "==", proveedorSeleccionadoId),
+      limit(100)
+    );
+  }, [firestore, sucursalId, isModalOpen, proveedorSeleccionadoId]);
+
+  const { data: rawHistorialProveedor } = useCollection<Compra>(historialProveedorQuery);
 
   const productosQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
@@ -86,6 +101,21 @@ export function useCompras() {
       })
       .map(c => ({ ...c, docId: c.id }));
   }, [rawCompras]);
+
+  const comprasHistorialProveedor = useMemo((): CompraConDocId[] => {
+    const mapa = new Map<string, CompraConDocId>();
+    for (const c of comprasConDocId) {
+      mapa.set(c.docId, c);
+    }
+    for (const c of rawHistorialProveedor || []) {
+      mapa.set(c.id, { ...c, docId: c.id });
+    }
+    return Array.from(mapa.values()).sort((a, b) => {
+      const fa = a.fecha instanceof Timestamp ? a.fecha.toMillis() : 0;
+      const fb = b.fecha instanceof Timestamp ? b.fecha.toMillis() : 0;
+      return fb - fa;
+    });
+  }, [comprasConDocId, rawHistorialProveedor]);
   const productosConDocId = useMemo((): ProductoConDocId[] => (productosData || []).map(p => ({ ...p, docId: p.id })), [productosData]);
   const proveedores = useMemo((): ClienteConDocId[] => (todosLosClientes || []).filter(c => c.tipoCliente === 'Proveedor' || c.tipoCliente === 'Ambos').map(c => ({ ...c, docId: c.id })), [todosLosClientes]);
 
@@ -132,6 +162,35 @@ export function useCompras() {
     if (!firestore || !sucursalId) return;
     const c = await guardarCliente(firestore, sucursalId, { nombre, tipoCliente: 'Proveedor', idcliente: 0, consumoInterno: false });
     return c.id;
+  };
+
+  const handleRequestDeleteProveedor = (option: { value: string }) => {
+    const prov = proveedores.find(p => p.docId === option.value) || null;
+    if (prov) setProveedorToDelete(prov);
+  };
+
+  const handleConfirmDeleteProveedor = async () => {
+    if (!firestore || !sucursalId || !proveedorToDelete) return;
+    setDeletingProveedor(true);
+    try {
+      await eliminarCliente(firestore, sucursalId, proveedorToDelete.docId);
+      if (proveedorSeleccionadoId === proveedorToDelete.docId) {
+        setProveedorSeleccionadoId('');
+      }
+      toast({
+        title: "Proveedor eliminado",
+        description: `Se eliminó "${proveedorToDelete.nombre}" correctamente.`,
+      });
+      setProveedorToDelete(null);
+    } catch (error: any) {
+      toast({
+        title: "Error al eliminar",
+        description: error?.message || "No se pudo eliminar el proveedor.",
+        variant: "destructive",
+      });
+    } finally {
+      setDeletingProveedor(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -328,6 +387,9 @@ export function useCompras() {
     editingCompra,
     compraToDelete,
     setCompraToDelete,
+    proveedorToDelete,
+    setProveedorToDelete,
+    deletingProveedor,
     proveedorSeleccionadoId,
     setProveedorSeleccionadoId,
     itemsEnCompra,
@@ -343,6 +405,7 @@ export function useCompras() {
     proveedores,
     productosConDocId,
     comprasConDocId,
+    comprasHistorialProveedor,
     pagination: {
       currentPage,
       itemsPerPage,
@@ -353,6 +416,8 @@ export function useCompras() {
     handleNew,
     handleEdit,
     handleCrearProveedor,
+    handleRequestDeleteProveedor,
+    handleConfirmDeleteProveedor,
     handleSubmit,
     handleDeleteConfirm,
   };

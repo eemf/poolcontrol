@@ -33,6 +33,7 @@ export const PERMISSIONS_GROUPS: PermissionGroup[] = [
       { key: 'ventas.anular', label: 'Anular Ventas', description: 'Permite cancelar ventas guardadas y devolver stock.' },
       { key: 'ventas.credito', label: 'Pasar a Crédito', description: 'Permite mover deudas a la sección de cuentas por cobrar.' },
       { key: 'ventas.editar_credito', label: 'Editar Cuentas a Crédito', description: 'Permite modificar los productos de una cuenta que ya ha sido movida a crédito.' },
+      { key: 'ventas.trasladar_sucursal', label: 'Trasladar Cuentas entre Sucursales', description: 'Permite trasladar el saldo pendiente de una cuenta hacia otra sucursal.' },
       { key: 'mesas.consumo', label: 'Gestionar Consumo', description: 'Permite añadir o quitar productos de una sesión activa.' },
       { key: 'mesas.trasladar', label: 'Trasladar Estación', description: 'Permite mover una sesión activa a otra mesa o consola.' },
     ]

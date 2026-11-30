@@ -2,7 +2,7 @@
 'use client';
 
 import { doc, runTransaction, Timestamp, Firestore, increment } from 'firebase/firestore';
-import type { Cuenta, CuadreSemanal } from '@/lib/tipos';
+import type { Cuenta, CuadreSemanal, TrasladoCuentaInterSucursal } from '@/lib/tipos';
 
 export interface CuadreSemanalData {
   usuarioId: string;
@@ -11,6 +11,8 @@ export interface CuadreSemanalData {
     totalIngresosTarjeta: number;
     totalIngresosTragamonedas: number;
     totalIngresosTraslados?: number;
+    totalIngresosTrasladosCuentas?: number;
+    totalEgresosTrasladosCuentas?: number;
     totalCompras: number;
     totalGastos: number;
     balanceNetoCalculado: number;
@@ -25,6 +27,8 @@ export interface CuadreSemanalData {
     ingresosTarjeta: string[];
     ingresosTragamonedas: string[];
     ingresosTraslados?: string[];
+    ingresosTrasladosCuentas?: string[];
+    egresosTrasladosCuentas?: string[];
     compras: string[];
     gastos: string[];
   };
@@ -42,13 +46,19 @@ export async function realizarCuadreSemanal(
     const cuentaOrigenRef = doc(firestore, `sucursales/${sucursalId}/cuentas`, data.cuentas.origenId);
     const cuentaDestinoRef = doc(firestore, `sucursales/${sucursalId}/cuentas`, data.cuentas.destinoId);
 
-    const [correlativoDoc, cuentaOrigenDoc, cuentaDestinoDoc] = await Promise.all([
-      transaction.get(correlativoRef),
-      transaction.get(cuentaOrigenRef),
-      data.cuentas.origenId === data.cuentas.destinoId
-        ? transaction.get(cuentaOrigenRef)
-        : transaction.get(cuentaDestinoRef)
-    ]);
+    const idsIngresoCuenta = data.idsProcesados.ingresosTrasladosCuentas || [];
+    const idsEgresoCuenta = data.idsProcesados.egresosTrasladosCuentas || [];
+
+    const [correlativoDoc, cuentaOrigenDoc, cuentaDestinoDoc, ...trasladosCuentasSnaps] =
+      await Promise.all([
+        transaction.get(correlativoRef),
+        transaction.get(cuentaOrigenRef),
+        data.cuentas.origenId === data.cuentas.destinoId
+          ? transaction.get(cuentaOrigenRef)
+          : transaction.get(cuentaDestinoRef),
+        ...idsIngresoCuenta.map((id) => transaction.get(doc(firestore, 'traslados_cuentas', id))),
+        ...idsEgresoCuenta.map((id) => transaction.get(doc(firestore, 'traslados_cuentas', id))),
+      ]);
     
     if (!cuentaOrigenDoc.exists()) throw new Error("La cuenta de origen no existe.");
     if (!cuentaDestinoDoc.exists()) throw new Error("La cuenta de destino no existe.");
@@ -122,6 +132,28 @@ export async function realizarCuadreSemanal(
         });
       }
     }
+
+    // Actualizar traslados de cuentas liquidados como ingreso (sucursal origen)
+    const ingresosSnaps = trasladosCuentasSnaps.slice(0, idsIngresoCuenta.length);
+    ingresosSnaps.forEach((snap) => {
+      if (!snap.exists()) return;
+      const tData = snap.data() as TrasladoCuentaInterSucursal;
+      transaction.update(snap.ref, {
+        montoLiquidadoIngresoOrigen: tData.montoPagadoEnDestino || 0,
+        estadoIngresoOrigen: 'liquidado',
+      });
+    });
+
+    // Actualizar traslados de cuentas liquidados como egreso (sucursal destino que cobró)
+    const egresosSnaps = trasladosCuentasSnaps.slice(idsIngresoCuenta.length);
+    egresosSnaps.forEach((snap) => {
+      if (!snap.exists()) return;
+      const tData = snap.data() as TrasladoCuentaInterSucursal;
+      transaction.update(snap.ref, {
+        montoLiquidadoEgresoDestino: tData.montoPagadoEnDestino || 0,
+        estadoEgresoDestino: 'liquidado',
+      });
+    });
     
     // Actualizar saldos de cuentas si hay un balance a liquidar
     if (data.resumen.balanceLiquidado !== 0 && data.cuentas.origenId !== data.cuentas.destinoId) {

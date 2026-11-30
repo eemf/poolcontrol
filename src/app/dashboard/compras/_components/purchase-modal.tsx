@@ -43,6 +43,7 @@ interface PurchaseModalProps {
   compras?: (Compra & { docId: string })[];
   editingCompraId?: string;
   onCrearProveedor: (nombre: string) => Promise<string | null | undefined | void>;
+  onDeleteProveedor?: (option: { value: string; label: string }) => void;
 }
 
 export function PurchaseModal({
@@ -60,7 +61,8 @@ export function PurchaseModal({
   productos,
   compras,
   editingCompraId,
-  onCrearProveedor
+  onCrearProveedor,
+  onDeleteProveedor
 }: PurchaseModalProps) {
   const [isGastoManualMode, setIsGastoManualMode] = useState(false);
   const [gastoManualNombre, setGastoManualNombre] = useState('');
@@ -79,7 +81,7 @@ export function PurchaseModal({
     return itemsEnCompra.reduce((total, item) => total + (item.costoUnitario * item.cantidad), 0);
   }, [itemsEnCompra]);
 
-  // Historial de compras previas para el producto y proveedor seleccionados
+  // Historial de las últimas 5 compras previas para el producto y proveedor seleccionados
   const historialCompras = useMemo(() => {
     if (!productoSeleccionadoId || isGastoManualMode || !compras || !proveedorSeleccionadoId) return [];
 
@@ -92,18 +94,16 @@ export function PurchaseModal({
 
     for (const c of compras) {
       if (editingCompraId && c.docId === editingCompraId) continue;
-      // Solo compras con el proveedor seleccionado
       if (c.proveedorId !== proveedorSeleccionadoId) continue;
-      
-      const item = c.items?.find(
-        (i) => i.tipo === 'producto' && i.productoId === productoSeleccionadoId
-      );
 
-      if (item && item.costoUnitario !== undefined && item.costoUnitario !== null) {
+      for (const item of c.items || []) {
+        if (item.tipo !== 'producto' || item.productoId !== productoSeleccionadoId) continue;
+        if (item.costoUnitario === undefined || item.costoUnitario === null) continue;
+
         list.push({
           idCompra: c.idCompra,
           fecha: toDate(c.fecha),
-          costoUnitario: item.costoUnitario,
+          costoUnitario: Number(item.costoUnitario),
           cantidad: item.cantidad,
         });
       }
@@ -226,6 +226,7 @@ export function PurchaseModal({
                     if (val) focusAndSelect(cantidadInputRef);
                   }}
                   onCreateNew={onCrearProveedor}
+                  onOptionAction={onDeleteProveedor}
                   onEnterKey={() => focusAndSelect(cantidadInputRef)}
                   onClick={(e) => e.currentTarget.select()}
                   icon={Search}

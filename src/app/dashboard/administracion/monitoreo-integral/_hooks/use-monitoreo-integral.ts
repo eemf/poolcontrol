@@ -96,7 +96,8 @@ export function useMonitoreoIntegral() {
   const { data: pagos, isLoading: isLoadingPagos } = useCollection<Pago>(pagosQuery);
 
   const inventarioQuery = useMemoFirebase(() => {
-    if (!firestore || !sucursalId || !configPeriodo || tabActiva !== 'inventario') return null;
+    if (!firestore || !sucursalId || !configPeriodo) return null;
+    if (tabActiva !== 'inventario' && tabActiva !== 'monedas') return null;
     const baseRef = collection(firestore, `sucursales/${sucursalId}/historial_inventario`);
     if (configPeriodo.fin) {
       return query(
@@ -202,13 +203,14 @@ export function useMonitoreoIntegral() {
 
       if (esRapida && (montoM > 0 || cantM > 0)) {
         if (p.idVenta) ventasRapidasIds.add(String(p.idVenta));
+        const esTarjeta = p.metodoPago === 'Tarjeta';
         movsVentasRapidas.push({
           tipo: 'venta_rapida',
           fecha: p.fecha,
-          monto: montoM,
+          monto: esTarjeta ? 0 : montoM,
           cantidad: cantM > 0 ? cantM : montoM,
           desc: `Venta rápida de monedas (Venta #${p.idVenta})`,
-          ref: 'Venta Rápida',
+          ref: esTarjeta ? 'Venta Rápida (Tarjeta)' : 'Venta Rápida',
           idVenta: p.idVenta,
         });
       }
@@ -280,7 +282,7 @@ export function useMonitoreoIntegral() {
       );
       const montoM = itemsMonedas.reduce((acc, i) => acc + (i.montoAplicado || 0), 0);
 
-      if (montoM > 0) {
+      if (montoM > 0 && p.metodoPago !== 'Tarjeta') {
         movsCobros.push({
           tipo: 'abono',
           fecha: p.fecha,
@@ -295,11 +297,15 @@ export function useMonitoreoIntegral() {
     const tragamonedasMovs: any[] = [];
     (movTraga || []).forEach((p) => {
       if (p.tipo.startsWith('premio')) {
+        const cantStock =
+          typeof (p as any).metadata?.montoSumadoExistencia === 'number'
+            ? (p as any).metadata.montoSumadoExistencia
+            : p.monto;
         tragamonedasMovs.push({
           tipo: 'premio',
           fecha: p.fecha,
           monto: -p.monto,
-          cantidad: p.monto,
+          cantidad: cantStock,
           desc: p.descripcion || 'Premio pagado',
           ref: 'Tragamonedas',
         });

@@ -55,7 +55,9 @@ export async function guardarVentaYActualizarStock(
             transaction.get(correlativoHistorialRef)
         ]);
 
-        const itemsNuevos = ventaData.detalles.filter(d => d.idDetalle === 0 && d.idProducto !== 'item-manual');
+        const itemsNuevos = ventaData.detalles.filter(
+            d => d.idDetalle === 0 && d.idProducto !== 'item-manual' && !d.esTrasladoCuenta
+        );
         
         const productosRefs = itemsNuevos
             .filter(d => !d.esVirtual)
@@ -242,18 +244,23 @@ export async function eliminarProductoDeVenta(
 
         const ventaData = ventaDoc.data() as Venta;
 
-        // Leer producto principal si no es manual
+        // Leer producto principal si no es manual ni proveniente de traslado entre sucursales (solo referencia)
         let productoDoc: DocumentSnapshot | null = null;
         let productoRef: any = null;
-        if (itemAEliminar.idProducto !== 'item-manual') {
+        if (itemAEliminar.idProducto !== 'item-manual' && !itemAEliminar.esTrasladoCuenta) {
             const coll = itemAEliminar.esVirtual ? 'productos_virtuales' : 'productos';
             productoRef = doc(firestore, `sucursales/${sid}/${coll}`, itemAEliminar.idProducto);
             productoDoc = await transaction.get(productoRef);
         }
 
-        // Leer ingredientes si correspondiera
+        // Leer ingredientes si correspondiera (nunca para ítems trasladados de otra sucursal)
         const ingredientesDocs: { ref: any; doc: DocumentSnapshot; cantidad: number }[] = [];
-        if (!itemAEliminar.esVirtual && itemAEliminar.ingredientesConsumidos && itemAEliminar.ingredientesConsumidos.length > 0) {
+        if (
+            !itemAEliminar.esVirtual &&
+            !itemAEliminar.esTrasladoCuenta &&
+            itemAEliminar.ingredientesConsumidos &&
+            itemAEliminar.ingredientesConsumidos.length > 0
+        ) {
             for (const ing of itemAEliminar.ingredientesConsumidos) {
                 const ingRef = doc(firestore, `sucursales/${sid}/productos`, ing.productoId);
                 const ingDoc = await transaction.get(ingRef);
@@ -742,7 +749,7 @@ export async function sincronizarContadorCredito(firestore: Firestore, sucursalI
     snap.docs.forEach(d => {
         const v = d.data() as Venta;
         totalReal += v.detalles
-            .filter(det => det.esVirtual)
+            .filter(det => det.esVirtual && !det.esTrasladoCuenta && !v.esTrasladoCuenta)
             .reduce((acc, det) => acc + det.saldo, 0);
     });
     

@@ -21,6 +21,7 @@ import { EncabezadoSemanal } from './_components/encabezado-semanal';
 import { IngresosFisicos } from './_components/ingresos-fisicos';
 import { IngresosTarjeta } from './_components/ingresos-tarjeta';
 import { ListaTrasladosCobro } from './_components/lista-traslados-cobro';
+import { ListaTrasladosCuentas } from './_components/lista-traslados-cuentas';
 import { ListaCompras } from './_components/lista-compras';
 import { ListaGastos } from './_components/lista-gastos';
 import { BarraResumen } from './_components/barra-resumen';
@@ -34,12 +35,16 @@ export default function CuadreSemanalPage() {
     ingresosFisicosPendientes,
     ingresosTarjetaPendientes,
     trasladosCobroPendientes,
+    ingresosTrasladosCuentasPendientes,
+    egresosTrasladosCuentasPendientes,
     comprasPendientes,
     gastosPendientes,
     selectedIngresosEfectivo,
     selectedIngresosTarjeta,
     selectedIngresosTragamonedas,
     selectedIngresosTraslados,
+    selectedIngresosTrasladosCuentas,
+    selectedEgresosTrasladosCuentas,
     selectedCompras,
     selectedGastos,
     totalesCalculados,
@@ -59,6 +64,7 @@ export default function CuadreSemanalPage() {
     handleSelect,
     handleSelectAllFisico,
     handleSelectAllTraslados,
+    handleSelectAllTrasladosCuentas,
     handleSelectAll,
     handleProcess,
   } = useCuadreSemanal();
@@ -77,6 +83,8 @@ export default function CuadreSemanalPage() {
     Boolean(selectedIngresosTarjeta.size) ||
     Boolean(selectedIngresosTragamonedas.size) ||
     Boolean(selectedIngresosTraslados.size) ||
+    Boolean(selectedIngresosTrasladosCuentas.size) ||
+    Boolean(selectedEgresosTrasladosCuentas.size) ||
     Boolean(selectedCompras.size) ||
     Boolean(selectedGastos.size);
 
@@ -128,6 +136,22 @@ export default function CuadreSemanalPage() {
               onSelectAll={handleSelectAllTraslados}
             />
 
+            <ListaTrasladosCuentas
+              tipo="ingreso"
+              items={ingresosTrasladosCuentasPendientes}
+              selected={selectedIngresosTrasladosCuentas}
+              onSelect={(id, isSel) => handleSelect(id, isSel, 'ingresoTrasladoCuenta')}
+              onSelectAll={() => handleSelectAllTrasladosCuentas('ingreso')}
+            />
+
+            <ListaTrasladosCuentas
+              tipo="egreso"
+              items={egresosTrasladosCuentasPendientes}
+              selected={selectedEgresosTrasladosCuentas}
+              onSelect={(id, isSel) => handleSelect(id, isSel, 'egresoTrasladoCuenta')}
+              onSelectAll={() => handleSelectAllTrasladosCuentas('egreso')}
+            />
+
             <ListaCompras
               items={comprasPendientes}
               selected={selectedCompras}
@@ -174,13 +198,21 @@ export default function CuadreSemanalPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel className="rounded-full h-9 px-5 font-semibold text-xs border-[#2e2e2e] bg-[#252526] text-slate-200 hover:bg-[#313131] hover:text-white">
+            <AlertDialogCancel
+              disabled={isProcessing}
+              className="rounded-full h-9 px-5 font-semibold text-xs border-[#2e2e2e] bg-[#252526] text-slate-200 hover:bg-[#313131] hover:text-white"
+            >
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleProcess}
+              onClick={(e) => {
+                e.preventDefault();
+                handleProcess();
+              }}
+              disabled={isProcessing}
               className="rounded-full h-9 px-6 font-semibold text-xs bg-sky-600 hover:bg-sky-500 text-white shadow-md"
             >
+              {isProcessing && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
               Sí, procesar cuadre
             </AlertDialogAction>
           </AlertDialogFooter>

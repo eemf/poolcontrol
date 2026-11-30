@@ -123,7 +123,10 @@ export default function CuadreMensualPage() {
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleProcess}
+              onClick={(e) => {
+                e.preventDefault();
+                handleProcess();
+              }}
               disabled={isProcessing}
               className="bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-full h-9 px-6 text-xs shadow-md"
             >

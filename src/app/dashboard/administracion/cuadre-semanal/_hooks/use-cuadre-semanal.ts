@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { collection, query, where } from 'firebase/firestore';
 import { useFirebase, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import type { CierreCaja, Compra, Gasto as GastoType, Cuenta, CuadreTragamonedas, TrasladoInterSucursal } from '@/lib/tipos';
+import type { CierreCaja, Compra, Gasto as GastoType, Cuenta, CuadreTragamonedas, TrasladoInterSucursal, TrasladoCuentaInterSucursal } from '@/lib/tipos';
 import { realizarCuadreSemanal, type CuadreSemanalData } from '@/lib/firebase/servicios/cuadre-semanal';
 import { useToast } from '@/hooks/use-toast';
 import { useSucursal } from '@/hooks/use-sucursal';
@@ -22,6 +23,8 @@ export function useCuadreSemanal() {
   const [selectedIngresosTarjeta, setSelectedIngresosTarjeta] = useState<Set<string>>(new Set());
   const [selectedIngresosTragamonedas, setSelectedIngresosTragamonedas] = useState<Set<string>>(new Set());
   const [selectedIngresosTraslados, setSelectedIngresosTraslados] = useState<Set<string>>(new Set());
+  const [selectedIngresosTrasladosCuentas, setSelectedIngresosTrasladosCuentas] = useState<Set<string>>(new Set());
+  const [selectedEgresosTrasladosCuentas, setSelectedEgresosTrasladosCuentas] = useState<Set<string>>(new Set());
   const [selectedCompras, setSelectedCompras] = useState<Set<string>>(new Set());
   const [selectedGastos, setSelectedGastos] = useState<Set<string>>(new Set());
 
@@ -32,24 +35,26 @@ export function useCuadreSemanal() {
   const [observaciones, setObservaciones] = useState('');
 
   // Estados de control
+  const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Consultas Firestore
   const ingresosEfectivoQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(collection(firestore, `sucursales/${sucursalId}/cierre_caja`), where('estadoEfectivo', '==', 'pendiente'));
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   const ingresosTarjetaQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(collection(firestore, `sucursales/${sucursalId}/cierre_caja`), where('estadoTarjeta', '==', 'pendiente'));
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   const ingresosTragamonedasQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(collection(firestore, `sucursales/${sucursalId}/cuadre_tragamonedas`), where('estado', '==', 'pendiente'));
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   const trasladosCobroQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
@@ -57,28 +62,37 @@ export function useCuadreSemanal() {
       collection(firestore, 'traslados'),
       where('sucursalOrigenId', '==', sucursalId)
     );
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
+
+  const trasladosCuentasQuery = useMemoFirebase(() => {
+    if (!firestore || !sucursalId) return null;
+    return query(
+      collection(firestore, 'traslados_cuentas'),
+      where('sucursalesIds', 'array-contains', sucursalId)
+    );
+  }, [firestore, sucursalId, refreshKey]);
 
   const comprasQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(collection(firestore, `sucursales/${sucursalId}/compras`), where('estado', '==', 'Pendiente'));
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   const gastosQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(collection(firestore, `sucursales/${sucursalId}/gastos`), where('estado', '==', 'pendiente'));
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   const cuentasQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(collection(firestore, `sucursales/${sucursalId}/cuentas`));
-  }, [firestore, sucursalId]);
+  }, [firestore, sucursalId, refreshKey]);
 
   // Carga de datos
   const { data: ingresosEfectivoData, isLoading: isLoadingEfectivo } = useCollection<CierreCajaConId>(ingresosEfectivoQuery);
   const { data: ingresosTarjetaData, isLoading: isLoadingTarjeta } = useCollection<CierreCajaConId>(ingresosTarjetaQuery);
   const { data: ingresosTragamonedasData, isLoading: isLoadingTragamonedas } = useCollection<CuadreTragamonedasConId>(ingresosTragamonedasQuery);
   const { data: rawTraslados, isLoading: isLoadingTraslados } = useCollection<TrasladoInterSucursal>(trasladosCobroQuery);
+  const { data: rawTrasladosCuentas, isLoading: isLoadingTrasladosCuentas } = useCollection<TrasladoCuentaInterSucursal>(trasladosCuentasQuery);
   const { data: comprasData, isLoading: isLoadingCompras } = useCollection<Compra>(comprasQuery);
   const { data: gastosData, isLoading: isLoadingGastos } = useCollection<GastoType>(gastosQuery);
   const { data: cuentas, isLoading: isLoadingCuentas } = useCollection<Cuenta>(cuentasQuery);
@@ -99,6 +113,26 @@ export function useCuadreSemanal() {
       });
   }, [rawTraslados]);
 
+  const ingresosTrasladosCuentasPendientes = useMemo(() => {
+    if (!rawTrasladosCuentas || !sucursalId) return [];
+    return rawTrasladosCuentas.filter(
+      (t) =>
+        t.sucursalOrigenId === sucursalId &&
+        t.estadoIngresoOrigen === 'pendiente' &&
+        (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoIngresoOrigen || 0) > 0.01
+    );
+  }, [rawTrasladosCuentas, sucursalId]);
+
+  const egresosTrasladosCuentasPendientes = useMemo(() => {
+    if (!rawTrasladosCuentas || !sucursalId) return [];
+    return rawTrasladosCuentas.filter(
+      (t) =>
+        t.sucursalDestinoId === sucursalId &&
+        t.estadoEgresoDestino === 'pendiente' &&
+        (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoEgresoDestino || 0) > 0.01
+    );
+  }, [rawTrasladosCuentas, sucursalId]);
+
   const ingresosFisicosPendientes = useMemo(() => {
     const ef = ingresosEfectivoPendientes.map(i => ({ ...i, tipoItem: 'caja' as const }));
     const tr = ingresosTragamonedasPendientes.map(i => ({ ...i, tipoItem: 'tragamonedas' as const }));
@@ -109,12 +143,14 @@ export function useCuadreSemanal() {
   const gastosPendientes = useMemo((): GastoPendiente[] => (gastosData || []).map(g => ({ ...g, docId: g.id })).sort((a, b) => b.fecha.toDate().getTime() - a.fecha.toDate().getTime()), [gastosData]);
 
   // Selección
-  const handleSelect = (id: string, isSelected: boolean, type: 'ingresoEfectivo' | 'ingresoTarjeta' | 'ingresoTragamonedas' | 'ingresoTraslado' | 'compra' | 'gasto') => {
+  const handleSelect = (id: string, isSelected: boolean, type: 'ingresoEfectivo' | 'ingresoTarjeta' | 'ingresoTragamonedas' | 'ingresoTraslado' | 'ingresoTrasladoCuenta' | 'egresoTrasladoCuenta' | 'compra' | 'gasto') => {
     const setters: any = {
       ingresoEfectivo: setSelectedIngresosEfectivo,
       ingresoTarjeta: setSelectedIngresosTarjeta,
       ingresoTragamonedas: setSelectedIngresosTragamonedas,
       ingresoTraslado: setSelectedIngresosTraslados,
+      ingresoTrasladoCuenta: setSelectedIngresosTrasladosCuentas,
+      egresoTrasladoCuenta: setSelectedEgresosTrasladosCuentas,
       compra: setSelectedCompras,
       gasto: setSelectedGastos,
     };
@@ -147,6 +183,18 @@ export function useCuadreSemanal() {
     }
   };
 
+  const handleSelectAllTrasladosCuentas = (tipo: 'ingreso' | 'egreso') => {
+    const lista =
+      tipo === 'ingreso' ? ingresosTrasladosCuentasPendientes : egresosTrasladosCuentasPendientes;
+    const currentSet =
+      tipo === 'ingreso' ? selectedIngresosTrasladosCuentas : selectedEgresosTrasladosCuentas;
+    const setter =
+      tipo === 'ingreso' ? setSelectedIngresosTrasladosCuentas : setSelectedEgresosTrasladosCuentas;
+    const allIds = lista.map((t) => t.id);
+    if (currentSet.size === allIds.length && allIds.length > 0) setter(new Set());
+    else setter(new Set(allIds));
+  };
+
   const handleSelectAll = (type: 'ingresoTarjeta' | 'compra' | 'gasto') => {
     const sources: any = {
       ingresoTarjeta: ingresosTarjetaPendientes.map(i => i.id),
@@ -166,15 +214,21 @@ export function useCuadreSemanal() {
     const ingTr = ingresosTarjetaPendientes.filter(c => selectedIngresosTarjeta.has(c.id)).reduce((acc, c) => acc + c.pagosTarjeta, 0);
     const ingTg = ingresosTragamonedasPendientes.filter(c => selectedIngresosTragamonedas.has(c.id)).reduce((acc, c) => acc + c.gananciaATrasladar, 0);
     const ingTrs = trasladosCobroPendientes.filter(t => selectedIngresosTraslados.has(t.id)).reduce((acc, t) => acc + (t.costoTotalTraslado || 0), 0);
+    const ingTrsCuentas = ingresosTrasladosCuentasPendientes
+      .filter(t => selectedIngresosTrasladosCuentas.has(t.id))
+      .reduce((acc, t) => acc + Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoIngresoOrigen || 0)), 0);
+    const egTrsCuentas = egresosTrasladosCuentasPendientes
+      .filter(t => selectedEgresosTrasladosCuentas.has(t.id))
+      .reduce((acc, t) => acc + Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoEgresoDestino || 0)), 0);
     const egCo = comprasPendientes.filter(c => selectedCompras.has(c.docId)).reduce((acc, c) => acc + c.montoTotal, 0);
     const egGa = gastosPendientes.filter(g => selectedGastos.has(g.docId)).reduce((acc, g) => acc + g.monto, 0);
 
-    const ingresos = ingEf + ingTr + ingTg + ingTrs;
-    const egresos = egCo + egGa;
+    const ingresos = ingEf + ingTr + ingTg + ingTrs + ingTrsCuentas;
+    const egresos = egCo + egGa + egTrsCuentas;
     const balanceNeto = ingresos - egresos;
 
     return { ingresos, egresos, balanceNeto };
-  }, [selectedIngresosEfectivo, selectedIngresosTarjeta, selectedIngresosTragamonedas, selectedIngresosTraslados, selectedCompras, selectedGastos, ingresosEfectivoPendientes, ingresosTarjetaPendientes, ingresosTragamonedasPendientes, trasladosCobroPendientes, comprasPendientes, gastosPendientes]);
+  }, [selectedIngresosEfectivo, selectedIngresosTarjeta, selectedIngresosTragamonedas, selectedIngresosTraslados, selectedIngresosTrasladosCuentas, selectedEgresosTrasladosCuentas, selectedCompras, selectedGastos, ingresosEfectivoPendientes, ingresosTarjetaPendientes, ingresosTragamonedasPendientes, trasladosCobroPendientes, ingresosTrasladosCuentasPendientes, egresosTrasladosCuentasPendientes, comprasPendientes, gastosPendientes]);
 
   useEffect(() => {
     setBalanceALiquidar(totalesCalculados.balanceNeto);
@@ -201,6 +255,8 @@ export function useCuadreSemanal() {
         totalIngresosTarjeta: ingresosTarjetaPendientes.filter(c => selectedIngresosTarjeta.has(c.id)).reduce((acc, c) => acc + c.pagosTarjeta, 0),
         totalIngresosTragamonedas: ingresosTragamonedasPendientes.filter(c => selectedIngresosTragamonedas.has(c.id)).reduce((acc, c) => acc + c.gananciaATrasladar, 0),
         totalIngresosTraslados: trasladosCobroPendientes.filter(t => selectedIngresosTraslados.has(t.id)).reduce((acc, t) => acc + (t.costoTotalTraslado || 0), 0),
+        totalIngresosTrasladosCuentas: ingresosTrasladosCuentasPendientes.filter(t => selectedIngresosTrasladosCuentas.has(t.id)).reduce((acc, t) => acc + Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoIngresoOrigen || 0)), 0),
+        totalEgresosTrasladosCuentas: egresosTrasladosCuentasPendientes.filter(t => selectedEgresosTrasladosCuentas.has(t.id)).reduce((acc, t) => acc + Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoEgresoDestino || 0)), 0),
         totalCompras: comprasPendientes.filter(c => selectedCompras.has(c.docId)).reduce((acc, c) => acc + c.montoTotal, 0),
         totalGastos: gastosPendientes.filter(g => selectedGastos.has(g.docId)).reduce((acc, g) => acc + g.monto, 0),
         balanceNetoCalculado: totalesCalculados.balanceNeto,
@@ -212,6 +268,8 @@ export function useCuadreSemanal() {
         ingresosTarjeta: Array.from(selectedIngresosTarjeta),
         ingresosTragamonedas: Array.from(selectedIngresosTragamonedas),
         ingresosTraslados: Array.from(selectedIngresosTraslados),
+        ingresosTrasladosCuentas: Array.from(selectedIngresosTrasladosCuentas),
+        egresosTrasladosCuentas: Array.from(selectedEgresosTrasladosCuentas),
         compras: Array.from(selectedCompras),
         gastos: Array.from(selectedGastos),
       },
@@ -225,9 +283,16 @@ export function useCuadreSemanal() {
       setSelectedIngresosTarjeta(new Set());
       setSelectedIngresosTragamonedas(new Set());
       setSelectedIngresosTraslados(new Set());
+      setSelectedIngresosTrasladosCuentas(new Set());
+      setSelectedEgresosTrasladosCuentas(new Set());
       setSelectedCompras(new Set());
       setSelectedGastos(new Set());
       setObservaciones('');
+      setRefreshKey((k) => k + 1);
+      router.refresh();
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } catch (error: any) {
       toast({ title: "Error al Procesar", description: error.message, variant: "destructive" });
     } finally {
@@ -236,8 +301,8 @@ export function useCuadreSemanal() {
     }
   };
 
-  const isLoading = isLoadingEfectivo || isLoadingTarjeta || isLoadingTragamonedas || isLoadingTraslados || isLoadingCompras || isLoadingGastos || isLoadingCuentas || isLoadingSucursal;
-  const hayDatosPendientes = ingresosFisicosPendientes.length > 0 || ingresosTarjetaPendientes.length > 0 || trasladosCobroPendientes.length > 0 || comprasPendientes.length > 0 || gastosPendientes.length > 0;
+  const isLoading = isLoadingEfectivo || isLoadingTarjeta || isLoadingTragamonedas || isLoadingTraslados || isLoadingTrasladosCuentas || isLoadingCompras || isLoadingGastos || isLoadingCuentas || isLoadingSucursal;
+  const hayDatosPendientes = ingresosFisicosPendientes.length > 0 || ingresosTarjetaPendientes.length > 0 || trasladosCobroPendientes.length > 0 || ingresosTrasladosCuentasPendientes.length > 0 || egresosTrasladosCuentasPendientes.length > 0 || comprasPendientes.length > 0 || gastosPendientes.length > 0;
 
   return {
     firestore,
@@ -247,12 +312,16 @@ export function useCuadreSemanal() {
     ingresosFisicosPendientes,
     ingresosTarjetaPendientes,
     trasladosCobroPendientes,
+    ingresosTrasladosCuentasPendientes,
+    egresosTrasladosCuentasPendientes,
     comprasPendientes,
     gastosPendientes,
     selectedIngresosEfectivo,
     selectedIngresosTarjeta,
     selectedIngresosTragamonedas,
     selectedIngresosTraslados,
+    selectedIngresosTrasladosCuentas,
+    selectedEgresosTrasladosCuentas,
     selectedCompras,
     selectedGastos,
     totalesCalculados,
@@ -272,6 +341,7 @@ export function useCuadreSemanal() {
     handleSelect,
     handleSelectAllFisico,
     handleSelectAllTraslados,
+    handleSelectAllTrasladosCuentas,
     handleSelectAll,
     handleProcess,
   };

@@ -25,6 +25,7 @@ import {
   registrarAbonoGeneral,
   registrarCacheUsuario,
   trasladarItemsDeCuenta,
+  trasladarCuentaEntreSucursales,
   type DestinoTraslado,
   type ItemATrasladar,
 } from '@/lib/firebase/servicios';
@@ -119,6 +120,11 @@ export function useVentas() {
   const [ventaParaTrasladar, setVentaParaTrasladar] = useState<Venta | null>(null);
   const [dialogoTrasladoAbierto, setDialogoTrasladoAbierto] = useState(false);
   const [procesandoTraslado, setProcesandoTraslado] = useState(false);
+
+  // Estados para Traslado de Cuenta entre Sucursales
+  const [ventaParaTrasladoSucursal, setVentaParaTrasladoSucursal] = useState<Venta | null>(null);
+  const [dialogoTrasladoSucursalAbierto, setDialogoTrasladoSucursalAbierto] = useState(false);
+  const [procesandoTrasladoSucursal, setProcesandoTrasladoSucursal] = useState(false);
 
   const [procesandoGuardado, setProcesandoGuardado] = useState(false);
   const [procesandoAnadir, setProcesandoAnadir] = useState(false);
@@ -863,6 +869,68 @@ export function useVentas() {
     setDialogoTrasladoAbierto(true);
   }, []);
 
+  const abrirDialogoTrasladoSucursal = useCallback((venta: Venta) => {
+    setVentaParaTrasladoSucursal(venta);
+    setDialogoTrasladoSucursalAbierto(true);
+  }, []);
+
+  const manejarConfirmarTrasladoSucursal = useCallback(
+    async ({
+      sucursalOrigenNombre,
+      sucursalDestinoId,
+      sucursalDestinoNombre,
+      clienteDestinoId,
+      clienteDestinoNombre,
+      ventaDestinoExistenteId,
+    }: {
+      sucursalOrigenNombre: string;
+      sucursalDestinoId: string;
+      sucursalDestinoNombre: string;
+      clienteDestinoId: string;
+      clienteDestinoNombre: string;
+      ventaDestinoExistenteId?: string | null;
+    }) => {
+      if (!firestore || !sucursalId || !user || !ventaParaTrasladoSucursal || procesandoTrasladoSucursal) return;
+      setProcesandoTrasladoSucursal(true);
+      try {
+        const res = await trasladarCuentaEntreSucursales({
+          firestore,
+          sucursalOrigenId: sucursalId,
+          sucursalOrigenNombre,
+          sucursalDestinoId,
+          sucursalDestinoNombre,
+          ventaOrigenId: ventaParaTrasladoSucursal.id,
+          clienteDestinoId,
+          clienteDestinoNombre,
+          ventaDestinoExistenteId,
+          usuarioId: user.uid,
+        });
+
+        if (idVentaActiva === ventaParaTrasladoSucursal.id) {
+          setIdVentaActiva(null);
+          setClienteSeleccionadoId('');
+          setCarrito([]);
+        }
+
+        setDialogoTrasladoSucursalAbierto(false);
+        setVentaParaTrasladoSucursal(null);
+        toast({
+          title: 'Cuenta trasladada entre sucursales',
+          description: `Q${res.montoTrasladado.toFixed(2)} enviados a ${clienteDestinoNombre} en ${sucursalDestinoNombre}.`,
+        });
+      } catch (err: any) {
+        toast({
+          title: 'Error al trasladar cuenta',
+          description: err?.message || 'No se pudo completar el traslado.',
+          variant: 'destructive',
+        });
+      } finally {
+        setProcesandoTrasladoSucursal(false);
+      }
+    },
+    [firestore, sucursalId, user, ventaParaTrasladoSucursal, procesandoTrasladoSucursal, idVentaActiva, toast]
+  );
+
   const manejarConfirmarTraslado = useCallback(
     async ({
       ventaOrigenId,
@@ -1070,6 +1138,7 @@ export function useVentas() {
         abrirDialogoPago,
         abrirDialogoConsumoInterno,
         abrirDialogoTraslado,
+        abrirDialogoTrasladoSucursal,
         manejarClickPasarACredito: manejarPasarACredito
       },
       refs: {
@@ -1111,7 +1180,11 @@ export function useVentas() {
         saldoCreditoCliente,
         alertaEliminarItemAbierta,
         itemParaEliminar,
-        procesandoEliminarItem
+        procesandoEliminarItem,
+        sucursalId,
+        dialogoTrasladoSucursalAbierto,
+        ventaParaTrasladoSucursal,
+        procesandoTrasladoSucursal,
       },
       actions: {
         setDialogoPagoAbierto,
@@ -1135,7 +1208,9 @@ export function useVentas() {
         confirmarConsumoInterno,
         setIncluirCreditoEnPago,
         setAlertaEliminarItemAbierta,
-        confirmarEliminarItem
+        confirmarEliminarItem,
+        setDialogoTrasladoSucursalAbierto,
+        manejarConfirmarTrasladoSucursal,
       }
     }
   };

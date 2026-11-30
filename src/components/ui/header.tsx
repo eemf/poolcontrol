@@ -68,6 +68,7 @@ function CashDisplay() {
         monedasIniciales = 0,
         totalMonedasCredito = 0,
         acumuladoMonedasTarjeta = 0,
+        acumuladoMonedasTraslado = 0,
     } = estadoCaja || {};
     
     const totalEfectivo = (estadoCaja?.efectivoInicial || 0) + (estadoCaja?.totalEfectivo || 0) + (estadoCaja?.totalMesas || 0);
@@ -104,6 +105,12 @@ function CashDisplay() {
                     <span className="font-semibold">Q{totalVentasMonedas.toFixed(0)}</span> / Q{efectivoAcumuladoMonedas.toFixed(0)}
                     {totalMonedasCredito > 0 && (
                         <span className="ml-1 text-blue-600 font-bold">+ Q{totalMonedasCredito.toFixed(0)} Créd</span>
+                    )}
+                    {acumuladoMonedasTarjeta > 0 && (
+                        <span className="ml-1 text-indigo-600 font-bold">+ Q{acumuladoMonedasTarjeta.toFixed(0)} Tarj.</span>
+                    )}
+                    {acumuladoMonedasTraslado > 0 && (
+                        <span className="ml-1 text-violet-600 font-bold">+ Q{acumuladoMonedasTraslado.toFixed(0)} Trasl.</span>
                     )}
                 </div>
             </div>

@@ -79,6 +79,12 @@ service cloud.firestore {
       allow read, create, update: if isSignedIn();
       allow delete: if isSuperAdmin();
     }
+
+    // 5b. Traslados de Cuentas entre Sucursales
+    match /traslados_cuentas/{trasladoId} {
+      allow read, create, update: if isSignedIn();
+      allow delete: if isSuperAdmin();
+    }
     
     // 6. Denegación por defecto
     match /{document=**} {

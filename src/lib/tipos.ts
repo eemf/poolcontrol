@@ -138,6 +138,9 @@ export interface DetalleVenta {
   fechaAgregado: string | Date | Timestamp;
   ingredientesConsumidos?: { productoId: string; cantidad: number }[];
   esVirtual?: boolean;
+  esTrasladoCuenta?: boolean;
+  trasladoCuentaId?: string;
+  sucursalOrigenNombre?: string;
   promocionAplicada?: {
     id: string;
     nombre: string;
@@ -227,6 +230,13 @@ export interface Venta {
   metodoPago: 'Efectivo' | 'Tarjeta' | 'Mixto' | 'Consumo Interno' | null;
   estado: 'Pagada' | 'Pendiente de pago' | 'credito';
   fueCredito?: boolean;
+  esTrasladoCuenta?: boolean;
+  trasladoCuentaId?: string;
+  sucursalOrigenId?: string;
+  sucursalOrigenNombre?: string;
+  sucursalDestinoId?: string;
+  sucursalDestinoNombre?: string;
+  montoTrasladoPendiente?: number;
   detalles: DetalleVenta[];
 }
 
@@ -248,12 +258,45 @@ export interface Pago {
     montoAplicado: number;
     subtotalItem?: number;
     esVirtual?: boolean;
+  esTrasladoCuenta?: boolean;
+  trasladoCuentaId?: string;
+  sucursalOrigenNombre?: string;
     cantidad?: number;
     idProducto?: string;
     idVenta?: number;
   }[];
   grupoPagoId?: string;
   totalOperacion?: number;
+  trasladoCuentaId?: string;
+  sucursalBeneficiariaId?: string;
+}
+
+export interface TrasladoCuentaInterSucursal {
+  id: string;
+  idTrasladoCuenta: number;
+  sucursalOrigenId: string;
+  sucursalOrigenNombre: string;
+  sucursalDestinoId: string;
+  sucursalDestinoNombre: string;
+  sucursalesIds: string[];
+  ventaOrigenDocId: string;
+  idVentaOrigen: number;
+  clienteOrigenId: string;
+  clienteOrigenNombre: string;
+  ventaDestinoDocId: string;
+  idVentaDestino: number;
+  clienteDestinoId: string;
+  clienteDestinoNombre: string;
+  montoTrasladado: number;
+  montoPagadoEnDestino: number;
+  montoLiquidadoIngresoOrigen: number;
+  montoLiquidadoEgresoDestino: number;
+  estadoCobro: 'pendiente' | 'parcial' | 'pagado';
+  estadoIngresoOrigen: 'sin_pagos' | 'pendiente' | 'liquidado';
+  estadoEgresoDestino: 'sin_pagos' | 'pendiente' | 'liquidado';
+  detallesSnapshot: DetalleVenta[];
+  fechaTraslado: Timestamp;
+  usuarioTrasladoId: string;
 }
 
 export interface CierreCaja {
@@ -310,6 +353,7 @@ export interface Generales {
     monedasTurnoAbierto?: number;
     efectivoAcumuladoMonedas?: number;
     acumuladoMonedasTarjeta?: number;
+    acumuladoMonedasTraslado?: number;
     totalMonedasCredito?: number;
     totalMonedasTarjeta?: number;
     fechacuadretragamonedas?: Timestamp;
@@ -452,6 +496,8 @@ export interface CuadreSemanal {
     totalIngresosTarjeta: number;
     totalIngresosTragamonedas: number;
     totalIngresosTraslados?: number;
+    totalIngresosTrasladosCuentas?: number;
+    totalEgresosTrasladosCuentas?: number;
     totalCompras: number;
     totalGastos: number;
     balanceNetoCalculado: number;
@@ -468,6 +514,8 @@ export interface CuadreSemanal {
     ingresosTarjeta: string[];
     ingresosTragamonedas: string[];
     ingresosTraslados?: string[];
+    ingresosTrasladosCuentas?: string[];
+    egresosTrasladosCuentas?: string[];
     compras: string[];
     gastos: string[];
   };

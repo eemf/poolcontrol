@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { BotonVolverArriba } from '@/components/comunes';
+import { Trash2 } from 'lucide-react';
+import { BotonVolverArriba, ModalConfirmacion } from '@/components/comunes';
 import { useCompras } from './_hooks/use-compras';
 import { PurchaseHeader } from './_components/purchase-header';
 import { PurchaseList } from './_components/purchase-list';
@@ -17,6 +18,9 @@ export default function PaginaCompras() {
     editingCompra,
     compraToDelete,
     setCompraToDelete,
+    proveedorToDelete,
+    setProveedorToDelete,
+    deletingProveedor,
     proveedorSeleccionadoId,
     setProveedorSeleccionadoId,
     itemsEnCompra,
@@ -31,11 +35,13 @@ export default function PaginaCompras() {
     filteredCompras,
     proveedores,
     productosConDocId,
-    comprasConDocId,
+    comprasHistorialProveedor,
     pagination,
     handleNew,
     handleEdit,
     handleCrearProveedor,
+    handleRequestDeleteProveedor,
+    handleConfirmDeleteProveedor,
     handleSubmit,
     handleDeleteConfirm,
   } = useCompras();
@@ -76,9 +82,10 @@ export default function PaginaCompras() {
           description: `Stock: ${p.existencia}`,
         }))}
         productos={productosConDocId}
-        compras={comprasConDocId}
+        compras={comprasHistorialProveedor}
         editingCompraId={editingCompra?.docId}
         onCrearProveedor={handleCrearProveedor}
+        onDeleteProveedor={handleRequestDeleteProveedor}
       />
 
       <DeleteConfirmDialog
@@ -87,6 +94,20 @@ export default function PaginaCompras() {
         onOpenChange={(o) => !o && setCompraToDelete(null)}
         onConfirm={handleDeleteConfirm}
         loading={loading}
+      />
+
+      <ModalConfirmacion
+        open={!!proveedorToDelete}
+        onOpenChange={(o) => !o && setProveedorToDelete(null)}
+        tipo="destructivo"
+        swalTipo="error"
+        titulo="¿Eliminar Proveedor?"
+        subtitulo={`Se borrará permanentemente el registro de ${proveedorToDelete?.nombre || 'este proveedor'}. Esta acción no se puede deshacer.`}
+        textoCancelar="Cancelar"
+        textoConfirmar="Sí, Eliminar"
+        iconoConfirmar={Trash2}
+        procesando={deletingProveedor}
+        onConfirmar={handleConfirmDeleteProveedor}
       />
 
       <BotonVolverArriba />

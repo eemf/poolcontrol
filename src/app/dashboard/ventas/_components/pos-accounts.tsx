@@ -19,7 +19,8 @@ import {
   Clock, 
   User, 
   Sigma,
-  ArrowRightLeft 
+  ArrowRightLeft,
+  Building2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -60,6 +61,7 @@ interface POSAccountsProps {
     manejarClickPasarACredito: (venta: Venta) => void;
     abrirDialogoPago: (venta: Venta) => void;
     abrirDialogoTraslado?: (venta: Venta) => void;
+    abrirDialogoTrasladoSucursal?: (venta: Venta) => void;
   };
   refs: {
     filtroCuentasInputRef: React.RefObject<HTMLInputElement>;
@@ -194,6 +196,24 @@ function FilaBotonesAccionCuenta({
           <ArrowRightLeft className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
           {conTexto && <span>Trasladar</span>}
         </Button>
+      )}
+
+      {actions.abrirDialogoTrasladoSucursal && (venta.saldo || 0) > 0 && (
+        <PermissionGuard permission="ventas.trasladar_sucursal">
+          <Button
+            type="button"
+            className={cn(
+              'h-7 rounded-full text-[0.6875rem] font-semibold bg-cyan-500/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/35 shadow-sm transition-colors shrink-0',
+              conTexto ? 'px-2.5' : 'w-7 p-0'
+            )}
+            onClick={() => actions.abrirDialogoTrasladoSucursal!(venta)}
+            disabled={idVentaActiva === venta.id}
+            title="Trasladar cuenta a otra sucursal"
+          >
+            <Building2 className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+            {conTexto && <span>Sucursal</span>}
+          </Button>
+        </PermissionGuard>
       )}
 
       {/* El botón Pagar siempre muestra icono + texto */}
@@ -331,6 +351,23 @@ export function POSAccounts({ state, actions, refs }: POSAccountsProps) {
     };
   }, [state.ventasACredito, state.ventasPendientes, cuentasFiltradas, state.filtroCuentas]);
 
+  const resumenTraslados = useMemo(() => {
+    const todas = [...state.ventasPendientes, ...state.ventasACredito];
+    let total = 0;
+    let cantidad = 0;
+    todas.forEach((v) => {
+      const montoItemsTraslado = (v.detalles || [])
+        .filter((d) => d.esTrasladoCuenta && (d.saldo || 0) > 0)
+        .reduce((acc, d) => acc + (d.saldo || 0), 0);
+      const monto = montoItemsTraslado > 0 ? montoItemsTraslado : (v.esTrasladoCuenta ? (v.saldo || 0) : 0);
+      if (monto > 0) {
+        total += monto;
+        cantidad += 1;
+      }
+    });
+    return { total, cantidad };
+  }, [state.ventasPendientes, state.ventasACredito]);
+
   return (
     <SurfaceCard variant="panel" className="w-full p-4 flex flex-col gap-3.5 font-body">
       {/* Pestañas Oficiales con Lupa Expandible Integrada */}
@@ -360,46 +397,66 @@ export function POSAccounts({ state, actions, refs }: POSAccountsProps) {
         ]}
       />
 
-      {/* Resumen de Total a Crédito / Deuda por Cliente */}
+      {/* Resumen unificado de Crédito y Traslado de Cuentas */}
       {state.vistaCuentas === 'credito' && state.ventasACredito.length > 0 && (
-        <SurfaceCard variant="surface" className="flex items-center justify-between p-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className={cn(
-                'w-8 h-8 rounded-full flex items-center justify-center shrink-0 border',
-                resumenCredito.hayFiltro
-                  ? 'bg-sky-500/15 border-sky-500/30 text-sky-400'
-                  : 'bg-amber-500/15 border-amber-500/30 text-amber-400'
-              )}
-            >
-              {resumenCredito.hayFiltro ? (
-                <User className="w-4 h-4" />
-              ) : (
-                <CreditCard className="w-4 h-4" />
-              )}
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-bold text-slate-100 truncate">
-                {resumenCredito.titulo}
-              </span>
-              <span className="text-[0.6875rem] text-slate-400 truncate">
-                {resumenCredito.subtitulo}
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-col items-end shrink-0 pl-2">
-            <span className="text-base font-bold text-sky-400 tabular-nums tracking-tight">
-              Q{resumenCredito.monto.toFixed(2)}
-            </span>
-            {resumenCredito.deudaTotalGlobal !== null && (
-              <span className="text-[0.625rem] text-slate-400 font-medium">
-                Total:{' '}
-                <span className="text-amber-400 font-bold tabular-nums">
-                  Q{resumenCredito.deudaTotalGlobal.toFixed(2)}
+        <SurfaceCard variant="surface" className="p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={cn(
+                  'w-8 h-8 rounded-full flex items-center justify-center shrink-0 border',
+                  resumenCredito.hayFiltro
+                    ? 'bg-sky-500/15 border-sky-500/30 text-sky-400'
+                    : 'bg-amber-500/15 border-amber-500/30 text-amber-400'
+                )}
+              >
+                {resumenCredito.hayFiltro ? (
+                  <User className="w-4 h-4" />
+                ) : (
+                  <CreditCard className="w-4 h-4" />
+                )}
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-bold text-slate-100 truncate">
+                  {resumenCredito.titulo}
                 </span>
+                <span className="text-[0.6875rem] text-slate-400 truncate">
+                  {resumenCredito.subtitulo}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col items-end shrink-0 pl-2">
+              <span className="text-base font-bold text-sky-400 tabular-nums tracking-tight">
+                Q{resumenCredito.monto.toFixed(2)}
               </span>
-            )}
+              {resumenCredito.deudaTotalGlobal !== null && (
+                <span className="text-[0.625rem] text-slate-400 font-medium">
+                  Total:{' '}
+                  <span className="text-amber-400 font-bold tabular-nums">
+                    Q{resumenCredito.deudaTotalGlobal.toFixed(2)}
+                  </span>
+                </span>
+              )}
+            </div>
           </div>
+
+          {resumenTraslados.cantidad > 0 && (
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#2e2e2e]">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <ArrowRightLeft className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                <span className="text-xs font-semibold text-violet-300 truncate">
+                  Traslado de Cuentas
+                </span>
+                <span className="text-[0.6875rem] text-slate-400 truncate">
+                  ({resumenTraslados.cantidad}{' '}
+                  {resumenTraslados.cantidad === 1 ? 'cuenta' : 'cuentas'})
+                </span>
+              </div>
+              <span className="text-xs font-bold text-violet-400 tabular-nums shrink-0">
+                Q{resumenTraslados.total.toFixed(2)}
+              </span>
+            </div>
+          )}
         </SurfaceCard>
       )}
 
@@ -436,13 +493,20 @@ export function POSAccounts({ state, actions, refs }: POSAccountsProps) {
             const pagadoConsumo = totalConsumo - saldoConsumo;
             const esVentaCredito = venta.estado === 'credito';
 
-            // Lógica para mostrar totales cuando hay crédito asociado
+            // Lógica para mostrar totales cuando hay crédito asociado (local y/o trasladado)
             const mostrarDesgloseDeuda = state.vistaCuentas === 'pendientes' && tieneCredito;
-            const saldoCredito = mostrarDesgloseDeuda
-              ? state.ventasACredito
-                  .filter((v) => v.clienteId === venta.clienteId)
-                  .reduce((acc, v) => acc + v.saldo, 0)
-              : 0;
+            const creditosCliente = mostrarDesgloseDeuda
+              ? state.ventasACredito.filter((v) => v.clienteId === venta.clienteId)
+              : [];
+            const saldoCredito = creditosCliente.reduce((acc, v) => acc + v.saldo, 0);
+            const saldoCreditoTrasladado = creditosCliente.reduce((acc, v) => {
+              const itemsTraslado = (v.detalles || [])
+                .filter((d) => d.esTrasladoCuenta && (d.saldo || 0) > 0)
+                .reduce((s, d) => s + (d.saldo || 0), 0);
+              if (itemsTraslado > 0) return acc + itemsTraslado;
+              return v.esTrasladoCuenta ? acc + (v.saldo || 0) : acc;
+            }, 0);
+            const saldoCreditoLocal = Math.max(0, saldoCredito - saldoCreditoTrasladado);
 
             const esRecienActualizada = Boolean(
               state.ultimaCuentaModificadaId &&
@@ -476,6 +540,12 @@ export function POSAccounts({ state, actions, refs }: POSAccountsProps) {
                           <p className="text-sm font-bold text-slate-100 truncate leading-tight">
                             {venta.nombreCliente}
                           </p>
+                          {(venta.esTrasladoCuenta || venta.detalles?.some((d) => d.esTrasladoCuenta)) && (
+                            <span className="inline-flex items-center gap-1 text-[0.625rem] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/35 shrink-0">
+                              <ArrowRightLeft className="h-2.5 w-2.5" />
+                              Traslado{venta.sucursalOrigenNombre ? ` • ${venta.sucursalOrigenNombre}` : ''}
+                            </span>
+                          )}
                           {esRecienActualizada && (
                             <span className="text-[0.625rem] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/35 animate-pulse shrink-0">
                               Recién actualizada
@@ -489,17 +559,32 @@ export function POSAccounts({ state, actions, refs }: POSAccountsProps) {
 
                       {mostrarDesgloseDeuda && (
                         <>
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <CreditCard className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                              <span className="text-xs font-semibold text-slate-300 leading-tight">
-                                Crédito
+                          {saldoCreditoLocal > 0 && (
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <CreditCard className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                                <span className="text-xs font-semibold text-slate-300 leading-tight">
+                                  Crédito
+                                </span>
+                              </div>
+                              <span className="text-xs font-bold text-amber-400 tabular-nums leading-tight">
+                                Q{saldoCreditoLocal.toFixed(2)}
                               </span>
                             </div>
-                            <span className="text-xs font-bold text-amber-400 tabular-nums leading-tight">
-                              Q{saldoCredito.toFixed(2)}
-                            </span>
-                          </div>
+                          )}
+                          {saldoCreditoTrasladado > 0 && (
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <ArrowRightLeft className="h-3.5 w-3.5 text-violet-400 shrink-0" />
+                                <span className="text-xs font-semibold text-violet-300 leading-tight">
+                                  Traslado de cuentas
+                                </span>
+                              </div>
+                              <span className="text-xs font-bold text-violet-400 tabular-nums leading-tight">
+                                Q{saldoCreditoTrasladado.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
                           <div className="flex justify-end py-0.5">
                             <Separator className="w-16 bg-[#2e2e2e]" />
                           </div>

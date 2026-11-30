@@ -85,6 +85,7 @@ export async function realizarCuadreTragamonedas(
             monedasTurnoAbierto: data.existenciaSiguiente, // Sincronizar el inicio del turno de caja actual con el reinicio de máquinas
             efectivoAcumuladoMonedas: data.efectivoAcumuladoSiguiente,
             acumuladoMonedasTarjeta: 0,
+            acumuladoMonedasTraslado: 0,
             fechacuadretragamonedas: Timestamp.now(),
         };
 

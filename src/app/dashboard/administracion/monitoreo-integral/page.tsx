@@ -123,7 +123,7 @@ export default function PaginaMonitoreoIntegral() {
             efectivoInicialMonedas={configPeriodo.efectivoInicialMonedas || 0}
             efectivoAcumuladoMonedas={configPeriodo.efectivoAcumuladoMonedas || 0}
             inicioPeriodo={configPeriodo.inicio}
-            isLoading={isLoadingTraga || isLoadingPagos}
+            isLoading={isLoadingTraga || isLoadingPagos || isLoadingInventario}
           />
         )}
 

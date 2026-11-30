@@ -181,6 +181,7 @@ export function NuevoTrasladoDialog({
   }, [selectedProductoId, comprasOrigen, productosOrigen]);
 
   // Al seleccionar producto en el buscador, autocompletar con el último precio de compra registrado
+  // (sin reiniciar la cantidad ingresada previamente por el usuario)
   useEffect(() => {
     if (selectedProductoId) {
       if (historialCompras.length > 0) {
@@ -189,10 +190,8 @@ export function NuevoTrasladoDialog({
         const prod = productosOrigen.find((p) => p.id === selectedProductoId);
         setCostoInput(prod?.precioCompra ? prod.precioCompra.toString() : '');
       }
-      setCantidadInput('1');
     } else {
       setCostoInput('');
-      setCantidadInput('1');
     }
   }, [selectedProductoId, historialCompras, productosOrigen]);
 

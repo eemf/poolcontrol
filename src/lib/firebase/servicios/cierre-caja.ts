@@ -40,6 +40,7 @@ export async function inicializarCaja(
             monedasTurnoAbierto: data.monedasIniciales,
             efectivoAcumuladoMonedas: 0,
             acumuladoMonedasTarjeta: 0,
+            acumuladoMonedasTraslado: 0,
             totalMonedasCredito: 0,
             totalMonedasTarjeta: 0,
             fechacuadretragamonedas: Timestamp.now(),
@@ -113,7 +114,7 @@ export async function realizarCierreDeCaja(
         
         const snapshotMonedas = {
             existencia: existenciaActualMonedas, // Final del periodo actual
-            existenciaAlInicio: generalesActual?.monedasTurnoAbierto || generalesActual?.monedasIniciales || 0, // Inicio del periodo actual
+            existenciaAlInicio: generalesActual?.monedasTurnoAbierto ?? generalesActual?.monedasIniciales ?? 0, // Inicio del periodo actual
             totalMonedasNetoPeriodo: generalesActual?.totalVentasMonedas || 0,
             efectivoAcumulado: nuevoEfectivoAcumuladoMonedas,
         };
@@ -148,6 +149,7 @@ export async function realizarCierreDeCaja(
             // Campos que se mantienen o actualizan a lo largo del ciclo de máquinas
             efectivoAcumuladoMonedas: nuevoEfectivoAcumuladoMonedas,
             acumuladoMonedasTarjeta: generalesActual?.acumuladoMonedasTarjeta || 0,
+            acumuladoMonedasTraslado: generalesActual?.acumuladoMonedasTraslado || 0,
             monedasIniciales: generalesActual?.monedasIniciales || 0,
             monedasTurnoAbierto: existenciaActualMonedas, // El inicio del PROXIMO turno es la existencia actual
         };
