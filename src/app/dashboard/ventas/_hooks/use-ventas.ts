@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { collection, onSnapshot, query, where, Timestamp, orderBy, doc, limit } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, Timestamp, orderBy, doc, limit, setDoc } from 'firebase/firestore';
 import { useFirebase, useUser } from '@/firebase';
 import type { Venta, Producto, Cliente, DetalleVenta, Preparacion, EstadoCaja, ProductoVirtual, Promocion } from '@/lib/tipos';
 import { calcularPromocionesCarrito, esPromocionVigente } from '@/lib/promociones/calcular-promociones';
@@ -1057,6 +1057,39 @@ export function useVentas() {
     }
   };
 
+  const clientesExistentesIds = useMemo(
+    () => new Set(clientes.map((c) => c.id)),
+    [clientes]
+  );
+
+  const manejarRestaurarCliente = async (venta: Venta) => {
+    if (!firestore || !sucursalId || !venta.clienteId || venta.clienteId === '0') return;
+    try {
+      const idNumerico = Number(venta.clienteId);
+      await setDoc(
+        doc(firestore, `sucursales/${sucursalId}/clientes`, venta.clienteId),
+        {
+          idcliente: Number.isFinite(idNumerico) ? idNumerico : 0,
+          nombre: venta.nombreCliente || 'Cliente',
+          tipoCliente: 'Cliente',
+          consumoInterno: false,
+          permiteCredito: true,
+        },
+        { merge: true }
+      );
+      toast({
+        title: 'Cliente restaurado',
+        description: `Se restauró a "${venta.nombreCliente}" con su ID original (#${venta.clienteId}). Ya puedes asignarle su código en Mantenimiento → Clientes.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Error al restaurar cliente',
+        description: error?.message || 'No se pudo restaurar el cliente.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return {
     isLoadingSucursal,
     cargando,
@@ -1127,6 +1160,7 @@ export function useVentas() {
         idVentaActiva,
         clientesConCreditoIds: new Set(ventasACredito.map(v => v.clienteId)),
         clientesConConsumoInternoIds,
+        clientesExistentesIds,
         procesandoCredito,
         ultimaCuentaModificadaId
       },
@@ -1139,6 +1173,7 @@ export function useVentas() {
         abrirDialogoConsumoInterno,
         abrirDialogoTraslado,
         abrirDialogoTrasladoSucursal,
+        manejarRestaurarCliente,
         manejarClickPasarACredito: manejarPasarACredito
       },
       refs: {

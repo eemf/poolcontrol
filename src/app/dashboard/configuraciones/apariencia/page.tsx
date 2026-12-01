@@ -31,7 +31,7 @@ export default function PaginaTamanoFuente() {
     <div className="space-y-6 font-body pb-8">
       <PageHeader
         title="Tamaño de Fuente"
-        description="Personaliza el tamaño de texto de toda la aplicación según tu preferencia."
+        description="Personaliza el tamaño de texto para este dispositivo. Se guarda en la caché local y no afecta otros equipos."
         icon={Type}
       />
 

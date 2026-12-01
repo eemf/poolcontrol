@@ -18,6 +18,7 @@ import {
   PieChart, 
   Clock, 
   User, 
+  UserPlus,
   Sigma,
   ArrowRightLeft,
   Building2,
@@ -29,6 +30,7 @@ import { Timestamp } from 'firebase/firestore';
 import type { Venta, DetalleVenta } from '@/lib/tipos';
 import { PermissionGuard } from '@/components/permission-guard';
 import { Separator } from '@/components/ui/separator';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const toDate = (fecha: any): Date => {
   if (fecha instanceof Timestamp) return fecha.toDate();
@@ -49,6 +51,7 @@ interface POSAccountsProps {
     idVentaActiva: string | null;
     clientesConCreditoIds: Set<string>;
     clientesConConsumoInternoIds: Set<string>;
+    clientesExistentesIds?: Set<string>;
     procesandoCredito: string | null;
     ultimaCuentaModificadaId?: string | null;
   };
@@ -62,6 +65,7 @@ interface POSAccountsProps {
     abrirDialogoPago: (venta: Venta) => void;
     abrirDialogoTraslado?: (venta: Venta) => void;
     abrirDialogoTrasladoSucursal?: (venta: Venta) => void;
+    manejarRestaurarCliente?: (venta: Venta) => void;
   };
   refs: {
     filtroCuentasInputRef: React.RefObject<HTMLInputElement>;
@@ -71,6 +75,7 @@ interface POSAccountsProps {
 interface FilaBotonesAccionCuentaProps {
   venta: Venta;
   permiteConsumoInterno: boolean;
+  clienteEliminado: boolean;
   esVentaCredito: boolean;
   idVentaActiva: string | null;
   procesandoCredito: string | null;
@@ -80,6 +85,7 @@ interface FilaBotonesAccionCuentaProps {
 function FilaBotonesAccionCuenta({
   venta,
   permiteConsumoInterno,
+  clienteEliminado,
   esVentaCredito,
   idVentaActiva,
   procesandoCredito,
@@ -95,7 +101,7 @@ function FilaBotonesAccionCuenta({
       const availableWidth = containerRef.current.clientWidth;
       const requiredWidth = measureRef.current.offsetWidth;
       if (availableWidth > 0 && requiredWidth > 0) {
-        setMostrarTexto(availableWidth >= requiredWidth);
+        setMostrarTexto(availableWidth >= requiredWidth + 4);
       }
     };
 
@@ -108,30 +114,100 @@ function FilaBotonesAccionCuenta({
     if (containerRef.current) {
       observer.observe(containerRef.current);
     }
+    if (measureRef.current) {
+      observer.observe(measureRef.current);
+    }
 
     return () => observer.disconnect();
-  }, [permiteConsumoInterno, esVentaCredito, Boolean(actions.abrirDialogoTraslado)]);
+  }, [
+    permiteConsumoInterno,
+    clienteEliminado,
+    esVentaCredito,
+    Boolean(actions.abrirDialogoTraslado),
+    Boolean(actions.abrirDialogoTrasladoSucursal),
+    Boolean(actions.manejarRestaurarCliente),
+    (venta.saldo || 0) > 0,
+  ]);
 
-  const renderBotones = (conTexto: boolean) => (
+  const envolverTooltip = (
+    habilitarTooltip: boolean,
+    descripcion: string,
+    elemento: React.ReactElement
+  ) => {
+    if (!habilitarTooltip) return elemento;
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>{elemento}</TooltipTrigger>
+        <TooltipContent side="top">{descripcion}</TooltipContent>
+      </Tooltip>
+    );
+  };
+
+  const renderBotones = (conTexto: boolean, conTooltip: boolean) => (
     <>
-      {permiteConsumoInterno && (
-        <Button
-          type="button"
-          className={cn(
-            'h-7 rounded-full text-[0.6875rem] font-semibold bg-violet-500/20 hover:bg-violet-600 text-violet-300 hover:text-white border border-violet-500/35 shadow-sm transition-colors shrink-0',
-            conTexto ? 'px-2.5' : 'w-7 p-0'
-          )}
-          onClick={() => actions.abrirDialogoConsumoInterno(venta)}
-          disabled={idVentaActiva === venta.id}
-          title="Cortesía"
-        >
-          <Gift className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
-          {conTexto && <span>Cortesía</span>}
-        </Button>
-      )}
+      {clienteEliminado &&
+        actions.manejarRestaurarCliente &&
+        envolverTooltip(
+          conTooltip,
+          'Restaurar cliente eliminado con su ID original',
+          <Button
+            type="button"
+            className={cn(
+              'h-7 rounded-full text-[0.6875rem] font-semibold bg-teal-500/20 hover:bg-teal-600 text-teal-300 hover:text-white border border-teal-500/35 shadow-sm transition-colors shrink-0',
+              conTexto ? 'px-2.5' : 'w-7 p-0'
+            )}
+            onClick={() => actions.manejarRestaurarCliente!(venta)}
+            disabled={idVentaActiva === venta.id}
+            aria-label="Restaurar cliente eliminado con su ID original"
+          >
+            <UserPlus className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+            {conTexto && <span>Restaurar</span>}
+          </Button>
+        )}
+
+      {permiteConsumoInterno &&
+        envolverTooltip(
+          conTooltip,
+          'Cortesía / Consumo interno',
+          <Button
+            type="button"
+            className={cn(
+              'h-7 rounded-full text-[0.6875rem] font-semibold bg-violet-500/20 hover:bg-violet-600 text-violet-300 hover:text-white border border-violet-500/35 shadow-sm transition-colors shrink-0',
+              conTexto ? 'px-2.5' : 'w-7 p-0'
+            )}
+            onClick={() => actions.abrirDialogoConsumoInterno(venta)}
+            disabled={idVentaActiva === venta.id}
+            aria-label="Cortesía / Consumo interno"
+          >
+            <Gift className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+            {conTexto && <span>Cortesía</span>}
+          </Button>
+        )}
 
       {esVentaCredito ? (
         <PermissionGuard permission="ventas.editar_credito">
+          {envolverTooltip(
+            conTooltip,
+            'Editar cuenta',
+            <Button
+              type="button"
+              className={cn(
+                'h-7 rounded-full text-[0.6875rem] font-semibold bg-sky-500/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/35 shadow-sm transition-colors shrink-0',
+                conTexto ? 'px-2.5' : 'w-7 p-0'
+              )}
+              onClick={() => actions.manejarClickEditar(venta)}
+              disabled={idVentaActiva === venta.id}
+              aria-label="Editar cuenta"
+            >
+              <PencilIcon className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+              {conTexto && <span>Editar</span>}
+            </Button>
+          )}
+        </PermissionGuard>
+      ) : (
+        envolverTooltip(
+          conTooltip,
+          'Editar cuenta',
           <Button
             type="button"
             className={cn(
@@ -140,93 +216,94 @@ function FilaBotonesAccionCuenta({
             )}
             onClick={() => actions.manejarClickEditar(venta)}
             disabled={idVentaActiva === venta.id}
-            title="Editar cuenta"
+            aria-label="Editar cuenta"
           >
             <PencilIcon className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
             {conTexto && <span>Editar</span>}
           </Button>
-        </PermissionGuard>
-      ) : (
-        <Button
-          type="button"
-          className={cn(
-            'h-7 rounded-full text-[0.6875rem] font-semibold bg-sky-500/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/35 shadow-sm transition-colors shrink-0',
-            conTexto ? 'px-2.5' : 'w-7 p-0'
-          )}
-          onClick={() => actions.manejarClickEditar(venta)}
-          disabled={idVentaActiva === venta.id}
-          title="Editar cuenta"
-        >
-          <PencilIcon className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
-          {conTexto && <span>Editar</span>}
-        </Button>
+        )
       )}
 
-      {!esVentaCredito && (
-        <Button
-          type="button"
-          className={cn(
-            'h-7 rounded-full text-[0.6875rem] font-semibold bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/35 shadow-sm transition-colors shrink-0',
-            conTexto ? 'px-2.5' : 'w-7 p-0'
-          )}
-          onClick={() => actions.manejarClickPasarACredito(venta)}
-          disabled={procesandoCredito === venta.id || idVentaActiva === venta.id}
-          title="Pasar a crédito"
-        >
-          {procesandoCredito === venta.id ? (
-            <Clock className={cn('h-3.5 w-3.5 animate-spin shrink-0', conTexto && 'mr-1 h-3 w-3')} />
-          ) : (
-            <CreditCard className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
-          )}
-          {conTexto && <span>Crédito</span>}
-        </Button>
-      )}
-
-      {!esVentaCredito && actions.abrirDialogoTraslado && (
-        <Button
-          type="button"
-          className={cn(
-            'h-7 rounded-full text-[0.6875rem] font-semibold bg-sky-500/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/35 shadow-sm transition-colors shrink-0',
-            conTexto ? 'px-2.5' : 'w-7 p-0'
-          )}
-          onClick={() => actions.abrirDialogoTraslado!(venta)}
-          disabled={idVentaActiva === venta.id}
-          title="Trasladar cuenta o productos a otro cliente"
-        >
-          <ArrowRightLeft className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
-          {conTexto && <span>Trasladar</span>}
-        </Button>
-      )}
-
-      {actions.abrirDialogoTrasladoSucursal && (venta.saldo || 0) > 0 && (
-        <PermissionGuard permission="ventas.trasladar_sucursal">
+      {!esVentaCredito &&
+        envolverTooltip(
+          conTooltip,
+          'Pasar a crédito',
           <Button
             type="button"
             className={cn(
-              'h-7 rounded-full text-[0.6875rem] font-semibold bg-cyan-500/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/35 shadow-sm transition-colors shrink-0',
+              'h-7 rounded-full text-[0.6875rem] font-semibold bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/35 shadow-sm transition-colors shrink-0',
               conTexto ? 'px-2.5' : 'w-7 p-0'
             )}
-            onClick={() => actions.abrirDialogoTrasladoSucursal!(venta)}
-            disabled={idVentaActiva === venta.id}
-            title="Trasladar cuenta a otra sucursal"
+            onClick={() => actions.manejarClickPasarACredito(venta)}
+            disabled={procesandoCredito === venta.id || idVentaActiva === venta.id}
+            aria-label="Pasar a crédito"
           >
-            <Building2 className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
-            {conTexto && <span>Sucursal</span>}
+            {procesandoCredito === venta.id ? (
+              <Clock className={cn('h-3.5 w-3.5 animate-spin shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+            ) : (
+              <CreditCard className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+            )}
+            {conTexto && <span>Crédito</span>}
           </Button>
+        )}
+
+      {!esVentaCredito &&
+        actions.abrirDialogoTraslado &&
+        envolverTooltip(
+          conTooltip,
+          'Trasladar a otro cliente',
+          <Button
+            type="button"
+            className={cn(
+              'h-7 rounded-full text-[0.6875rem] font-semibold bg-sky-500/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/35 shadow-sm transition-colors shrink-0',
+              conTexto ? 'px-2.5' : 'w-7 p-0'
+            )}
+            onClick={() => actions.abrirDialogoTraslado!(venta)}
+            disabled={idVentaActiva === venta.id}
+            aria-label="Trasladar a otro cliente"
+          >
+            <ArrowRightLeft className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+            {conTexto && <span>Trasladar</span>}
+          </Button>
+        )}
+
+      {esVentaCredito && actions.abrirDialogoTrasladoSucursal && (venta.saldo || 0) > 0 && (
+        <PermissionGuard permission="ventas.trasladar_sucursal">
+          {envolverTooltip(
+            conTooltip,
+            'Trasladar a otra sucursal',
+            <Button
+              type="button"
+              className={cn(
+                'h-7 rounded-full text-[0.6875rem] font-semibold bg-cyan-500/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/35 shadow-sm transition-colors shrink-0',
+                conTexto ? 'px-2.5' : 'w-7 p-0'
+              )}
+              onClick={() => actions.abrirDialogoTrasladoSucursal!(venta)}
+              disabled={idVentaActiva === venta.id}
+              aria-label="Trasladar a otra sucursal"
+            >
+              <Building2 className={cn('h-3.5 w-3.5 shrink-0', conTexto && 'mr-1 h-3 w-3')} />
+              {conTexto && <span>Sucursal</span>}
+            </Button>
+          )}
         </PermissionGuard>
       )}
 
       {/* El botón Pagar siempre muestra icono + texto */}
-      <Button
-        type="button"
-        className="h-7 px-3 rounded-full text-[0.6875rem] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shrink-0"
-        onClick={() => actions.abrirDialogoPago(venta)}
-        disabled={idVentaActiva === venta.id}
-        title="Pagar cuenta"
-      >
-        <CheckCircle className="mr-1 h-3 w-3 shrink-0" />
-        <span>Pagar</span>
-      </Button>
+      {envolverTooltip(
+        conTooltip,
+        'Pagar o abonar cuenta',
+        <Button
+          type="button"
+          className="h-7 px-3 rounded-full text-[0.6875rem] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shrink-0"
+          onClick={() => actions.abrirDialogoPago(venta)}
+          disabled={idVentaActiva === venta.id}
+          aria-label="Pagar o abonar cuenta"
+        >
+          <CheckCircle className="mr-1 h-3 w-3 shrink-0" />
+          <span>Pagar</span>
+        </Button>
+      )}
     </>
   );
 
@@ -238,13 +315,15 @@ function FilaBotonesAccionCuenta({
         aria-hidden="true"
         className="fixed -top-[9999px] left-0 invisible pointer-events-none flex items-center gap-1.5 flex-nowrap w-max"
       >
-        {renderBotones(true)}
+        {renderBotones(true, false)}
       </div>
 
-      {/* Barra real renderizada según quepa o no el texto completo */}
-      <div className="flex items-center justify-center gap-1.5 flex-nowrap w-full">
-        {renderBotones(mostrarTexto)}
-      </div>
+      {/* Barra real renderizada con tooltips y ajuste seguro sin recorte */}
+      <TooltipProvider delayDuration={150}>
+        <div className="flex items-center justify-center gap-1.5 flex-wrap w-full">
+          {renderBotones(mostrarTexto, true)}
+        </div>
+      </TooltipProvider>
     </div>
   );
 }
@@ -477,6 +556,13 @@ export function POSAccounts({ state, actions, refs }: POSAccountsProps) {
           {cuentasFiltradas.map((venta) => {
             const tieneCredito = state.clientesConCreditoIds.has(venta.clienteId);
             const permiteConsumoInterno = state.clientesConConsumoInternoIds.has(venta.clienteId);
+            const clienteEliminado = Boolean(
+              state.clientesExistentesIds &&
+                state.clientesExistentesIds.size > 0 &&
+                venta.clienteId &&
+                venta.clienteId !== '0' &&
+                !state.clientesExistentesIds.has(venta.clienteId)
+            );
             const totalMonedas = venta.detalles
               .filter((d) => d.esVirtual)
               .reduce((acc, item) => acc + item.subtotal, 0);
@@ -624,6 +710,7 @@ export function POSAccounts({ state, actions, refs }: POSAccountsProps) {
                     <FilaBotonesAccionCuenta
                       venta={venta}
                       permiteConsumoInterno={permiteConsumoInterno}
+                      clienteEliminado={clienteEliminado}
                       esVentaCredito={esVentaCredito}
                       idVentaActiva={state.idVentaActiva}
                       procesandoCredito={state.procesandoCredito}

@@ -94,9 +94,9 @@ export function useClientes() {
   useEffect(() => {
     if (editingCustomer) {
       setFormData({
-        nombre: editingCustomer.nombre,
+        nombre: editingCustomer.nombre || '',
         telefono: editingCustomer.telefono || '',
-        tipoCliente: editingCustomer.tipoCliente,
+        tipoCliente: editingCustomer.tipoCliente || 'Cliente',
         consumoInterno: editingCustomer.consumoInterno || false,
         pinConsumoInterno: editingCustomer.pinConsumoInterno || '',
         permiteCredito: editingCustomer.permiteCredito !== false,
@@ -110,15 +110,15 @@ export function useClientes() {
     return (customers || []).map((c) => ({ ...c, docId: c.id } as ClienteConDocId));
   }, [customers]);
 
-  // Excluye el cliente genérico (id 0) del listado editable y aplica búsqueda
+  // Excluye el cliente genérico (id 0) del listado editable y aplica búsqueda segura
   const filteredCustomers = useMemo(() => {
-    const term = searchTerm.toLowerCase();
+    const term = (searchTerm || '').toLowerCase();
     return clientesConDocId.filter(
       (c) =>
         c.idcliente !== 0 &&
-        (c.nombre.toLowerCase().includes(term) ||
-          c.tipoCliente.toLowerCase().includes(term) ||
-          String(c.idcliente).includes(term))
+        ((c.nombre || '').toLowerCase().includes(term) ||
+          (c.tipoCliente || '').toLowerCase().includes(term) ||
+          String(c.idcliente ?? '').includes(term))
     );
   }, [clientesConDocId, searchTerm]);
 
@@ -167,6 +167,7 @@ export function useClientes() {
       }
       toast({ title: 'Éxito', description: 'Registro guardado.' });
       setIsModalOpen(false);
+      resetForm();
     } catch (error: any) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {

@@ -12,9 +12,84 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
+    build: 268,
+    fecha: "2026-12-01",
+    estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b268",
+    descripcion: "Cierre automático del modal de edición de cliente al actualizar el registro.",
+    cambios: [
+      "Clientes (`use-clientes.ts`): Se ejecuta `resetForm()` (limpiando `editingCustomer`) junto con `setIsModalOpen(false)` tras guardar exitosamente para cerrar el modal de edición automáticamente."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 267,
+    fecha: "2026-12-01",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b267",
+    descripcion: "Botón de restauración de clientes eliminados con su ID original desde cuentas abiertas o a crédito en POS.",
+    cambios: [
+      "POS (`use-ventas.ts`, `pos-accounts.tsx`): Si una cuenta pendiente o a crédito pertenece a un `clienteId` que ya no existe en el catálogo, aparece el botón `Restaurar` (con tooltip) que recrea automáticamente el registro del cliente en Firestore conservando su ID original."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 266,
+    fecha: "2026-12-01",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b266",
+    descripcion: "Corregido error de ejecución en Mantenimiento de Clientes cuando un registro no tiene tipoCliente o nombre definido.",
+    cambios: [
+      "Clientes (`use-clientes.ts`): Blindado el filtrado (`filteredCustomers`) y carga de edición con valores por defecto seguros (`c.nombre || ''`, `c.tipoCliente || ''`, `c.idcliente ?? ''`) para evitar `TypeError: Cannot read properties of undefined (reading 'toLowerCase')`."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 265,
+    fecha: "2026-12-01",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b265",
+    descripcion: "Tamaño de fuente persistente exclusivamente en caché local del dispositivo (sin sobrescritura entre equipos).",
+    cambios: [
+      "Escala de fuente (`user-font-scale-sync.tsx`, `use-preferencia-fuente.ts`, `apariencia/page.tsx`): La preferencia de tamaño de fuente ahora se guarda únicamente en `localStorage` por dispositivo (`poolcontrol_device_font_scale`), evitando que al abrir la aplicación en otra computadora o cambiar de sucursal se sobrescriba la configuración.",
+      "Carga instantánea (`layout.tsx`): Script inline en `<head>` que aplica el tamaño guardado antes del primer render para eliminar parpadeos al abrir la aplicación."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 264,
+    fecha: "2026-12-01",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b264",
+    descripcion: "Botón de traslado a otra sucursal restringido exclusivamente a cuentas a crédito.",
+    cambios: [
+      "POS (`pos-accounts.tsx`): La opción `Trasladar a otra sucursal` ahora solo se muestra en cuentas en estado `credito`, ocultándose en cuentas `Pendiente de pago`."
+    ]
+  },
+  {
+    version: "2.0.0",
+    build: 263,
+    fecha: "2026-12-01",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b263",
+    descripcion: "Tooltips descriptivos en botones de acciones de cuentas y corrección de recorte horizontal en POS.",
+    cambios: [
+      "Tooltip (`tooltip.tsx`): Implementado `TooltipContent` con Portal y paleta oscura oficial (`#1e1e1e` / borde `#2e2e2e`) en lugar del stub vacío.",
+      "POS (`pos-accounts.tsx`): Envueltos todos los botones de acción (`Cortesía`, `Editar`, `Crédito`, `Trasladar`, `Sucursal`, `Pagar`) con tooltips descriptivos al pasar el cursor.",
+      "POS (`pos-accounts.tsx`): `ResizeObserver` ahora observa también `measureRef` (recalculando al cargarse permisos de `Sucursal`) y usa `flex-wrap` para garantizar que ningún botón quede cortado en ninguna cuenta o resolución."
+    ]
+  },
+  {
+    version: "2.0.0",
     build: 262,
     fecha: "2026-11-28",
-    estado: "publicada_actual",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b262",
     descripcion: "Corregido reinicio inesperado de la cantidad al seleccionar producto en Nuevo Traslado.",

@@ -1,21 +1,43 @@
 'use client';
 
 import { useEffect } from 'react';
-import { doc } from 'firebase/firestore';
-import { useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
-import { useSucursal } from '@/hooks/use-sucursal';
 
 export const FONT_SCALE_MIN = 90;
 export const FONT_SCALE_MAX = 130;
 export const FONT_SCALE_DEFAULT = 100;
+export const FONT_SCALE_STORAGE_KEY = 'poolcontrol_device_font_scale';
 
 export function clampFontScale(value: number): number {
   if (!Number.isFinite(value)) return FONT_SCALE_DEFAULT;
   return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, Math.round(value)));
 }
 
-export function getFontScaleStorageKey(uid?: string | null): string {
-  return uid ? `poolcontrol_font_scale_${uid}` : 'poolcontrol_font_scale_default';
+export function getFontScaleStorageKey(_uid?: string | null): string {
+  return FONT_SCALE_STORAGE_KEY;
+}
+
+export function readStoredDeviceFontScale(): number {
+  if (typeof window === 'undefined') return FONT_SCALE_DEFAULT;
+  try {
+    const raw = localStorage.getItem(FONT_SCALE_STORAGE_KEY);
+    if (!raw) return FONT_SCALE_DEFAULT;
+    return clampFontScale(Number(raw));
+  } catch {
+    return FONT_SCALE_DEFAULT;
+  }
+}
+
+export function saveDeviceFontScale(percent: number): number {
+  const clamped = clampFontScale(percent);
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(FONT_SCALE_STORAGE_KEY, String(clamped));
+    } catch {
+      // Ignorar si el almacenamiento local no está disponible
+    }
+  }
+  applyFontScale(clamped);
+  return clamped;
 }
 
 /**
@@ -30,42 +52,24 @@ export function applyFontScale(percent: number): void {
 }
 
 /**
- * Sincronizador global de preferencia de tamaño de fuente por usuario.
- * Aplica de inmediato el valor en caché local y lo sincroniza con Firestore al iniciar sesión.
+ * Sincronizador global de tamaño de fuente por dispositivo (localStorage).
+ * Mantiene la escala configurada localmente en este navegador/dispositivo
+ * sin sobrescribirse al cambiar de usuario, sucursal o al abrir desde otro equipo.
  */
 export function UserFontScaleSync() {
-  const { firestore } = useFirebase();
-  const { user } = useUser();
-  const { sucursalId } = useSucursal();
-
-  // 1. Aplicación instantánea desde localStorage por UID (evita parpadeo al cargar)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const raw =
-      localStorage.getItem(getFontScaleStorageKey(user?.uid)) ||
-      localStorage.getItem(getFontScaleStorageKey(null));
-    const parsed = raw ? Number(raw) : FONT_SCALE_DEFAULT;
-    applyFontScale(parsed);
-  }, [user?.uid]);
+    applyFontScale(readStoredDeviceFontScale());
 
-  // 2. Sincronización desde el documento del usuario en la sucursal activa
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !sucursalId || !user?.uid) return null;
-    return doc(firestore, `sucursales/${sucursalId}/usuarios`, user.uid);
-  }, [firestore, sucursalId, user?.uid]);
-
-  const { data: userData } = useDoc<{ preferencias?: { escalaFuente?: number } }>(userDocRef);
-
-  useEffect(() => {
-    const escalaRemota = userData?.preferencias?.escalaFuente;
-    if (typeof escalaRemota === 'number' && Number.isFinite(escalaRemota)) {
-      const clamped = clampFontScale(escalaRemota);
-      applyFontScale(clamped);
-      if (typeof window !== 'undefined' && user?.uid) {
-        localStorage.setItem(getFontScaleStorageKey(user.uid), String(clamped));
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === FONT_SCALE_STORAGE_KEY) {
+        applyFontScale(readStoredDeviceFontScale());
       }
-    }
-  }, [userData?.preferencias?.escalaFuente, user?.uid]);
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   return null;
 }

@@ -1,16 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { doc, setDoc } from 'firebase/firestore';
-import { useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
-import { useSucursal } from '@/hooks/use-sucursal';
 import { useToast } from '@/hooks/use-toast';
 import {
   applyFontScale,
   clampFontScale,
   FONT_SCALE_DEFAULT,
-  getFontScaleStorageKey,
-} from '@/components/comunes';
+  readStoredDeviceFontScale,
+  saveDeviceFontScale,
+} from '@/components/comunes/user-font-scale-sync';
 
 export interface PresetFuente {
   id: string;
@@ -27,51 +25,23 @@ export const PRESETS_FUENTE: PresetFuente[] = [
 ];
 
 /**
- * Hook para gestionar la preferencia personal de tamaño de fuente de cada usuario.
- * Aplica vista previa inmediata y persiste el ajuste en `localStorage` y Firestore.
+ * Hook para gestionar el tamaño de fuente por dispositivo usando exclusivamente `localStorage`.
+ * Cada equipo conserva su propia configuración sin afectar ni sobrescribir otros dispositivos.
  */
 export function usePreferenciaFuente() {
-  const { firestore } = useFirebase();
-  const { user } = useUser();
-  const { sucursalId } = useSucursal();
   const { toast } = useToast();
 
   const [escala, setEscalaState] = useState<number>(FONT_SCALE_DEFAULT);
   const [escalaGuardada, setEscalaGuardada] = useState<number>(FONT_SCALE_DEFAULT);
   const [guardando, setGuardando] = useState(false);
 
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !sucursalId || !user?.uid) return null;
-    return doc(firestore, `sucursales/${sucursalId}/usuarios`, user.uid);
-  }, [firestore, sucursalId, user?.uid]);
-
-  const { data: userData, isLoading } = useDoc<{ preferencias?: { escalaFuente?: number } }>(
-    userDocRef
-  );
-
-  // Carga inicial desde caché local o valor remoto del usuario
+  // Carga inicial exclusivamente desde la caché local del dispositivo
   useEffect(() => {
-    const remote = userData?.preferencias?.escalaFuente;
-    if (typeof remote === 'number' && Number.isFinite(remote)) {
-      const clamped = clampFontScale(remote);
-      setEscalaState(clamped);
-      setEscalaGuardada(clamped);
-      applyFontScale(clamped);
-      return;
-    }
-
-    if (typeof window !== 'undefined') {
-      const raw =
-        localStorage.getItem(getFontScaleStorageKey(user?.uid)) ||
-        localStorage.getItem(getFontScaleStorageKey(null));
-      if (raw) {
-        const clamped = clampFontScale(Number(raw));
-        setEscalaState(clamped);
-        setEscalaGuardada(clamped);
-        applyFontScale(clamped);
-      }
-    }
-  }, [userData?.preferencias?.escalaFuente, user?.uid]);
+    const guardada = readStoredDeviceFontScale();
+    setEscalaState(guardada);
+    setEscalaGuardada(guardada);
+    applyFontScale(guardada);
+  }, []);
 
   /** Actualiza la escala en tiempo real para previsualizar el cambio al instante. */
   const actualizarEscala = (nuevaEscala: number) => {
@@ -80,34 +50,18 @@ export function usePreferenciaFuente() {
     applyFontScale(clamped);
   };
 
-  /** Guarda la preferencia del usuario en localStorage y en su documento de Firestore. */
+  /** Guarda la preferencia localmente en la caché de este dispositivo. */
   const guardarPreferencia = async (valorExplicit?: number) => {
     const valorFinal = clampFontScale(valorExplicit ?? escala);
     setGuardando(true);
 
     try {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(getFontScaleStorageKey(user?.uid), String(valorFinal));
-      }
-
-      if (firestore && sucursalId && user?.uid) {
-        try {
-          await setDoc(
-            doc(firestore, `sucursales/${sucursalId}/usuarios`, user.uid),
-            { preferencias: { escalaFuente: valorFinal } },
-            { merge: true }
-          );
-        } catch {
-          // Perfiles sin permiso de escritura en usuarios conservan su preferencia en localStorage
-        }
-      }
-
-      setEscalaState(valorFinal);
-      setEscalaGuardada(valorFinal);
-      applyFontScale(valorFinal);
+      const aplicado = saveDeviceFontScale(valorFinal);
+      setEscalaState(aplicado);
+      setEscalaGuardada(aplicado);
       toast({
         title: 'Preferencia guardada',
-        description: `El tamaño de fuente se ajustó al ${valorFinal}% para tu usuario.`,
+        description: `El tamaño de fuente se guardó al ${aplicado}% en este dispositivo.`,
       });
     } catch (error: any) {
       toast({
@@ -127,7 +81,7 @@ export function usePreferenciaFuente() {
     escalaGuardada,
     hayCambios: escala !== escalaGuardada,
     guardando,
-    isLoading,
+    isLoading: false,
     actualizarEscala,
     guardarPreferencia,
     restablecerPreferencia,
