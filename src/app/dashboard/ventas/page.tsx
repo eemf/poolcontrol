@@ -12,8 +12,12 @@ import { DialogoTrasladoCuenta } from './_components/dialogo-traslado-cuenta';
 import { POSUltimaAccion } from './_components/pos-ultima-accion';
 import { DialogoUltimosMovimientos } from './_components/dialogo-ultimos-movimientos';
 import { useVentas } from './_hooks/use-ventas';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { VentasMovil } from './_components/movil/ventas-movil';
 
 export default function PaginaVentasPOS() {
+  const v = useVentas();
+  const esMovil = useIsMobile();
   const {
     isLoadingSucursal,
     ultimaAccion,
@@ -25,7 +29,7 @@ export default function PaginaVentasPOS() {
     accountsProps,
     dialogsProps,
     trasladoProps,
-  } = useVentas();
+  } = v;
 
   if (isLoadingSucursal) {
     return (
@@ -34,6 +38,9 @@ export default function PaginaVentasPOS() {
       </div>
     );
   }
+
+  // Teléfono: vista propia en modo claro (cuentas, hoja de venta y hoja de cuenta), con el mismo hook.
+  if (esMovil) return <VentasMovil v={v} />;
 
   return (
     <div className="flex flex-col space-y-3 font-body pb-4">

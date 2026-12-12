@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pool Control · Emulador</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Tokens de Dist. La Fe 2.0 que usa el emulador */
+:root{--bg:#f4f7fb;--surface:#ffffff;--surface-2:#edf1f7;--line:#dce3ee;--fg:#14284b;--muted:#5a6b85;
+  --navy:#14284b;--navy-2:#1e3762;--navy-line:#2b4573;--navy-fg:#ffffff;--navy-muted:#a9b8d0;--accent:#0b7c77;--accent-fg:#ffffff;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fs-xs:12px;--fs-sm:13px;--fs-md:14px;--r-pill:999px;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+:root[data-theme="dark"]{--bg:#0b0f17;--surface:#141a25;--surface-2:#10151f;--line:#252d3b;--fg:#e6ebf3;--muted:#9aa5b8;--navy-2:#1d3561;--accent:#0078d4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--fg);font:var(--fs-md)/1.5 var(--font);-webkit-font-smoothing:antialiased}
+h1{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+/* Emulador: usa los mismos tokens y controles de la aplicación */
+body{background:var(--bg)}
+.emu{min-height:100%;display:grid;grid-template-columns:300px 1fr;gap:0;transition:grid-template-columns .3s var(--ease-out)}
+.panel{background:var(--navy);color:var(--navy-fg);padding-block:24px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:20px;display:flex;flex-direction:column;gap:22px}
+.panel h1{font-size:18px;font-weight:700}
+.panel p{margin:4px 0 0;color:var(--navy-muted);font-size:var(--fs-sm)}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp>span{font-size:var(--fs-xs);font-weight:600;color:var(--navy-muted)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--navy-line);background:var(--navy-2);color:var(--navy-fg);padding:6px 12px;border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:500;transition:background-color .15s ease,border-color .15s ease}
+.opt:hover{border-color:var(--navy-muted)}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.hint{margin-top:auto;font-size:var(--fs-xs);color:var(--navy-muted);line-height:1.6}
+.stage{display:grid;place-items:center;padding:12px;overflow:hidden;min-width:0}
+.dev-name{margin-top:6px;height:16px;line-height:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center;color:var(--muted);font-size:var(--fs-xs);white-space:nowrap}
+/* Marco del teléfono */
+.phone{position:relative;flex:none;background:#0d0d0f;padding:var(--bz);border-radius:var(--rad);box-shadow:0 0 0 2px #2b2b30,0 30px 80px rgba(6,14,28,.35);transform-origin:center;transition:width .3s var(--ease-out),height .3s var(--ease-out)}
+.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--rad) - var(--bz));overflow:hidden;background:var(--sb-bg);display:flex;flex-direction:column}
+.status{flex:none;height:var(--top);display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 8px;font:600 14px var(--font);color:var(--sb-fg);background:var(--sb-bg)}
+.status .icons{display:flex;gap:5px;align-items:center}
+.status svg{fill:currentColor}
+/* Barra de navegador móvil (Chrome / Safari): resta ~56 px reales al viewport del iframe */
+.bbar{flex:none;height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--sb-bg);color:var(--sb-fg);border-bottom:1px solid color-mix(in srgb,var(--sb-fg) 10%,transparent);font:500 13.5px var(--font)}
+.bbar[hidden]{display:none}
+.bbar-url{flex:1;min-width:0;height:38px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--sb-fg) 10%,transparent);display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;opacity:.92}
+.bbar-url span{overflow:hidden;text-overflow:ellipsis}
+.bbar-ic{flex:none;width:28px;height:28px;display:grid;place-items:center;opacity:.8}
+.bbar-tab{flex:none;width:22px;height:22px;border:1.8px solid currentColor;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;opacity:.8}
+.bbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phone.landscape .bbar{height:44px}
+.island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:3}
+.hole{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000;z-index:3}
+iframe{flex:1;width:100%;border:0;display:block;background:var(--bg)}
+.homebar{flex:none;height:var(--bot);display:grid;place-items:center;background:var(--sb-bot)}
+.homebar i{width:134px;height:5px;border-radius:3px;background:var(--sb-fg);opacity:.85}
+.homebar.android3{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;justify-items:center;padding:0 24px;border-top:1px solid color-mix(in srgb,var(--sb-fg) 10%,transparent)}
+.homebar.android3 i{display:none}
+.homebar:not(.android3) .anav-btn{display:none}
+.anav-btn{all:unset;box-sizing:border-box;width:56px;height:36px;border-radius:999px;display:grid;place-items:center;color:var(--sb-fg);opacity:.82;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .14s ease,transform .18s var(--ease-out),opacity .14s ease}
+.anav-btn:hover{background:color-mix(in srgb,var(--sb-fg) 9%,transparent);opacity:1}
+.anav-btn:active{background:color-mix(in srgb,var(--sb-fg) 16%,transparent);transform:scale(.92)}
+.anav-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s var(--ease-out)}
+.phone.kb-open .anav-btn[data-anav="back"] svg{transform:rotate(-90deg)}
+.homebtn{position:absolute;left:50%;bottom:calc((var(--bz) - 52px)/2);transform:translateX(-50%);width:52px;height:52px;border-radius:50%;border:2px solid #333}
+.phone.landscape .status,.phone.landscape .island,.phone.landscape .hole{display:none}
+
+/* Teclado virtual */
+.kb-wrap{flex:none;height:0;overflow:hidden;transition:height .28s var(--ease-drawer)}
+.kb{--kb-bg:#d1d4da;--key:#ffffff;--key-2:#abb0bc;--key-fg:#000;--key-sh:0 1px 0 rgba(0,0,0,.3);--kb-r:6px;background:var(--kb-bg);padding:6px 3px 4px;display:flex;flex-direction:column;gap:11px;user-select:none;-webkit-user-select:none;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+.kb.android{--kb-bg:#e8eaed;--key:#ffffff;--key-2:#cbd3de;--key-fg:#202124;--key-sh:none;--kb-r:8px;font-family:Roboto,system-ui,sans-serif;gap:8px;padding:4px 4px 8px}
+:root[data-theme="dark"] .kb{--kb-bg:#2c2c2e;--key:#6b6b6e;--key-2:#47474a;--key-fg:#fff;--key-sh:0 1px 0 rgba(0,0,0,.5)}
+:root[data-theme="dark"] .kb.android{--kb-bg:#202124;--key:#3c4043;--key-2:#2d3a4a;--key-fg:#e8eaed;--key-sh:none}
+.kb-sug{display:grid;grid-template-columns:repeat(3,1fr);height:34px;align-items:center;color:var(--key-fg);font-size:15px}
+.kb-sug button{all:unset;text-align:center;cursor:pointer;padding:6px 2px;border-left:1px solid color-mix(in srgb,var(--key-fg) 18%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-sug button:first-child{border-left:0}
+.kb-row{display:flex;justify-content:center;gap:6px;padding:0 3px}
+.kb.android .kb-row{gap:5px}
+.key{all:unset;box-sizing:border-box;flex:1;max-width:34px;height:42px;display:grid;place-items:center;border-radius:var(--kb-r);background:var(--key);color:var(--key-fg);box-shadow:var(--key-sh);font-size:22px;cursor:pointer}
+.kb.android .key{height:44px;font-size:20px}
+.key.sp{background:var(--key-2);font-size:15px;max-width:none;flex:1.35}
+.key.wide{flex:5;max-width:none;font-size:15px}
+.key.ret{flex:2.2;max-width:none;font-size:15px}
+.key.ret.go{background:var(--accent);color:var(--accent-fg)}
+.key.on{background:var(--key);}
+.key:active{filter:brightness(.88)}
+.key svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phone.tab .key{max-width:64px;height:52px;font-size:22px}
+.phone.tab .key.sp,.phone.tab .key.wide,.phone.tab .key.ret{max-width:none;font-size:16px}
+.phone.fold .hole{left:75%}
+.phone.fold .screen::after{content:"";position:absolute;z-index:6;pointer-events:none;top:0;bottom:0;left:50%;width:24px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(0,0,0,.035) 45%,rgba(255,255,255,.04) 55%,transparent)}
+.phone.fold.landscape .screen::after{top:50%;bottom:auto;left:0;right:0;width:auto;height:24px;transform:translateY(-50%);background:linear-gradient(180deg,transparent,rgba(0,0,0,.035) 45%,rgba(255,255,255,.04) 55%,transparent)}
+.phone.landscape:not(.tab) .kb{gap:5px;padding-top:2px;padding-bottom:4px}
+.phone.landscape:not(.tab) .kb-sug{height:28px;font-size:14px}
+.phone.landscape:not(.tab) .key{height:34px;max-width:64px;font-size:18px}
+.phone.landscape:not(.tab) .key.sp,.phone.landscape:not(.tab) .key.wide,.phone.landscape:not(.tab) .key.ret{max-width:none;font-size:14px}
+.kb-pop{position:absolute;pointer-events:none;z-index:5;min-width:44px;height:52px;display:grid;place-items:center;border-radius:10px;background:var(--key);color:var(--key-fg);font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.25);transform:translate(-50%,-100%)}
+@media (min-width:821px){.emu{height:100vh;height:100dvh}.panel{overflow-y:auto}.stage{position:relative}.stage>div{position:absolute;left:50%;top:50%;translate:-50% -50%}}
+/* Escritorio y móvil lado a lado: la ventana de escritorio (1280 × 800) y el teléfono, escalados para caber */
+.stage.dual{display:flex;align-items:center;justify-content:center;gap:16px}
+.stage.dual>div{position:static!important;translate:none!important;flex:none;min-width:0}
+.desk-wrap{display:none;flex-direction:column;align-items:flex-start}
+.stage.dual .desk-wrap{display:flex}
+.desk{width:1280px;height:800px;flex:none;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(6,14,28,.3);transform-origin:top left}
+.desk-bar{flex:none;height:34px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.desk-bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.desk iframe{flex:1}
+/* Panel plegable (botón o Ctrl+B): el escenario toma todo el ancho y se reescala */
+.panel{overflow-x:hidden;overflow-y:auto}.panel>*{min-width:260px}
+.emu.plegado{grid-template-columns:0 1fr}
+.emu.plegado .panel{padding-inline:0;visibility:hidden;transition:visibility 0s .3s}
+.plegar{position:fixed;z-index:20;top:12px;left:252px;background:var(--navy-2);border-color:var(--navy-line);color:var(--navy-fg);transition:left .3s var(--ease-out),background-color .15s ease,border-color .15s ease}
+.plegar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.emu.plegado .plegar{left:12px;background:var(--surface);border-color:var(--line);color:var(--fg)}
+@media (max-width:820px){#vistaGrp{display:none}.plegar{left:auto;right:12px}.emu.plegado .plegar{left:auto}.emu.plegado .panel{display:none}.emu.plegado{grid-template-columns:1fr}}
+@media (max-width:820px){.emu{grid-template-columns:1fr}.panel{padding-right:max(16px,env(safe-area-inset-right,0px));padding-left:max(16px,env(safe-area-inset-left,0px))}.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="emu">
+  <button class="icon-btn plegar" id="plegar" type="button" aria-controls="panel" aria-expanded="true" title="Ocultar el panel (Ctrl+B)" aria-label="Ocultar el panel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+  <aside class="panel" id="panel">
+    <div><h1>Vista móvil</h1><p>Pool Control corre en vivo dentro del teléfono, con la misma sesión. Puede tocar, desplazarse y escribir.</p></div>
+    <div class="grp" id="vistaGrp"><span>Vista</span><div class="opts" id="vista"><button class="opt" data-v="movil">Solo móvil</button><button class="opt" data-v="dual">Escritorio y móvil</button></div></div>
+    <div class="grp"><span>Dispositivo</span><div class="opts" id="devs"></div></div>
+    <div class="grp"><span>Modo móvil</span><div class="opts" id="modo"><button class="opt on" data-m="nav">Navegador</button><button class="opt" data-m="pwa">App instalada</button></div></div>
+    <div class="grp"><span>Barra inferior</span><div class="opts" id="navStyle"><button class="opt on" data-nav="botones">3 botones (Android)</button><button class="opt" data-nav="barra">Barra de gestos</button></div></div>
+    <div class="grp"><span>Orientación</span><div class="opts" id="orient"><button class="opt on" data-o="portrait">Vertical</button><button class="opt" data-o="landscape">Horizontal</button></div></div>
+    <div class="grp"><span>Tema</span><div class="opts" id="theme"><button class="opt on" data-t="light">Claro</button><button class="opt" data-t="dark">Oscuro</button></div></div>
+    <div class="grp"><span>Ir a la página</span><div class="opts" id="pages"></div></div>
+    <div class="grp"><span>Acciones</span><div class="opts"><button class="opt" id="reload">Recargar</button><button class="opt" id="tryKb">Probar el teclado</button><button class="opt" id="tryAviso">Probar aviso</button><button class="opt" id="ventana">Abrir en otra ventana</button></div></div>
+    <p class="hint">Toque cualquier campo dentro del teléfono y aparecerá el teclado. Puede escribir tocando las teclas o con el teclado de su computadora.<br><br>Solo existe en desarrollo (npm run dev).</p>
+  </aside>
+  <main class="stage" id="stage">
+    <div>
+      <div class="phone" id="phone"><div class="screen">
+        <div class="island" id="island"></div><div class="hole" id="hole"></div>
+        <div class="status"><span id="clock">9:41</span><span class="icons">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.3 10.3 0 0 0 8 .3 10.3 10.3 0 0 0 .7 3.2L2 4.6a8.4 8.4 0 0 1 6-2.4zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.6 6.6 0 0 0 8 4 6.6 6.6 0 0 0 3.3 5.8l1.3 1.4C5.5 6.4 6.7 5.9 8 5.9zM8 12l2.4-2.6a3.4 3.4 0 0 0-4.8 0z"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="1.6"/><rect x="23.5" y="4" width="2" height="4" rx="1" opacity=".5"/></svg>
+        </span></div>
+        <div class="bbar" id="bbar" aria-hidden="true">
+          <span class="bbar-ic"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
+          <div class="bbar-url"><span id="bbarUrl">localhost/dashboard</span></div>
+          <span class="bbar-ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span class="bbar-tab">1</span>
+          <span class="bbar-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg></span>
+        </div>
+        <iframe id="app" title="Pool Control en un teléfono" src=""></iframe>
+        <div class="kb-wrap" id="kbWrap" aria-hidden="true"><div class="kb" id="kb"></div></div>
+        <div class="homebar" id="homebar">
+          <i></i>
+          <button type="button" class="anav-btn" data-anav="recents" aria-label="Recientes" title="Aplicaciones recientes"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
+          <button type="button" class="anav-btn" data-anav="home" aria-label="Inicio" title="Inicio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></svg></button>
+          <button type="button" class="anav-btn" data-anav="back" aria-label="Atrás" title="Atrás / Ocultar teclado"><svg viewBox="0 0 24 24"><path d="M15 5 7 12l8 7"/></svg></button>
+        </div>
+      </div><div class="homebtn" id="homebtn"></div></div>
+      <div class="dev-name" id="devName"></div>
+    </div>
+    <div class="desk-wrap" id="deskWrap"><div class="desk" id="desk"><div class="desk-bar"><i></i><i></i><i></i></div>
+      <iframe id="appDesk" title="Pool Control en escritorio" src="about:blank"></iframe></div><div class="dev-name" id="deskName"></div></div>
+  </main>
+</div>
+<script>
+const DEVICES = [
+  { id: "foldc", name: "Z Fold8 Ultra plegado", w: 412, h: 960, top: 32, bot: 18, bz: 9, rad: 38, notch: "hole", os: "android" },
+  { id: "foldo", name: "Z Fold8 Ultra abierto", w: 859, h: 954, top: 30, bot: 20, bz: 10, rad: 26, notch: "hole", tab: true, fold: true, os: "android" },
+  { id: "iphone15", name: "iPhone 15", w: 393, h: 852, top: 54, bot: 34, bz: 12, rad: 58, notch: "island" },
+  { id: "pixel8", os: "android", name: "Pixel 8", w: 412, h: 915, top: 36, bot: 20, bz: 10, rad: 46, notch: "hole" },
+  { id: "galaxy", os: "android", name: "Galaxy S24", w: 360, h: 780, top: 32, bot: 18, bz: 9, rad: 40, notch: "hole" },
+  { id: "iphonese", name: "iPhone SE", w: 375, h: 667, top: 20, bot: 0, bz: 14, rad: 44, notch: "none", topBezel: 70 },
+  { id: "ipadmini", name: "iPad mini", w: 744, h: 1133, top: 24, bot: 20, bz: 18, rad: 36, notch: "none", tab: true },
+  { id: "tabs", name: "Galaxy Tab S10", w: 800, h: 1280, top: 28, bot: 22, bz: 22, rad: 28, notch: "none", tab: true, os: "android" },
+];
+const PAGES = [["/dashboard", "Inicio"], ["/dashboard/mesas", "Sala"], ["/dashboard/ventas", "Ventas"], ["/dashboard/gestion-tragamonedas", "Tragamonedas"], ["/dashboard/pruebas/prototipo-movil", "Prototipo móvil"]];
+const INICIO = "/dashboard", url = p => p || INICIO, ruta = f => { try { const l = f.contentWindow.location; return l.origin === location.origin ? l.pathname + l.search : null; } catch (e) { return null; } };
+const st = { vista: "movil", dev: DEVICES[0], modo: "nav", nav: "botones", orient: "portrait", theme: "dark", pal: "grafito", lpal: "marino", page: INICIO };
+try { Object.assign(st, JSON.parse(localStorage.getItem("pool-emu") || "{}"), { dev: DEVICES.find(d => d.id === JSON.parse(localStorage.getItem("pool-emu") || "{}").devId) || DEVICES[0] }); } catch (e) {}
+const $ = id => document.getElementById(id), phone = $("phone"), frame = $("app"), desk = $("appDesk");
+const save = () => { try { localStorage.setItem("pool-emu", JSON.stringify({ vista: st.vista, devId: st.dev.id, modo: st.modo, nav: st.nav, orient: st.orient, theme: st.theme, pal: st.pal, lpal: st.lpal, page: st.page })); } catch (e) {} };
+const dual = () => st.vista === "dual" && innerWidth > 820;
+
+/* Panel plegable: se recuerda; en una ventana abierta desde "Abrir en otra ventana" empieza plegado */
+const enVentana = new URLSearchParams(location.search).has("ventana");
+let plegado = enVentana; if (!enVentana) try { plegado = localStorage.getItem("pool-emu-plegado") === "1"; } catch (e) {}
+function plegar(v) {
+  plegado = v; document.querySelector(".emu").classList.toggle("plegado", v);
+  const b = $("plegar"), t = v ? "Mostrar el panel (Ctrl+B)" : "Ocultar el panel (Ctrl+B)";
+  b.setAttribute("aria-expanded", String(!v)); b.title = t; b.setAttribute("aria-label", t.replace(" (Ctrl+B)", ""));
+  if (!enVentana) try { localStorage.setItem("pool-emu-plegado", v ? "1" : "0"); } catch (e) {}
+}
+plegar(plegado);
+$("plegar").onclick = () => plegar(!plegado);
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); plegar(!plegado); } });
+/* Otra ventana: el estado (página, dispositivo, vista, tema) ya está guardado en localStorage y la ventana lo lee */
+$("ventana").onclick = () => {
+  save();
+  const d = st.dev, land = st.orient === "landscape", aw = screen.availWidth, ah = screen.availHeight;
+  const pw = (land ? d.h : d.w) + d.bz * 2 + 80, ph = (land ? d.w : d.h) + (d.topBezel || d.bz) * 2 + 120;
+  const w = st.vista === "dual" ? aw * .9 : Math.max(pw, 420), h = st.vista === "dual" ? ah * .9 : ph;
+  const u = new URL(location.href); u.searchParams.set("ventana", "1"); u.hash = "";
+  window.open(u.href, "emulador", `popup,width=${Math.round(Math.min(w, aw))},height=${Math.round(Math.min(h, ah))}`);
+};
+
+$("devs").innerHTML = DEVICES.map(d => `<button class="opt" data-d="${d.id}">${d.name}</button>`).join("");
+$("pages").innerHTML = PAGES.map(([id, l]) => `<button class="opt" data-p="${id}">${l}</button>`).join("");
+
+function mark() {
+  document.querySelectorAll("[data-d]").forEach(b => b.classList.toggle("on", b.dataset.d === st.dev.id));
+  document.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m === st.modo));
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === st.nav));
+  document.querySelectorAll("[data-o]").forEach(b => b.classList.toggle("on", b.dataset.o === st.orient));
+  document.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === st.theme));
+  document.querySelectorAll("[data-pal]").forEach(b => b.classList.toggle("on", b.dataset.pal === st.pal));
+  document.querySelectorAll("[data-lpal]").forEach(b => b.classList.toggle("on", b.dataset.lpal === st.lpal));
+  document.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === st.page));
+  document.querySelectorAll("[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === st.vista));
+}
+function layout() {
+  if (typeof kbOpen !== "undefined" && kbOpen) { renderKb(); kbWrap.style.height = kbHeight() + "px"; }
+  const d = st.dev, land = st.orient === "landscape", botones3 = st.nav !== "barra";
+  const sw = land ? d.h : d.w, sh = land ? d.w : d.h, top = land ? 0 : d.top, bot = land ? 0 : (botones3 ? Math.max(d.bot, 44) : d.bot);
+  const bzTop = !land && d.topBezel ? d.topBezel : d.bz;
+  phone.classList.toggle("landscape", land); phone.classList.toggle("tab", !!d.tab); phone.classList.toggle("fold", !!d.fold);
+  phone.style.cssText = `--bz:${d.bz}px;--rad:${d.rad}px;--top:${top}px;--bot:${bot}px;width:${sw + d.bz * 2}px;height:${sh + bzTop * 2}px;padding:${bzTop}px ${d.bz}px`;
+  $("island").hidden = d.notch !== "island"; $("hole").hidden = d.notch !== "hole"; $("homebtn").hidden = !d.topBezel || land; $("homebar").hidden = !bot;
+  $("homebar").classList.toggle("android3", botones3);
+  const navBar = st.modo === "nav";
+  $("bbar").hidden = !navBar;
+  $("bbarUrl").textContent = `${location.host}${st.page}`;
+  const bh = navBar ? (land ? 44 : 56) : 0, vhUtil = sh - top - bot - bh;
+  const stage = $("stage").getBoundingClientRect(), pw = sw + d.bz * 2, ph = sh + bzTop * 2;
+  $("stage").classList.toggle("dual", dual());
+  // Espacio útil: escenario menos el relleno (12 px por lado) y la etiqueta de abajo (22 px). En pantallas angostas el
+  // escenario crece con su contenido, así que se toma el alto de la ventana para no entrar en un ciclo.
+  const PAD = 12, GAP = 16, LBL = 22, MAX = 1.5;   // MAX: el teléfono se agranda hasta 150 % si sobra alto
+  const W = stage.width - PAD * 2, H = (innerWidth > 820 ? stage.height : innerHeight) - PAD * 2 - LBL;
+  // Se escala el propio marco; los márgenes quitan del diseño el espacio que la escala deja vacío (o lo agregan)
+  const escalar = (el, w, h, k) => { el.style.transform = `scale(${k})`; el.style.transformOrigin = "top left"; el.style.margin = `0 ${w * (k - 1)}px ${h * (k - 1)}px 0`; };
+  const phoneWrap = phone.parentElement, deskWrap = $("deskWrap");
+  let s;
+  if (dual()) {
+    // Primero el teléfono, a todo el alto (a lo más el 40 % del ancho); luego el escritorio llena el resto del ancho y
+    // todo el alto. Su tamaño virtual es el espacio entre la escala: al 100 % mientras quepan 1280 px, si no se reduce.
+    s = Math.min(MAX, H / ph, W * .4 / pw);
+    const pwVis = Math.round(pw * s), libre = Math.max(240, Math.floor(W - GAP - pwVis) - 1);
+    const sd = Math.min(1, libre / 1280), vw = Math.round(libre / sd), vh = Math.round(H / sd);
+    const dk = $("desk"); dk.style.width = vw + "px"; dk.style.height = vh + "px"; escalar(dk, vw, vh, sd);
+    deskWrap.style.width = libre + "px";
+    phoneWrap.style.width = pwVis + "px";
+    $("deskName").textContent = `Escritorio, ${vw} × ${vh} px${sd < 1 ? `, al ${Math.round(sd * 100)} %` : ""}`;
+    if (desk.getAttribute("src") === "about:blank") desk.src = url(st.page);
+    else if (ruta(desk) !== st.page) nav(desk, st.page);
+  } else {
+    s = Math.min(MAX, W / pw, H / ph);
+    deskWrap.style.width = "";
+    phoneWrap.style.width = "";
+  }
+  escalar(phone, pw, ph, s);
+  $("devName").textContent = `${d.name}, ${sw} × ${vhUtil} px útiles (${navBar ? "Navegador" : "PWA"})${s !== 1 ? `, al ${Math.round(s * 100)} %` : ""}`;
+  mark(); save();
+}
+// En un teléfono las barras de desplazamiento no se ven: se ocultan solo dentro del emulador
+function touchScroll() {
+  try {
+    const doc = frame.contentDocument; if (doc.getElementById("emu-touch")) return;
+    const css = doc.createElement("style"); css.id = "emu-touch";
+    css.textContent = "*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}";
+    doc.head.appendChild(css);
+  } catch (e) {}
+}
+function applyTheme() {
+  // Un solo tema por modo (07/12/2026): claro Marino, oscuro Azul marino (barras #141a25)
+  document.documentElement.setAttribute("data-theme", st.theme);
+  const dark = st.theme === "dark", sb = "#121212", sbBot = sb, sbl = "#ffffff";
+  document.documentElement.style.setProperty("--sb-bg", dark ? sb : sbl);
+  document.documentElement.style.setProperty("--sb-bot", dark ? sbBot : sbl);
+  document.documentElement.style.setProperty("--sb-fg", dark ? "#ffffff" : "#14284b");
+  // next-themes de Pool Control lee "theme" de localStorage y escucha el evento storage dentro de los iframes
+  try { if (localStorage.getItem("theme") !== st.theme) localStorage.setItem("theme", st.theme); } catch (e) {}
+  mark(); save();
+}
+/* Navega con el enrutador de Next si está disponible (sin recargar); si no, con una carga normal */
+/* Si a los 3 s la ruta no cambió (por ejemplo, desde la página de error), se carga de nuevo */
+function nav(f, p) {
+  try { const w = f.contentWindow; if (!w.next?.router?.push) { w.location.href = p; return; } w.next.router.push(p);
+    setTimeout(() => { if (ruta(f) !== p) w.location.href = p; }, 3000); } catch (e) { f.src = p; }
+}
+function go(page) {
+  st.page = page; nav(frame, page);
+  if (dual()) nav(desk, page);
+  mark(); save();
+}
+
+document.addEventListener("click", e => {
+  const anav = e.target.closest("[data-anav]");
+  if (anav) {
+    const a = anav.dataset.anav;
+    if (a === "back") {
+      if (kbOpen) { closeKb(); return; }
+      try {
+        const doc = frame.contentDocument;
+        if (doc?.querySelector('[role="dialog"]')) { doc.dispatchEvent(new frame.contentWindow.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); return; }
+        frame.contentWindow.history.back();
+      } catch (err) {}
+    } else if (a === "home") {
+      if (kbOpen) { kbEl?.blur(); closeKb(); }
+      go(INICIO);
+    } else if (a === "recents") {
+      if (kbOpen) { kbEl?.blur(); closeKb(); }
+    }
+    return;
+  }
+  const b = e.target.closest(".opt"); if (!b) return;
+  if (b.dataset.d) { st.dev = DEVICES.find(d => d.id === b.dataset.d); layout(); }
+  else if (b.dataset.m) { st.modo = b.dataset.m; layout(); }
+  else if (b.dataset.nav) { st.nav = b.dataset.nav; layout(); }
+  else if (b.dataset.o) { st.orient = b.dataset.o; layout(); }
+  else if (b.dataset.t) { st.theme = b.dataset.t; applyTheme(); }
+  else if (b.dataset.pal) { st.pal = b.dataset.pal; st.theme = "dark"; applyTheme(); }
+  else if (b.dataset.lpal) { st.lpal = b.dataset.lpal; st.theme = "light"; applyTheme(); }
+  else if (b.dataset.p) go(b.dataset.p);
+  else if (b.dataset.v) { st.vista = b.dataset.v; layout(); }
+  else if (b.id === "reload") { frame.contentWindow.location.reload(); if (dual()) desk.contentWindow.location.reload(); }
+});
+// Si en la app se cambia el tema (botón de tema), el panel y la barra de estado lo siguen
+addEventListener("storage", e => { if (e.key === "theme" && (e.newValue === "dark" || e.newValue === "light")) { st.theme = e.newValue; applyTheme(); } });
+frame.addEventListener("load", () => { wireFrameKb(); closeKb(); touchScroll(); });
+/* Las dos vistas van a la misma página: Next cambia la ruta sin evento, así que se compara cada medio segundo */
+let ultFrame = null, ultDesk = null;
+setInterval(() => {
+  const pf = ruta(frame), pd = dual() ? ruta(desk) : null;
+  // st.page es la página elegida: solo un cambio hacia otra página arrastra a la otra vista
+  if (pf && pf !== ultFrame) { ultFrame = pf; $("bbarUrl").textContent = `${location.host}${pf}`; if (pf !== st.page) { st.page = pf; if (dual()) nav(desk, pf); mark(); save(); } }
+  else if (pd && pd !== ultDesk) { ultDesk = pd; if (pd !== st.page) { st.page = pd; nav(frame, pd); mark(); save(); } }
+}, 500);
+
+/* ---------- Teclado virtual ---------- */
+const kbWrap=$("kbWrap"),kb=$("kb");
+const VOCAB=[...new Set("Mesa Billar Consola Coca-Cola Cerveza Gallo Michelada Agua Papalinas Maní Monedas Tragamonedas Premio Base Extracción Cliente Consumidor final Venta Caja Cuadre Gasto Compra Inventario Sucursal crédito cuenta".split(" "))];
+const LAYOUTS={abc:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l","ñ"],["⇧","z","x","c","v","b","n","m","⌫"],["123","🌐","espacio","↵"]],
+  num:[["1","2","3","4","5","6","7","8","9","0"],["-","/",":",";","(",")","Q","&","@","\""],["#+=",".",",","¿","?","!","'","⌫"],["ABC","🌐","espacio","↵"]],
+  pad:[["1","2","3"],["4","5","6"],["7","8","9"],[",","0","⌫"]]};
+let kbMode="abc",shift=1,kbEl=null,kbOpen=false,hideT=0;
+const svgDel='<svg viewBox="0 0 24 24"><path d="M9 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-6-6z"/><path d="m12 9.5 5 5m0-5-5 5"/></svg>';
+const svgShift='<svg viewBox="0 0 24 24"><path d="M12 4 4 12h4v7h8v-7h4z"/></svg>';
+const svgDown='<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+function isAndroid(){return st.dev.os==="android"}
+function kbHeight(){const land=st.orient==="landscape",pad=kbMode==="pad";if(st.dev.tab)return isAndroid()?(land?300:330):(land?300:320);return isAndroid()?(land?210:(pad?250:282)):(land?200:(pad?250:(st.dev.id==="ipadmini"?320:291)))}
+function currentWord(){if(!kbEl)return"";const v=kbEl.value.slice(0,kbEl.selectionStart??kbEl.value.length);const m=v.match(/[\wáéíóúñü]+$/i);return m?m[0]:""}
+function suggestions(){const w=currentWord().toLowerCase();if(!w)return["Mesa","Coca-Cola","Cerveza"];const r=VOCAB.filter(x=>x.toLowerCase().startsWith(w)&&x.toLowerCase()!==w).slice(0,2);return[`“${currentWord()}”`,...r,...["",""]].slice(0,3)}
+const svgSearch='<svg class="i-s" viewBox="0 0 24 24" aria-label="Buscar"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+function retLabel(){if(!kbEl)return"retorno";const t=(kbEl.getAttribute("enterkeyhint")||"").toLowerCase();return kbEl.type==="search"||t==="search"?(isAndroid()?svgSearch:"buscar"):t==="go"?"ir":t==="done"?"listo":isAndroid()?"↵":"retorno"}
+function renderKb(){
+  kb.className="kb"+(isAndroid()?" android":"");
+  const rows=LAYOUTS[kbMode],caps=kbMode==="abc"&&shift;
+  kb.innerHTML=(kbMode==="pad"?"":`<div class="kb-sug">${suggestions().map(s=>`<button data-sug="${s.replace(/[“”]/g,"")}">${s}</button>`).join("")}</div>`)+rows.map(r=>`<div class="kb-row">${r.map(k=>{
+    if(k==="⌫")return`<button class="key sp" data-k="del" aria-label="Borrar">${svgDel}</button>`;
+    if(k==="⇧")return`<button class="key sp ${shift?"on":""}" data-k="shift" aria-label="Mayúsculas">${svgShift}</button>`;
+    if(k==="123"||k==="ABC"||k==="#+=")return`<button class="key sp" data-k="mode" data-m="${k==="ABC"?"abc":"num"}">${k}</button>`;
+    if(k==="🌐")return isAndroid()?`<button class="key sp" data-k="hide" aria-label="Ocultar teclado">${svgDown}</button>`:`<button class="key sp" data-k="hide" aria-label="Ocultar teclado">🌐</button>`;
+    if(k==="espacio")return`<button class="key wide" data-k=" ">${isAndroid()?"Español":"espacio"}</button>`;
+    if(k==="↵")return`<button class="key ret ${/buscar|ir|i-s/.test(retLabel())?"go":"sp"}" data-k="enter">${retLabel()}</button>`;
+    const c=caps?k.toUpperCase():k;return`<button class="key" data-k="${c}" ${kbMode==="pad"?'style="max-width:none;font-size:24px"':""}>${c}</button>`}).join("")}</div>`).join("");
+}
+function insert(txt){
+  if(!kbEl)return;const w=frame.contentWindow;
+  // Número, correo y otros tipos sin selección: se escribe al final. Se usa el setter del prototipo porque
+  // asignar kbEl.value directo pasa por el rastreador de React, que luego ignora el evento input y repone el valor.
+  if(kbEl.selectionStart==null){const v=txt===null?kbEl.value.slice(0,-1):kbEl.value+txt;Object.getOwnPropertyDescriptor(w[kbEl.tagName==="TEXTAREA"?"HTMLTextAreaElement":"HTMLInputElement"].prototype,"value").set.call(kbEl,v)}
+  else{const s=kbEl.selectionStart,e=kbEl.selectionEnd;
+  if(txt===null){if(s===e&&s>0)kbEl.setRangeText("",s-1,e,"end");else kbEl.setRangeText("",s,e,"end")}
+  else kbEl.setRangeText(txt,s,e,"end")}
+  kbEl.dispatchEvent(new w.InputEvent("input",{bubbles:true,inputType:txt===null?"deleteContentBackward":"insertText",data:txt}));
+}
+function openKb(el){
+  clearTimeout(hideT);kbEl=el;const im=(el.getAttribute("inputmode")||"").toLowerCase();
+  kbMode=el.type==="number"||im==="numeric"||im==="decimal"||el.type==="tel"?"pad":"abc";shift=el.value||el.type==="email"||el.type==="password"||el.getAttribute("autocapitalize")==="off"?0:1;renderKb();
+  kbWrap.style.height=kbHeight()+"px";kbWrap.setAttribute("aria-hidden","false");kbOpen=true;phone.classList.add("kb-open");
+  setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},300);
+}
+function closeKb(){kbWrap.style.height="0px";kbWrap.setAttribute("aria-hidden","true");kbOpen=false;kbEl=null;phone.classList.remove("kb-open")}
+function wireFrameKb(){
+  let doc;try{doc=frame.contentDocument}catch(e){return}
+  const typing=el=>el&&(el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&!/checkbox|radio|button|submit|range|color|file/.test(el.type)))&&!el.readOnly&&!el.disabled;
+  doc.addEventListener("focusin",e=>{if(typing(e.target))openKb(e.target)});
+  doc.addEventListener("click",e=>{if(!kbOpen&&typing(e.target))openKb(e.target)});
+  doc.addEventListener("focusout",()=>{clearTimeout(hideT);hideT=setTimeout(()=>{const a=doc.activeElement;if(typing(a))openKb(a);else closeKb()},120)});
+  doc.addEventListener("input",e=>{if(kbOpen&&e.target===kbEl&&kbMode==="abc"){shift=0;renderKb()}});
+}
+kb.addEventListener("pointerdown",e=>{const k=e.target.closest("[data-k],[data-sug]");e.preventDefault();if(!k)return;
+  if(k.dataset.k&&k.dataset.k.length===1&&k.dataset.k!==" "){const r=k.getBoundingClientRect(),sr=kbWrap.parentElement.getBoundingClientRect(),p=document.createElement("div");p.className="kb-pop";p.textContent=k.dataset.k;
+    const sc=r.width/k.offsetWidth||1;p.style.left=((r.left-sr.left)/sc+k.offsetWidth/2)+"px";p.style.top=((r.top-sr.top)/sc)+"px";kbWrap.parentElement.appendChild(p);setTimeout(()=>p.remove(),110)}
+});
+kb.addEventListener("click",e=>{const k=e.target.closest("[data-k],[data-sug]");if(!k||!kbEl)return;
+  if(k.dataset.sug!==undefined){const w=currentWord();if(k.dataset.sug){for(let i=0;i<w.length;i++)insert(null);insert(k.dataset.sug+" ")}return}
+  const v=k.dataset.k;
+  if(v==="del")insert(null);
+  else if(v==="shift"){shift=shift?0:1;renderKb()}
+  else if(v==="mode"){kbMode=k.dataset.m;renderKb()}
+  else if(v==="hide"){kbEl.blur();closeKb()}
+  else if(v==="enter"){const w=frame.contentWindow;kbEl.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Enter",bubbles:true}));kbEl.blur();closeKb()}
+  else{insert(v);if(kbMode==="abc"&&shift){shift=0;renderKb()}else if(kbMode==="abc")renderKb()}
+});
+// Muestra avisos de ejemplo (éxito, error, advertencia) para revisar su diseño sin hacer operaciones reales.
+let avisoN=0;$("tryAviso").onclick=()=>{try{const t=[["success","Venta registrada","Mesa 1 cobrada en efectivo: Q25.00"],["destructive","No se pudo guardar","Revise su conexión e intente de nuevo."],["warning","Tiempo agotado","La Mesa 3 terminó su tiempo definido."]][avisoN++%3];frame.contentWindow.dispatchEvent(new frame.contentWindow.CustomEvent("emulador-aviso",{detail:{variant:t[0],title:t[1],description:t[2]}}))}catch(e){}};
+$("tryKb").onclick=()=>{try{const q=frame.contentDocument.querySelector("input:not([type=hidden]):not([type=checkbox]), textarea");q&&q.focus()}catch(e){}};
+
+const tick = () => { const n = new Date(); $("clock").textContent = `${n.getHours()}:${String(n.getMinutes()).padStart(2, "0")}`; };
+tick(); setInterval(tick, 30000);
+// Se reescala al cambiar el tamaño del escenario: ventana, o panel plegado/desplegado
+new ResizeObserver(() => layout()).observe($("stage"));
+frame.src = url(st.page);
+layout(); applyTheme();
+</script>
+</body>
+</html>

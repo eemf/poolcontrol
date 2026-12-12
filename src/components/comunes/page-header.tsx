@@ -47,7 +47,10 @@ export function PageHeader({
             {title}
           </h1>
           {description && (
-            <p className="text-[0.6875rem] sm:text-xs text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+            <p
+              title={description}
+              className="text-[0.6875rem] sm:text-xs text-slate-400 mt-0.5 truncate"
+            >
               {description}
             </p>
           )}

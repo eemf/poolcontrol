@@ -33,6 +33,8 @@ import {
   Search,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { ConsumoMovil } from './consumo-movil';
 import { Timestamp } from 'firebase/firestore';
 
 const toDate = (fecha: any): Date => {
@@ -49,7 +51,9 @@ const toDate = (fecha: any): Date => {
   return new Date(0);
 };
 
-interface ConsumptionDialogProps {
+export interface ConsumptionDialogProps {
+  /** Productos completos (precio, stock, preparaciones) para la lista del teléfono. */
+  productos?: Producto[];
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   mesaParaConsumo: Mesa | null;
@@ -86,7 +90,11 @@ interface ConsumptionDialogProps {
   isMobile: boolean;
 }
 
-export function ConsumptionDialog({
+export function ConsumptionDialog(props: ConsumptionDialogProps) {
+  return useIsMobile() ? <ConsumoMovil {...props} /> : <ConsumptionDialogEscritorio {...props} />;
+}
+
+function ConsumptionDialogEscritorio({
   isOpen,
   onOpenChange,
   mesaParaConsumo,

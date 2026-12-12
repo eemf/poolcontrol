@@ -16,6 +16,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Loader2, Timer, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { HojaMovil, Interruptor, Opciones, Seccion } from '@/components/movil/hoja';
 
 const intervalosDeTiempo = [
   { label: '30 min', minutos: 30 },
@@ -53,6 +55,27 @@ export function TimeAdjustDialog({
   processingAjuste,
 }: TimeAdjustDialogProps) {
   const isConsola = mesaParaAjuste?.tipoDeMesa === 'Consola';
+
+  const esMovil = useIsMobile();
+  if (esMovil) {
+    const etiqueta = intervalosDeTiempo.find((i) => i.minutos === tiempoParaAnadir)?.label;
+    return (
+      <HojaMovil
+        open={isOpen}
+        onOpenChange={onOpenChange}
+        bloqueada={processingAjuste}
+        icono={Timer}
+        titulo={`${isConsola ? 'Consola' : 'Mesa'} ${mesaParaAjuste?.numeroMesa ?? ''}`}
+        sub="Añadir tiempo a la sesión"
+        accion={{ texto: etiqueta ? `Añadir ${etiqueta}` : 'Añadir tiempo', onClick: onConfirm, cargando: processingAjuste, deshabilitada: !tiempoParaAnadir }}
+      >
+        <Seccion titulo="Tiempo extra">
+          <Opciones valor={tiempoParaAnadir} onChange={setTiempoParaAnadir} opciones={intervalosDeTiempo.map((i) => ({ valor: i.minutos, texto: i.label }))} />
+        </Seccion>
+        <Interruptor titulo="Pagado de contado" sub="El cliente paga el tiempo extra ahora" activo={pagarTiempoAnadido} onChange={setPagarTiempoAnadido} />
+      </HojaMovil>
+    );
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>

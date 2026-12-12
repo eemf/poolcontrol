@@ -14,6 +14,7 @@ Antes de escribir o editar cualquier archivo:
 3. **Build Tracking:** Incrementar el número de `build` en `src/lib/version.ts` en **cada respuesta que contenga cambios de código**.
 4. **No Publicación Automática:** Prohibido hacer commits, crear tags de versión o ejecutar `git push` a repositorios remotos de forma automática o por iniciativa propia. Toda confirmación en Git y publicación/lanzamiento solo se realizará cuando el usuario lo solicite de manera explícita (ej. *"haz la publicación"*, *"publica los cambios"*).
 5. **Cumplimiento Obligatorio de Paleta Oscura:** En cada modificación de UI, verificar que ningún componente introduzca `#141414`, `#000`, `bg-background` ni tonos fuera de las 3 capas oficiales (`#121212` / `#1e1e1e` / `#252526`, bordes `#2e2e2e`, hover `#313131`, acento `sky-600`/`#0078D4`), tomando como referencia gráfica `Pruebas → Modo Oscuro` (`src/app/dashboard/pruebas/modo-oscuro/page.tsx`).
+   - **Excepción, vista móvil (decidido el 08/12/2026):** En teléfono (por debajo de `md`) las pantallas rediseñadas van siempre en modo claro con el estilo de Dist. La Fe 2.0 (fondo `#F4F7FB`, tarjetas blancas con borde `#DCE3EE`, azul marino `#14284B`, acento `#0B7C77`, Plus Jakarta Sans), usando `@/components/movil/kit-movil` y `@/components/movil/fuentes`. La vista de escritorio mantiene la paleta oscura.
 
 ---
 

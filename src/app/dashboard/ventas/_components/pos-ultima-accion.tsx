@@ -189,8 +189,8 @@ export function POSUltimaAccion({
       <button
         type="button"
         onClick={onOpenUltimosMovimientos}
-        title="Clic para ver todos los últimos movimientos"
-        className="flex items-center gap-2.5 rounded-full border border-sky-500/30 bg-[#1e1e1e] hover:bg-[#252526] px-3 py-1.5 text-left transition-colors w-auto max-w-[280px] xl:max-w-[360px] 2xl:max-w-[460px] cursor-pointer shadow-xs"
+        title={`${tituloLimpio}${cliente ? ` (${cliente})` : ''} — ${ultimaAccion.descripcion} (Clic para ver todos los movimientos)`}
+        className="flex items-center gap-2.5 rounded-2xl border border-sky-500/30 bg-[#1e1e1e] hover:bg-[#252526] px-3.5 py-1.5 text-left transition-colors w-auto max-w-[380px] xl:max-w-[560px] 2xl:max-w-[740px] cursor-pointer shadow-xs"
       >
         <div
           className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 ${colorBadge}`}
@@ -208,7 +208,7 @@ export function POSUltimaAccion({
               {tituloLimpio}
             </span>
             {cliente && (
-              <span className="text-slate-300 truncate max-w-[85px]">
+              <span className="text-slate-300 truncate max-w-[160px]">
                 ({cliente})
               </span>
             )}
@@ -217,7 +217,7 @@ export function POSUltimaAccion({
               {tiempoRelativo}
             </span>
           </div>
-          <p className="text-[0.65625rem] text-slate-400 truncate leading-tight mt-0.5">
+          <p className="text-[0.6875rem] text-slate-400 line-clamp-2 leading-snug mt-0.5">
             {ultimaAccion.descripcion}
           </p>
         </div>
@@ -229,7 +229,7 @@ export function POSUltimaAccion({
     <button
       type="button"
       onClick={onOpenUltimosMovimientos}
-      title="Clic para ver todos los últimos movimientos"
+      title={`${tituloLimpio}${cliente ? ` (${cliente})` : ''} — ${ultimaAccion.descripcion} (Clic para ver todos los movimientos)`}
       className="w-full flex items-center justify-between gap-2.5 rounded-xl border border-sky-500/30 bg-[#1e1e1e] hover:bg-[#252526] px-3 py-2 text-left transition-colors shadow-xs font-body cursor-pointer"
     >
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -251,7 +251,7 @@ export function POSUltimaAccion({
               {tituloLimpio}
             </span>
             {cliente && (
-              <span className="text-slate-300 truncate max-w-[90px]">
+              <span className="text-slate-300 truncate max-w-[160px]">
                 ({cliente})
               </span>
             )}
@@ -261,8 +261,8 @@ export function POSUltimaAccion({
             </span>
           </div>
 
-          {/* Fila 2: Descripción en una sola línea */}
-          <p className="text-[0.6875rem] text-slate-400 truncate leading-tight">
+          {/* Fila 2: Descripción hasta en 2 líneas */}
+          <p className="text-[0.6875rem] text-slate-400 line-clamp-2 leading-snug">
             {ultimaAccion.descripcion}
           </p>
         </div>

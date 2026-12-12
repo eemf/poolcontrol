@@ -11,6 +11,8 @@ import {
   trasladarMesa, 
   ajustarTiempoDefinido, 
   procesarPagoDivision, 
+  procesarCobroDividido,
+  type ParteCobro,
   eliminarConsumoMesa,
   procesarPagoAnticipadoMesa,
   type TipoPagoAnticipadoMesa,
@@ -297,11 +299,13 @@ export function useMesas() {
     return 0;
   }, []);
 
+  // Costo en vivo de cada mesa en tiempo libre. Se calcula al instante (sin esperar 1 s ni a que termine
+  // la sincronización del reloj, igual que la hoja de cobro con offset 0) para que la tarjeta no muestre Q0.00 al cargar.
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (!mesasData || !tarifasData || serverOffset === null) return;
+    const calcular = () => {
+      if (!mesasData || !tarifasData) return;
       const nuevosCostos: { [key: string]: number } = {};
-      const ahoraSincronizada = Date.now() + serverOffset;
+      const ahoraSincronizada = Date.now() + (serverOffset || 0);
       
       mesasData.forEach(mesa => {
         if (mesa.estado === 'ocupado' && mesa.modoJuego === 'libre' && !mesa.alquilerPagado) {
@@ -314,7 +318,9 @@ export function useMesas() {
         }
       });
       setCostos(nuevosCostos);
-    }, 1000); 
+    };
+    calcular();
+    const interval = setInterval(calcular, 1000);
     return () => clearInterval(interval);
   }, [mesasData, tarifasData, calcularCostoLocal, serverOffset]);
 
@@ -757,6 +763,25 @@ export function useMesas() {
     }
   }, [tableToCharge, firestore, user, numeroDePartes, currentDivisionStep, sucursalId, clientesData, divisionClienteId, montoPorParte, toast]);
 
+  // Cobro dividido en una sola transacción (vista del teléfono): todas las partes y la liberación juntas.
+  const handleCobroDivididoLocal = useCallback(async (partes: ParteCobro[]) => {
+    if (!tableToCharge || !firestore || !user || !sucursalId || procesandoDivision) return;
+    setProcesandoDivision(true);
+    try {
+      await procesarCobroDividido(firestore, sucursalId, user.uid, tableToCharge, partes);
+      toast({ title: 'Cobro dividido registrado', description: `${partes.length} partes cobradas y ${tableToCharge.tipoDeMesa === 'Consola' ? 'consola' : 'mesa'} liberada.`, variant: 'success' });
+      setIsCobroModalOpen(false);
+      setTableToCharge(null);
+      setNumeroDePartes(null);
+      setCurrentDivisionStep(null);
+    } catch (e: any) {
+      toast({ title: 'No se pudo cobrar', description: e.message, variant: 'destructive' });
+      throw e;
+    } finally {
+      setProcesandoDivision(false);
+    }
+  }, [tableToCharge, firestore, user, sucursalId, procesandoDivision, toast]);
+
   const handleProductoEnter = useCallback(() => {
     if (productoConsumoSeleccionado && 'preparaciones' in productoConsumoSeleccionado && productoConsumoSeleccionado.preparaciones && productoConsumoSeleccionado.preparaciones.length > 0) {
       preparacionesContainerRef.current?.focus();
@@ -842,6 +867,7 @@ export function useMesas() {
     productosData,
     clientesOptions,
     productosOptions,
+    productosData,
     costos,
     serverOffset,
     selectedTable,
@@ -948,6 +974,7 @@ export function useMesas() {
     handleConfirmarTraslado,
     handleConfirmarAjusteTiempo,
     handlePagoDivisionLocal,
+    handleCobroDivididoLocal,
     handleProductoEnter,
     handleConfirmarEliminarConsumoPersistido,
     handleOpenConsumo,

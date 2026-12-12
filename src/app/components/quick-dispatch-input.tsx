@@ -14,7 +14,8 @@ import { collection } from 'firebase/firestore';
 import { useSucursal } from '@/hooks/use-sucursal';
 import { useEffect } from 'react';
 
-export default function QuickDispatchInput() {
+/** `claro`: versión de la hoja de venta rápida del teléfono (estilo Dist. La Fe 2.0). */
+export default function QuickDispatchInput({ claro = false, autoFocus = false }: { claro?: boolean; autoFocus?: boolean } = {}) {
     const { firestore } = useFirebase();
     const { user, profile } = useUser();
     const { toast } = useToast();
@@ -185,9 +186,12 @@ export default function QuickDispatchInput() {
 
     return (
         <div className={cn(
-            "relative w-full max-w-sm items-center flex h-9 rounded-full border border-input bg-background text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+            "relative w-full items-center flex rounded-full text-sm",
+            claro
+                ? "h-12 border-[1.5px] border-[#0B7C77] bg-white text-[#14284B] shadow-[0_0_0_4px_rgba(11,124,119,0.12)]"
+                : "max-w-sm h-9 border border-input bg-background ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
         )}>
-            <Zap className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <Zap className={cn("absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 pointer-events-none", claro ? "left-4 h-[18px] w-[18px] text-[#0B7C77]" : "text-muted-foreground")} />
             <Input
                 ref={inputRef}
                 value={inputValue}
@@ -198,14 +202,17 @@ export default function QuickDispatchInput() {
                         handleDispatch();
                     }
                 }}
-                placeholder={isLoading ? "Cargando productos..." : "ej: 3*coca*p1 (F8)"}
-                className="pl-9 pr-20 h-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                placeholder={isLoading ? "Cargando productos..." : claro ? "3*coca*p1" : "ej: 3*coca*p1 (F8)"}
+                autoFocus={autoFocus}
+                autoCapitalize="none"
+                autoCorrect="off"
+                className={cn("pl-9 pr-20 h-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0", claro && "pl-11 pr-28 text-[16px] font-semibold placeholder:text-[#A9B8D0] placeholder:font-medium")}
                 disabled={loading || isLoading}
             />
             <Button
                 type="submit"
                 size="sm"
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-7"
+                className={cn("absolute right-1 top-1/2 -translate-y-1/2 h-7", claro && "right-1.5 h-9 px-5 rounded-full bg-[#14284B] hover:bg-[#1E3762] text-white text-[14px] font-bold")}
                 onClick={handleDispatch}
                 disabled={loading || isLoading || !inputValue}
             >

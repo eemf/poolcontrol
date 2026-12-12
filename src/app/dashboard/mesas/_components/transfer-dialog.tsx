@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { Mesa } from '@/lib/tipos';
+import type { Mesa, Tarifa } from '@/lib/tipos';
 import { ModalConfirmacion } from '@/components/comunes';
 import { Label } from '@/components/ui/label';
 import {
@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ArrowRightLeft } from 'lucide-react';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { TrasladoMovil } from './traslado-movil';
 
 interface TransferDialogProps {
   isOpen: boolean;
@@ -22,6 +24,8 @@ interface TransferDialogProps {
   mesasDisponibles: Mesa[];
   onConfirm: () => void | Promise<void>;
   processingTraslado: boolean;
+  tarifas?: Tarifa[];
+  serverOffset?: number;
 }
 
 export function TransferDialog({
@@ -33,8 +37,18 @@ export function TransferDialog({
   mesasDisponibles,
   onConfirm,
   processingTraslado,
+  tarifas,
+  serverOffset,
 }: TransferDialogProps) {
   const isConsola = mesaParaTraslado?.tipoDeMesa === 'Consola';
+
+  const esMovil = useIsMobile();
+  if (esMovil) {
+    return (
+      <TrasladoMovil isOpen={isOpen} onOpenChange={onOpenChange} mesa={mesaParaTraslado} destinoId={mesaDestinoId} setDestinoId={setMesaDestinoId}
+        libres={mesasDisponibles} tarifas={tarifas} onConfirm={onConfirm} procesando={processingTraslado} serverOffset={serverOffset} />
+    );
+  }
 
   return (
     <ModalConfirmacion

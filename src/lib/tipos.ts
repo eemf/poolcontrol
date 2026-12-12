@@ -380,6 +380,7 @@ export interface HistorialTragamonedas {
     monto: number;
     descripcion: string;
     metadata?: any;
+    anulado?: boolean;
 }
 
 export interface CuadreTragamonedas {

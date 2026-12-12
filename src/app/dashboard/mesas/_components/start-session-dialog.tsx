@@ -16,6 +16,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Clock, Timer, Play, Users, Gamepad2, Dices, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { HojaMovil, Interruptor, Opciones, Seccion } from '@/components/movil/hoja';
+import { Segmentado } from '@/components/movil/kit-movil';
 
 const intervalosDeTiempo = [
   { label: '30 min', minutos: 30 },
@@ -74,6 +77,43 @@ export function StartSessionDialog({
       setIsSubmitting(false);
     }
   };
+
+  const esMovil = useIsMobile();
+  if (esMovil) {
+    const definido = modoJuego === 'definido';
+    const duracion = intervalosDeTiempo.find((i) => i.minutos === selectedInterval)?.label;
+    return (
+      <HojaMovil
+        open={isOpen}
+        onOpenChange={onOpenChange}
+        bloqueada={isSubmitting}
+        icono={isConsola ? Gamepad2 : Dices}
+        titulo={`${isConsola ? 'Consola' : 'Mesa'} ${selectedTable?.numeroMesa ?? ''}`}
+        sub={`${selectedTable?.tipoDeMesa ?? ''} · Iniciar tiempo`}
+        accion={{ texto: isSubmitting ? 'Iniciando...' : definido ? `Iniciar ${duracion ?? ''}` : 'Iniciar tiempo libre', onClick: handleStart, cargando: isSubmitting }}
+      >
+        {isConsola && (
+          <Seccion titulo="Controles">
+            <Opciones columnas={4} valor={numControles} onChange={setNumControles} opciones={[1, 2, 3, 4].map((n) => ({ valor: n, texto: String(n) }))} />
+          </Seccion>
+        )}
+        <Seccion
+          titulo="Modo de juego"
+          ayuda={definido ? 'Cuenta hacia atrás desde la duración elegida.' : 'Cuenta hacia arriba y se cobra al finalizar.'}
+        >
+          <Segmentado opciones={['Tiempo libre', 'Tiempo definido']} valor={definido ? 'Tiempo definido' : 'Tiempo libre'} onChange={(v) => setModoJuego(v === 'Tiempo definido' ? 'definido' : 'libre')} />
+        </Seccion>
+        {definido && (
+          <>
+            <Seccion titulo="Duración">
+              <Opciones valor={selectedInterval} onChange={setSelectedInterval} opciones={intervalosDeTiempo.map((i) => ({ valor: i.minutos, texto: i.label }))} />
+            </Seccion>
+            <Interruptor titulo="Pagado de contado" sub="El cliente paga el tiempo ahora" activo={pagadoDeContado} onChange={setPagadoDeContado} />
+          </>
+        )}
+      </HojaMovil>
+    );
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !isSubmitting && onOpenChange(open)}>

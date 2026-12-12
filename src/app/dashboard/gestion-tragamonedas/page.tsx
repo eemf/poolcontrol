@@ -27,8 +27,12 @@ import { MaquinaCard } from './_components/maquina-card';
 import { ModalOperacionMaquina } from './_components/modal-operacion-maquina';
 import { HistorialModal } from './_components/historial-modal';
 import { useGestionTragamonedas } from './_hooks/use-gestion-tragamonedas';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { TragamonedasMovil } from './_components/tragamonedas-movil';
 
 export default function PaginaGestionTragamonedas() {
+  const g = useGestionTragamonedas();
+  const esMovil = useIsMobile();
   const {
     isMounted,
     user,
@@ -51,9 +55,10 @@ export default function PaginaGestionTragamonedas() {
     procesandoAnulacion,
     handleSolicitarAnulacion,
     handleConfirmarAnulacion,
-  } = useGestionTragamonedas();
+  } = g;
 
   if (!isMounted) return null;
+  if (esMovil) return <TragamonedasMovil g={g} />;
 
   return (
     <div className="space-y-6 font-body">

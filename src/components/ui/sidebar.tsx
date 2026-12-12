@@ -7,6 +7,7 @@ import { PanelLeft } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
+import { fuenteTexto } from "@/components/movil/fuentes"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -215,7 +216,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[var(--sidebar-width-mobile)] p-0 text-sidebar-foreground"
+            className={cn(fuenteTexto.variable, "menu-movil-claro w-[var(--sidebar-width-mobile)] p-0 border-[#DCE3EE]")}
             style={
               {
                 "--sidebar-width-mobile": SIDEBAR_WIDTH_MOBILE,

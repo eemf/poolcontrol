@@ -17,7 +17,7 @@ export function POSHeader({ onOpenUltimosMovimientos, ultimaAccion = null }: POS
   return (
     <PageHeader
       title="Punto de Venta"
-      description="Crea una nueva orden de venta y gestiona cuentas abiertas o créditos."
+      description="Ventas, cuentas abiertas y créditos."
       icon={ShoppingCart}
       action={
         <div className="flex items-center gap-2 shrink-0">

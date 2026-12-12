@@ -191,8 +191,13 @@ export function DialogoTrasladoCuenta({
   // Validaciones
   const saldoOrigenActual = ventaOrigen?.saldo || 0;
   const saldoOrigenRestante = Math.max(0, saldoOrigenActual - montoATrasladar);
+  // Solo se elimina si se van todos los productos completos (no basta con que estén todos elegidos).
   const seEliminaOrigen =
-    saldoOrigenRestante <= 0.001 || itemsFinalesATrasladar.length === itemsElegibles.length;
+    saldoOrigenRestante <= 0.001 ||
+    (itemsFinalesATrasladar.length === itemsElegibles.length &&
+      itemsFinalesATrasladar.every(
+        (i) => i.cantidad === itemsElegibles.find((d) => d.idDetalle === i.idDetalle)?.cantidad
+      ));
 
   const saldoDestinoActual =
     tipoDestino === 'existente' ? ventaDestinoSeleccionada?.saldo || 0 : 0;

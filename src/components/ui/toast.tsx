@@ -17,6 +17,8 @@ const ToastViewport = React.forwardRef<
     ref={ref}
     className={cn(
       "fixed bottom-0 left-0 z-[100] flex max-h-screen w-full flex-col p-4 md:max-w-[420px]",
+      // Teléfono: avisos arriba, como las notificaciones de iOS
+      "max-md:top-0 max-md:bottom-auto max-md:gap-2 max-md:px-2.5 max-md:pt-[calc(env(safe-area-inset-top)+8px)] max-md:pb-0",
       className
     )}
     {...props}
@@ -35,9 +37,14 @@ const toastVariants = cva(
         warning: "border-amber-500/50 bg-amber-500/10 backdrop-blur-md text-amber-950 dark:text-amber-50 shadow-amber-500/10",
         info: "border-sky-500/50 bg-sky-500/10 backdrop-blur-md text-sky-950 dark:text-sky-50 shadow-sky-500/10",
       },
+      // Teléfono (siempre claro): tarjeta blanca esmerilada que baja desde arriba y se descarta deslizando hacia arriba
+      movil: {
+        si: "max-md:!rounded-[24px] max-md:!border-0 max-md:!bg-white/85 max-md:backdrop-blur-xl max-md:backdrop-saturate-150 max-md:ring-1 max-md:ring-black/5 max-md:!text-[#14284B] max-md:!shadow-[0_14px_40px_-10px_rgba(20,40,75,0.35)] max-md:!p-3 max-md:!pr-3.5 max-md:!space-x-0 max-md:[font-family:var(--font-texto,inherit)] max-md:data-[state=open]:!slide-in-from-top-full max-md:data-[state=open]:duration-500 max-md:data-[state=closed]:!slide-out-to-top-full max-md:data-[state=closed]:!fade-out-0 max-md:data-[swipe=move]:!translate-x-0 max-md:data-[swipe=move]:translate-y-[min(0px,var(--radix-toast-swipe-move-y))] max-md:data-[swipe=end]:!translate-x-0 max-md:data-[swipe=end]:!slide-out-to-top-full",
+      },
     },
     defaultVariants: {
       variant: "default",
+      movil: "si",
     },
   }
 )
@@ -46,7 +53,15 @@ const Toast = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> &
     VariantProps<typeof toastVariants>
->(({ className, variant, children, ...props }, ref) => {
+>(({ className, variant, movil, children, ...props }, ref) => {
+  // Color del icono en el teléfono (cuadro tipo icono de app)
+  const fondoMovil = {
+    default: "max-md:bg-[#0B7C77]",
+    info: "max-md:bg-[#0B7C77]",
+    success: "max-md:bg-[#1F8A4C]",
+    destructive: "max-md:bg-[#C0392B]",
+    warning: "max-md:bg-[#E8A33D]",
+  }[variant || "default"];
   const Icon = {
     default: Info,
     success: CheckCircle2,
@@ -58,12 +73,14 @@ const Toast = React.forwardRef<
   return (
     <ToastPrimitives.Root
       ref={ref}
-      className={cn(toastVariants({ variant }), className)}
+      className={cn(toastVariants({ variant, movil }), className)}
       {...props}
     >
-      <div className="flex gap-4 items-center w-full">
-        <Icon className="h-8 w-8 shrink-0" />
-        <div className="flex-1">{children}</div>
+      <div className="flex gap-4 max-md:gap-3 items-center w-full">
+        <span className={cn("shrink-0 max-md:h-[38px] max-md:w-[38px] max-md:rounded-full max-md:flex max-md:items-center max-md:justify-center max-md:text-white", fondoMovil)}>
+          <Icon className="h-8 w-8 max-md:h-5 max-md:w-5" />
+        </span>
+        <div className="flex-1 min-w-0">{children}</div>
       </div>
     </ToastPrimitives.Root>
   )
@@ -92,7 +109,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100",
+      "max-md:hidden absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100",
       className
     )}
     toast-close=""
@@ -110,7 +127,7 @@ const ToastTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Title
     ref={ref}
-    className={cn("text-sm font-bold leading-tight", className)}
+    className={cn("text-sm font-bold leading-tight max-md:text-[15px] max-md:font-semibold max-md:text-[#14284B]", className)}
     {...props}
   />
 ))
@@ -122,7 +139,7 @@ const ToastDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
-    className={cn("text-xs opacity-90 leading-normal", className)}
+    className={cn("text-xs opacity-90 leading-normal max-md:text-[13.5px] max-md:leading-snug max-md:opacity-100 max-md:text-[#5A6B85]", className)}
     {...props}
   />
 ))

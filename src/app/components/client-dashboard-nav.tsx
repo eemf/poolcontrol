@@ -1,7 +1,9 @@
 'use client'
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { UserNav } from "./user-nav"
+import { Mic, LogOut } from "lucide-react"
 import * as React from "react"
 import { 
   Boxes, Dices, LayoutGrid, ShoppingCart, Home, Settings, ChevronDown, 
@@ -9,7 +11,7 @@ import {
   TableProperties,
   Truck, Scale, History, HandCoins, Landmark, BookUser, CalendarDays, 
   Calendar, FlaskConical, PiggyBank, FileClock, MonitorCheck, Ghost, Layers, Moon, Wrench, Bell, Eraser, Layout, ChevronUp, Building2, Info,
-  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type
+  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type, Smartphone
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -114,6 +116,15 @@ export const navItems: NavItemType[] = [
       { href: '/dashboard/configuraciones/acerca-de', label: 'Acerca del Sistema', icon: Info, iconColor: 'text-cyan-400', permission: 'dashboard.ver' },
     ]
   },
+  {
+    label: 'Pruebas',
+    icon: FlaskConical,
+    iconColor: 'text-violet-400',
+    items: [
+      { href: '/dashboard/pruebas/interfaz-movil', label: 'Interfaz Móvil', icon: Smartphone, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/prototipo-movil', label: 'Prototipo Móvil', icon: Layers, iconColor: 'text-violet-400' },
+    ]
+  },
 ];
 
 const NavItem = React.memo(function NavItem({ 
@@ -135,6 +146,8 @@ const NavItem = React.memo(function NavItem({
     branchFeatures: { [key: string]: boolean },
     isSubItem?: boolean,
 }) {
+  const { isMobile } = useSidebar();
+  const colorIcono = isMobile ? 'text-[#0B7C77]' : item.iconColor;
   if (item.feature && branchFeatures[item.feature] === false) return null;
 
   const canSeeParent = item.permission ? hasPermission(item.permission) : (item.anyPermission ? hasAnyPermission(item.anyPermission) : true);
@@ -181,7 +194,7 @@ const NavItem = React.memo(function NavItem({
           onClick={onNavigate} 
           className="flex items-center min-w-0 w-full justify-start"
         >
-          <item.icon className={cn(isSubItem ? "h-4 w-4" : "h-5 w-5", "shrink-0", !isActive && item.iconColor)} />
+          <item.icon className={cn(isSubItem ? "h-4 w-4" : "h-5 w-5", "shrink-0", !isActive && colorIcono)} />
           <span
             className={cn(
               "truncate min-w-0 flex-1 text-left whitespace-nowrap transition-opacity duration-150",
@@ -209,7 +222,7 @@ const NavItem = React.memo(function NavItem({
               !isTriggerActive && "hover:bg-primary/10 hover:text-primary"
             )}
           >
-            <item.icon className={cn("h-5 w-5 shrink-0", !isTriggerActive && item.iconColor)} />
+            <item.icon className={cn("h-5 w-5 shrink-0", !isTriggerActive && colorIcono)} />
             <span className="ml-0 truncate min-w-0 flex-1 text-left text-sm">
               {item.label}
             </span>
@@ -289,6 +302,7 @@ export default function ClientDashboardNav({ pathname }: { pathname: string }) {
   const [isBranchDropdownOpen, setIsBranchDropdownOpen] = React.useState(false);
   const [isMobileBranchOpen, setIsMobileBranchOpen] = React.useState(false);
   const { isAdmin: isSuperAdmin, profile } = useUser();
+  const router = useRouter();
   const { sucursalId } = useSucursal();
   const { hasPermission, hasAnyPermission, isLoading: isLoadingPerms } = usePermissions();
 
@@ -362,21 +376,41 @@ export default function ClientDashboardNav({ pathname }: { pathname: string }) {
 
   return (
     <>
-      <div className="p-4 border-b border-[#2e2e2e] flex items-center gap-3 md:hidden">
+      <div className="p-4 border-b border-[#DCE3EE] flex items-center gap-3 md:hidden">
             <Link
               href="/dashboard/configuraciones/acerca-de"
               onClick={handleNavigate}
               title={`v${appVersion.version} (Build ${appVersion.build})`}
-              className="flex items-center justify-center rounded-xl p-1 hover:bg-sky-500/10 transition-colors shrink-0"
+              className="flex items-center justify-center rounded-xl p-1 hover:bg-[#EDF1F7] transition-colors shrink-0"
             >
-              <BolaBillarIcon className="h-6 w-6 text-sky-400 shrink-0" />
+              <BolaBillarIcon className="h-8 w-8 shrink-0" />
             </Link>
             <div className="min-w-0 flex-1">
-                <h2 className="text-base font-headline font-semibold leading-tight text-slate-100">Pool Control</h2>
-                <p className="text-[0.6875rem] text-sky-400 font-medium truncate">
+                <h2 className="text-[15px] font-bold leading-tight text-[#14284B] truncate">Pool Control</h2>
+                <p className="text-[12px] text-[#0B7C77] font-semibold truncate">
                   {sucursalData?.nombre || 'Sin sucursal'}
                 </p>
             </div>
+            {/* En el teléfono el asistente de voz, la sesión y la salida al Panel Maestro viven aquí (no en el encabezado). */}
+            {sucursalId && sucursalData?.features?.asistenteVoz !== false && (
+              <button
+                onClick={() => { handleNavigate(); window.dispatchEvent(new Event('abrir-asistente-voz')); }}
+                aria-label="Asistente de voz"
+                className="h-9 w-9 rounded-full bg-[#EDF1F7] text-[#0B7C77] flex items-center justify-center shrink-0 active:bg-[#DCE3EE]"
+              >
+                <Mic className="h-[18px] w-[18px]" />
+              </button>
+            )}
+            {isSuperAdmin && sucursalId && (
+              <button
+                onClick={() => { localStorage.removeItem('selectedSucursalId'); handleNavigate(); router.push('/admin-success'); }}
+                aria-label="Salir al Panel Maestro"
+                className="h-9 w-9 rounded-full bg-[#FBE3E0] text-[#C0392B] flex items-center justify-center shrink-0"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
+            <UserNav />
         </div>
       <SidebarContent>
         <SidebarMenu>
@@ -409,7 +443,7 @@ export default function ClientDashboardNav({ pathname }: { pathname: string }) {
                   type="button"
                   className="w-full text-left group cursor-pointer focus:outline-none"
                 >
-                  <div className="flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-300 min-h-[48px] bg-primary/5 hover:bg-primary/10">
+                  <div className="flex items-center gap-3 px-3 py-2 rounded-full transition-all duration-300 min-h-[48px] bg-primary/5 hover:bg-primary/10">
                     <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/10 text-primary shrink-0">
                       <BolaBillarIcon className="h-4 w-4" />
                     </div>
@@ -428,20 +462,20 @@ export default function ClientDashboardNav({ pathname }: { pathname: string }) {
                 </button>
               </CollapsibleTrigger>
               <CollapsibleContent className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up">
-                <div className="mt-1.5 rounded-2xl bg-[#252526] border border-[#383838] shadow-2xl p-2 space-y-1 max-h-56 overflow-y-auto">
-                  <p className="text-[0.6875rem] font-semibold text-slate-400 px-2 py-1">
+                <div className="mt-1.5 rounded-[16px] bg-white border border-[#DCE3EE] shadow-[0_4px_14px_rgba(20,40,75,0.08)] p-2 space-y-1 max-h-56 overflow-y-auto">
+                  <p className="text-[12px] font-semibold text-[#5A6B85] px-2 py-1">
                     Cambiar de sucursal
                   </p>
-                  <div className="h-px bg-[#2e2e2e] my-1" />
+                  <div className="h-px bg-[#DCE3EE] my-1" />
                   {(sucursalesVisibles || []).map((s) => (
                     <button
                       key={s.id}
                       type="button"
                       className={cn(
-                        "w-full px-2.5 py-2 rounded-xl cursor-pointer font-semibold flex items-center gap-3 transition-colors text-left border",
+                        "w-full px-2.5 py-2 rounded-full cursor-pointer font-semibold flex items-center gap-3 transition-colors text-left border",
                         s.id === sucursalId
-                          ? "bg-sky-600/20 text-sky-400 border-sky-500/30"
-                          : "border-transparent hover:bg-[#313131] text-slate-200"
+                          ? "bg-[#E1F3F2] text-[#0B7C77] border-[#0B7C77]/30"
+                          : "border-transparent hover:bg-[#EDF1F7] text-[#14284B]"
                       )}
                       onClick={() => {
                         setIsMobileBranchOpen(false);
@@ -452,10 +486,10 @@ export default function ClientDashboardNav({ pathname }: { pathname: string }) {
                       <Building2 className="h-4 w-4 shrink-0 opacity-80" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs">{s.nombre}</p>
-                        <p className="text-[0.625rem] text-slate-400 font-medium">ID #{s.idSucursal}</p>
+                        <p className="text-[0.625rem] text-[#5A6B85] font-medium">ID #{s.idSucursal}</p>
                       </div>
                       {s.id === sucursalId && (
-                        <span className="text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 shrink-0">
+                        <span className="text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-[#0B7C77] text-white shrink-0">
                           Activa
                         </span>
                       )}

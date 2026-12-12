@@ -46,6 +46,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
     setNumeroDePartes,
     montoPorParte,
     handlePagoDivisionLocal,
+    handleCobroDivididoLocal,
     divisionClienteId,
     setDivisionClienteId,
     procesandoDivision,
@@ -149,6 +150,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         setNumeroDePartes={setNumeroDePartes}
         montoPorParte={montoPorParte}
         onPagoDivision={handlePagoDivisionLocal}
+        onCobroDividido={handleCobroDivididoLocal}
         divisionClienteId={divisionClienteId}
         setDivisionClienteId={setDivisionClienteId}
         procesandoDivision={procesandoDivision}
@@ -176,6 +178,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         productoConsumoId={productoConsumoId}
         setProductoConsumoId={setProductoConsumoId}
         productosOptions={productosOptions}
+        productos={mesas.productosData ?? undefined}
         isLoadingProductos={isLoading}
         productoConsumoSeleccionado={productoConsumoSeleccionado}
         preparacionSeleccionada={preparacionSeleccionada}
@@ -207,6 +210,8 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         mesasDisponibles={mesasDisponibles}
         onConfirm={handleConfirmarTraslado}
         processingTraslado={processingTraslado}
+        tarifas={mesas.tarifasData ?? undefined}
+        serverOffset={mesas.serverOffset || 0}
       />
 
       <TimeAdjustDialog

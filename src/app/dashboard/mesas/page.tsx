@@ -14,6 +14,7 @@ import { TableCard } from './_components/table-card';
 import { StartSessionDialog } from './_components/start-session-dialog';
 import { MesasDialogs } from './_components/mesas-dialogs';
 import { useMesas } from './_hooks/use-mesas';
+import { SalaMovil } from './_components/sala-movil';
 
 export default function PaginaMesas() {
   const iMobile = useIsMobile();
@@ -47,7 +48,9 @@ export default function PaginaMesas() {
   } = mesas;
 
   return (
-    <div className="space-y-4 font-body pb-10">
+    <>
+    <SalaMovil mesas={mesas} />
+    <div className="hidden md:block space-y-4 font-body pb-10">
       {/* Encabezado Oficial */}
       <PageHeader
         title="Control de Estaciones"
@@ -116,6 +119,7 @@ export default function PaginaMesas() {
           <IncomeSummary generalesRef={generalesRef} sucursalId={sucursalId} />
         </div>
       </div>
+    </div>
 
       {/* Diálogo de Inicio de Sesión */}
       <StartSessionDialog
@@ -135,6 +139,6 @@ export default function PaginaMesas() {
 
       {/* Diálogos Operativos (Cobro, Consumos, Traslados, Ajustes) */}
       <MesasDialogs mesas={mesas} iMobile={iMobile} />
-    </div>
+    </>
   );
 }

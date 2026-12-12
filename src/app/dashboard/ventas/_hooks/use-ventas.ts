@@ -1098,6 +1098,8 @@ export function useVentas() {
     dialogoMovimientosAbierto,
     setDialogoMovimientosAbierto,
     ultimaCuentaModificadaId,
+    /** Catálogo y clientes completos para la vista del teléfono (cuadrícula de productos y selector de clientes). */
+    catalogo: { productos, productosVirtuales, promocionesPorProducto, clientes },
     formProps: {
       refs: {
         clienteInputRef,

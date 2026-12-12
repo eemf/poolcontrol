@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { Mesa } from '@/lib/tipos';
-import type { TipoPagoAnticipadoMesa } from '@/lib/firebase/servicios/mesas';
+import type { TipoPagoAnticipadoMesa, ParteCobro } from '@/lib/firebase/servicios/mesas';
 import type { AutocompleteOption } from '@/components/ui/autocomplete-input';
 import {
   Dialog,
@@ -29,8 +29,10 @@ import {
   Clock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { CobroMovil } from './cobro-movil';
 
-interface BillingDialogProps {
+export interface BillingDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   tableToCharge: Mesa | null;
@@ -57,13 +59,20 @@ interface BillingDialogProps {
   setNumeroDePartes: (val: number | null) => void;
   montoPorParte: number;
   onPagoDivision: (metodo: 'Efectivo' | 'Tarjeta' | 'A Cuenta') => void;
+  /** Teléfono: cobra todas las partes de una división en una sola transacción. */
+  onCobroDividido?: (partes: ParteCobro[]) => Promise<void>;
   divisionClienteId: string;
   setDivisionClienteId: (val: string) => void;
   procesandoDivision: boolean;
   setTableToCharge: (table: any) => void;
 }
 
-export function BillingDialog({
+/** En el teléfono se usa la hoja de cobro propia (cobro-movil.tsx); en escritorio, el diálogo de siempre. */
+export function BillingDialog(props: BillingDialogProps) {
+  return useIsMobile() ? <CobroMovil {...props} /> : <BillingDialogEscritorio {...props} />;
+}
+
+function BillingDialogEscritorio({
   isOpen,
   onOpenChange,
   tableToCharge,

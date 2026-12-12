@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { toDate } from '@/lib/firebase/servicios/utils';
 
-interface DetalleSesion {
+export interface DetalleSesion {
   id: string;
   tiempo: string;
   costo: number;
@@ -22,20 +22,15 @@ interface DetalleSesion {
   metadata?: any;
 }
 
-interface ResumenPorMesa {
+export interface ResumenPorMesa {
   numeroMesa: number;
   tipoDeMesa: string;
   total: number;
   sesiones: DetalleSesion[];
 }
 
-export function IncomeSummary({
-  generalesRef,
-  sucursalId,
-}: {
-  generalesRef: any;
-  sucursalId: string | null;
-}) {
+/** Cobros de tiempo del turno agrupados por estación (lo usan la vista de escritorio y la del teléfono). */
+export function useResumenSala(generalesRef: any, sucursalId: string | null) {
   const { firestore } = useFirebase();
   const { data: estadoCaja } = useDoc<Generales>(generalesRef);
   const [resumen, setResumen] = useState<ResumenPorMesa[]>([]);
@@ -124,6 +119,17 @@ export function IncomeSummary({
   }, [firestore, estadoCaja?.fechaInicioPeriodo, sucursalId]);
 
   const totalGeneral = resumen.reduce((acc, mesa) => acc + mesa.total, 0);
+  return { resumen, cargandoResumen, totalGeneral };
+}
+
+export function IncomeSummary({
+  generalesRef,
+  sucursalId,
+}: {
+  generalesRef: any;
+  sucursalId: string | null;
+}) {
+  const { resumen, cargandoResumen, totalGeneral } = useResumenSala(generalesRef, sucursalId);
 
   return (
     <SurfaceCard variant="panel" className="font-body">

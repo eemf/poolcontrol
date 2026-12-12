@@ -7,6 +7,7 @@ import { useDashboard } from './_hooks/use-dashboard';
 import { DashboardKPIs } from './_components/dashboard-kpis';
 import { DashboardTopStations } from './_components/dashboard-top-stations';
 import { DashboardCharts } from './_components/dashboard-charts';
+import { InicioMovil } from './_components/inicio-movil';
 
 export default function DashboardPage() {
   const {
@@ -45,7 +46,9 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <>
+    <InicioMovil metrics={metrics} topTurno={topTurno} topSemana={topSemana} topMes={topMes} />
+    <div className="hidden md:block space-y-6 animate-in fade-in duration-300">
       <PageHeader
         title="Resumen de Sucursal"
         description="Control operativo, financiero y métricas de rendimiento del turno actual."
@@ -73,5 +76,6 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

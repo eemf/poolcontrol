@@ -1023,6 +1023,130 @@ export async function procesarPagoDivision(
     });
 }
 
+/** Una parte de un cobro dividido: monto, forma de pago y, si es a cuenta, el cliente. */
+export interface ParteCobro {
+    monto: number;
+    metodo: 'Efectivo' | 'Tarjeta' | 'A Cuenta';
+    cliente?: { clienteId: string; nombreCliente: string } | null;
+}
+
+/**
+ * Cobro dividido en UNA sola transacción: registra todas las partes y libera la estación juntas
+ * (todo o nada). Efectivo y tarjeta: una venta pagada con su pago por cada parte. A cuenta: las partes
+ * de un mismo cliente se agregan a su cuenta abierta (o a una nueva). Falla si la sesión ya no está activa.
+ */
+export async function procesarCobroDividido(
+    firestore: Firestore,
+    sucursalId: string,
+    usuarioId: string,
+    mesa: Mesa,
+    partes: ParteCobro[],
+) {
+    const sid = validarSucursal(sucursalId);
+    if (partes.length < 2) throw new Error('Un cobro dividido necesita al menos dos partes.');
+    const redondear = (n: number) => Math.round(n * 100) / 100;
+    const ps = partes.map((p) => ({ ...p, monto: redondear(p.monto) }));
+    if (ps.some((p) => !(p.monto > 0))) throw new Error('Cada parte debe tener un monto mayor a cero.');
+    if (ps.some((p) => p.metodo === 'A Cuenta' && !p.cliente?.clienteId)) throw new Error('Elija el cliente de cada parte a cuenta.');
+
+    const mesaRef = doc(firestore, `sucursales/${sid}/mesas_de_billar`, mesa.id);
+    const gR = doc(firestore, `sucursales/${sid}/generales`, 'actual');
+    const cV = doc(firestore, `sucursales/${sid}/correlativos`, 'ventas');
+    const cP = doc(firestore, `sucursales/${sid}/correlativos`, 'pagos');
+    const cD = doc(firestore, `sucursales/${sid}/correlativos`, 'ventas_detalles');
+
+    // Cuentas abiertas de los clientes a cuenta (misma consulta que procesarPagoDivision); dentro de la transacción se releen.
+    const clientesCuenta = [...new Set(ps.filter((p) => p.metodo === 'A Cuenta').map((p) => p.cliente!.clienteId))];
+    const abiertas = await Promise.all(clientesCuenta.map((id) =>
+        getDocs(query(collection(firestore, `sucursales/${sid}/ventas`), where('clienteId', '==', id), where('estado', '==', 'Pendiente de pago'))),
+    ));
+
+    return runTransaction(firestore, async (transaction) => {
+        const [mesaSnap, cVD, cPD, cDD, ...cuentas] = await Promise.all([
+            transaction.get(mesaRef), transaction.get(cV), transaction.get(cP), transaction.get(cD),
+            ...abiertas.map((a) => (a.empty ? Promise.resolve(null) : transaction.get(a.docs[0].ref))),
+        ]);
+        if (mesaSnap.data()?.estado !== 'ocupado') throw new Error('La sesión ya no está activa.');
+
+        let nV = (cVD.data()?.correlativo || 0) + 1;
+        let nP = (cPD.data()?.correlativo || 0) + 1;
+        let nD = (cDD.data()?.correlativo || 0) + 1;
+        const inicioV = nV, inicioP = nP;
+        let efectivo = 0, tarjeta = 0;
+        const porCliente = new Map<string, { nombre: string; detalles: DetalleVenta[] }>();
+
+        ps.forEach((p, i) => {
+            const parteInfo = `Parte ${i + 1}/${ps.length}`;
+            const aCuenta = p.metodo === 'A Cuenta';
+            const det: DetalleVenta = {
+                idDetalle: nD++,
+                idProducto: `division-mesa-${mesa.numeroMesa}`,
+                nombreProducto: `Pago dividido Mesa #${mesa.numeroMesa} (${parteInfo})`,
+                cantidad: 1,
+                precioUnitario: p.monto,
+                subtotal: p.monto,
+                saldo: aCuenta ? p.monto : 0,
+                pagadoEfectivo: p.metodo === 'Efectivo' ? p.monto : 0,
+                pagadoTarjeta: p.metodo === 'Tarjeta' ? p.monto : 0,
+                metodoPago: aCuenta ? null : p.metodo,
+                estado: aCuenta ? 'Pendiente de pago' : 'Pagada',
+                fechaAgregado: Timestamp.now(),
+                esVirtual: false,
+                metadata: { tipo: 'alquiler', modo: 'definido', pagadoContado: !aCuenta, horaInicio: Timestamp.now(), horaFin: Timestamp.now() },
+            } as DetalleVenta;
+
+            if (aCuenta) {
+                const c = p.cliente!;
+                const g = porCliente.get(c.clienteId) ?? { nombre: c.nombreCliente, detalles: [] };
+                g.detalles.push(det);
+                porCliente.set(c.clienteId, g);
+                return;
+            }
+
+            const idV = nV++, idP = nP++;
+            const nombre = `Mesa #${mesa.numeroMesa} - ${parteInfo}`;
+            transaction.set(doc(firestore, `sucursales/${sid}/ventas`, idV.toString()), {
+                idVenta: idV, sucursalId: sid, fecha: serverTimestamp(), clienteId: '0', nombreCliente: nombre,
+                total: p.monto, saldo: 0, tipoVenta: 'POS', estado: 'Pagada', detalles: [det],
+            });
+            transaction.set(doc(firestore, `sucursales/${sid}/pagos`, idP.toString()), {
+                idPago: idP, sucursalId: sid, fecha: serverTimestamp(), idVenta: idV, ventaDocId: idV.toString(),
+                clienteNombre: nombre, montoTotalPagado: p.monto, ventaTotal: p.monto, metodoPago: p.metodo, usuarioId,
+                itemsSaldados: [{ idDetalle: det.idDetalle, nombreProducto: det.nombreProducto, montoAplicado: p.monto, subtotalItem: p.monto, esVirtual: false, cantidad: 1 }],
+            });
+            if (p.metodo === 'Efectivo') efectivo += p.monto; else tarjeta += p.monto;
+        });
+
+        porCliente.forEach((g, clienteId) => {
+            const monto = redondear(g.detalles.reduce((s, d) => s + d.subtotal, 0));
+            const cuenta = cuentas[clientesCuenta.indexOf(clienteId)];
+            if (cuenta && cuenta.exists() && cuenta.data()?.estado === 'Pendiente de pago') {
+                const vData = cuenta.data() as Venta;
+                const detalles = [...g.detalles, ...(vData.detalles || [])].sort((a, b) => toDate(b.fechaAgregado).getTime() - toDate(a.fechaAgregado).getTime());
+                transaction.update(cuenta.ref, { total: increment(monto), saldo: increment(monto), detalles });
+            } else {
+                const idV = nV++;
+                transaction.set(doc(firestore, `sucursales/${sid}/ventas`, idV.toString()), {
+                    idVenta: idV, sucursalId: sid, fecha: serverTimestamp(), clienteId, nombreCliente: g.nombre,
+                    total: monto, saldo: monto, tipoVenta: 'POS', estado: 'Pendiente de pago', detalles: g.detalles,
+                });
+            }
+        });
+
+        const totales: Record<string, ReturnType<typeof increment>> = {};
+        if (efectivo > 0) totales.totalMesas = increment(redondear(efectivo));
+        if (tarjeta > 0) totales.totalVentasTarjeta = increment(redondear(tarjeta));
+        if (Object.keys(totales).length) transaction.update(gR, totales);
+
+        if (nV > inicioV) transaction.set(cV, { correlativo: nV - 1 }, { merge: true });
+        if (nP > inicioP) transaction.set(cP, { correlativo: nP - 1 }, { merge: true });
+        transaction.set(cD, { correlativo: nD - 1 }, { merge: true });
+
+        // Mismos campos que libera la división por partes (handlePagoDivisionLocal).
+        transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, ajustesDeTiempo: [], alarmaAck: false, numControles: 0, idVentaPrepagada: null });
+    });
+}
+
 export async function eliminarConsumoMesa(firestore: Firestore, sucursalId: string, mesaId: string, consumoId: string, usuarioId?: string) {
     const sid = validarSucursal(sucursalId);
     return runTransaction(firestore, async (transaction) => {

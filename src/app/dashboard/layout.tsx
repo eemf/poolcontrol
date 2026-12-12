@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { toDate } from '@/lib/firebase/servicios/utils'
 import { GlobalTableAlarm } from './_components/global-table-alarm'
+import { BarraInferiorMovil } from '@/app/components/barra-inferior-movil'
 
 export default function LayoutDashboard({
   children,
@@ -165,7 +166,7 @@ export default function LayoutDashboard({
                 <DashboardNav />
             </Sidebar>
             <main 
-                className="flex-1 overflow-y-auto p-4 sm:p-6"
+                className="flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6"
                 onClick={handleInitialInteraction}
             >
                 {showMissingProfile ? (
@@ -188,6 +189,10 @@ export default function LayoutDashboard({
         </div>
       </div>
 
+      <BarraInferiorMovil
+        ventaRapida={sucursalData?.features?.ventasRapidas !== false}
+        tragamonedas={sucursalData?.features?.tragamonedas !== false}
+      />
       <GlobalTableAlarm userId={user?.uid} sucursalId={sucursalId} audioRef={audioRef} />
     </SidebarProvider>
   )
