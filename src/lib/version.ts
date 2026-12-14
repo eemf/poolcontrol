@@ -12,9 +12,23 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 438,
+    build: 439,
     fecha: "2026-12-14",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b439",
+    descripcion: "PWA standalone sin barra de direcciones, teclado sobre la barra inferior y atajos rápidos en Venta rápida.",
+    cambios: [
+      "Se agregó manifiesto PWA (display: standalone) e iconos PNG 192×192 y 512×512 para abrir sin barra de direcciones al instalar.",
+      "La barra inferior queda oculta detrás del teclado virtual al escribir (nunca sube encima del teclado).",
+      "Venta rápida ahora usa HojaMovil e incluye atajos de 1 toque para Monedas rápidas (Q5, Q10, Q20, Q50) y los productos más usados de la sucursal.",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 438,
+    fecha: "2026-12-14",
+    estado: "publicada_anterior",
     tipo: "Parche",
     tagGit: "v2.0.0-b438",
     descripcion: "Mantiene el estilo original de «Último movimiento» fijado abajo en Ventas móvil.",

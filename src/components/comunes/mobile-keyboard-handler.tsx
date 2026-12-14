@@ -15,6 +15,7 @@ export function MobileKeyboardHandler() {
 
     let activeInput: HTMLElement | null = null;
     let resizeCleanup: (() => void) | null = null;
+    let alturaBase = window.visualViewport?.height || window.innerHeight;
 
     const syncVisualViewportVars = () => {
       const root = document.documentElement;
@@ -22,8 +23,16 @@ export function MobileKeyboardHandler() {
       if (!vv || window.innerWidth >= 768) {
         root.style.removeProperty('--app-vv-height');
         root.style.removeProperty('--app-vv-offset-top');
+        root.classList.remove('teclado-abierto');
         return;
       }
+      if (!activeInput && vv.height > alturaBase - 40) {
+        alturaBase = Math.max(alturaBase, vv.height, window.innerHeight);
+      }
+      const tecladoAbierto =
+        window.innerHeight - vv.height > 120 ||
+        (!!activeInput && alturaBase - vv.height > 140);
+      root.classList.toggle('teclado-abierto', tecladoAbierto);
       root.style.setProperty('--app-vv-height', `${Math.round(vv.height)}px`);
       root.style.setProperty('--app-vv-offset-top', `${Math.round(vv.offsetTop)}px`);
     };
@@ -124,6 +133,7 @@ export function MobileKeyboardHandler() {
       window.removeEventListener('resize', syncVisualViewportVars);
       document.documentElement.style.removeProperty('--app-vv-height');
       document.documentElement.style.removeProperty('--app-vv-offset-top');
+      document.documentElement.classList.remove('teclado-abierto');
       resizeCleanup?.();
     };
   }, []);

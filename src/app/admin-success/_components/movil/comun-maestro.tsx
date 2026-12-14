@@ -84,7 +84,7 @@ export function BarraMaestroMovil() {
   const pathname = usePathname();
   return (
     <nav style={{ fontFamily: 'var(--font-texto)' }}
-      className={cn(fuenteTexto.variable, 'md:hidden fixed z-50 inset-x-0 bottom-0 grid grid-cols-4 items-start pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-[#14284B] border-t border-[#2B4573]')}>
+      className={cn(fuenteTexto.variable, 'barra-inferior-movil md:hidden fixed z-50 inset-x-0 bottom-0 grid grid-cols-4 items-start pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-[#14284B] border-t border-[#2B4573]')}>
       {PESTANAS.map(([href, texto, I]) => {
         const activa = href === '/admin-success' ? pathname === href : pathname.startsWith(href);
         return (

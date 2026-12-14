@@ -9,12 +9,22 @@ import { MobileKeyboardHandler, UserFontScaleSync } from '@/components/comunes';
 export const metadata: Metadata = {
   title: 'Pool Control 2.0',
   description: 'Manage your pool hall with ease.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Pool Control',
+  },
+  icons: {
+    apple: '/icons/icon-192.png',
+  },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
+  themeColor: '#14284B',
   // El teclado se pone encima de la app en vez de achicarla: la barra inferior queda quieta debajo de él.
   // Las hojas siguen sobre el teclado porque se colocan con el área visible (--app-vv-height, dialog.tsx).
   interactiveWidget: 'resizes-visual',

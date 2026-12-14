@@ -177,6 +177,8 @@
 @keyframes velo-entra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes velo-sale { from { opacity: 1; } to { opacity: 0; } }
 @media (max-width: 767px) {
+  /* Teléfono: cuando el teclado virtual está abierto, la barra inferior no sube encima del teclado. */
+  html.teclado-abierto .barra-inferior-movil { visibility: hidden !important; pointer-events: none !important; }
   /* 'backwards' (no 'both') y sin will-change: al terminar no queda ninguna transformación aplicada
      y el texto se dibuja nítido (misma corrección que la compilación 247 para los modales centrados). */
   .hoja-movil.hoja-movil[data-state='open'] { animation: hoja-sube 0.5s cubic-bezier(0.32, 0.72, 0, 1) backwards; }

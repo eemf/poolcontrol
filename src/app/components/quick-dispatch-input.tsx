@@ -4,7 +4,7 @@ import { useState, useRef, useMemo } from 'react';
 import { useFirebase, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { procesarVentaRapidaConId, registrarCacheUsuario } from '@/lib/firebase/servicios';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Zap } from 'lucide-react';
+import { Loader2, Zap, Coins, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -14,15 +14,67 @@ import { collection } from 'firebase/firestore';
 import { useSucursal } from '@/hooks/use-sucursal';
 import { useEffect } from 'react';
 
+const ATAJOS_MONEDAS = [
+    { cmd: '-5', etiqueta: 'Q5' },
+    { cmd: '-10', etiqueta: 'Q10' },
+    { cmd: '-20', etiqueta: 'Q20' },
+    { cmd: '-50', etiqueta: 'Q50' },
+];
+
+type FrecuenteItem = { cmd: string; etiqueta: string; usos: number };
+const claveFrecuentes = (sucursalId: string) => `poolcontrol_vr_frecuentes:${sucursalId}`;
+
+function leerFrecuentes(sucursalId: string): FrecuenteItem[] {
+    try {
+        const raw = localStorage.getItem(claveFrecuentes(sucursalId));
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function guardarFrecuente(sucursalId: string, cmd: string, etiqueta: string): FrecuenteItem[] {
+    const limpio = cmd.trim().toLowerCase();
+    if (!limpio) return leerFrecuentes(sucursalId);
+    const actual = leerFrecuentes(sucursalId);
+    const idx = actual.findIndex((x) => x.cmd.toLowerCase() === limpio);
+    if (idx >= 0) {
+        actual[idx] = { ...actual[idx], etiqueta: etiqueta || actual[idx].etiqueta, usos: (actual[idx].usos || 0) + 1 };
+    } else {
+        actual.push({ cmd: cmd.trim(), etiqueta: etiqueta || cmd.trim(), usos: 1 });
+    }
+    const ordenado = actual.sort((a, b) => b.usos - a.usos).slice(0, 12);
+    try { localStorage.setItem(claveFrecuentes(sucursalId), JSON.stringify(ordenado)); } catch {}
+    return ordenado;
+}
+
 /** `claro`: versión de la hoja de venta rápida del teléfono (estilo Dist. La Fe 2.0). */
-export default function QuickDispatchInput({ claro = false, autoFocus = false }: { claro?: boolean; autoFocus?: boolean } = {}) {
+export default function QuickDispatchInput({
+    claro = false,
+    autoFocus = false,
+    mostrarAtajos = false,
+    tragamonedas = true,
+}: {
+    claro?: boolean;
+    autoFocus?: boolean;
+    mostrarAtajos?: boolean;
+    tragamonedas?: boolean;
+} = {}) {
     const { firestore } = useFirebase();
     const { user, profile } = useUser();
     const { toast } = useToast();
     const [inputValue, setInputValue] = useState('');
     const [loading, setLoading] = useState(false);
+    const [frecuentes, setFrecuentes] = useState<FrecuenteItem[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
     const { sucursalId, isLoading: isLoadingSucursal } = useSucursal();
+
+    useEffect(() => {
+        if (mostrarAtajos && sucursalId) {
+            setFrecuentes(leerFrecuentes(sucursalId));
+        }
+    }, [mostrarAtajos, sucursalId]);
 
     useEffect(() => {
         if (user) {
@@ -168,6 +220,12 @@ export default function QuickDispatchInput({ claro = false, autoFocus = false }:
                 }));
             }
 
+            if (sucursalId) {
+                const etiqueta = comando.nombreProducto === 'moneda-virtual'
+                    ? `Monedas Q${Math.round(resultado.totalVenta)}`
+                    : `${resultado.cantidad > 1 ? `${resultado.cantidad}× ` : ''}${resultado.nombreProducto}`;
+                setFrecuentes(guardarFrecuente(sucursalId, inputValue, etiqueta));
+            }
             setInputValue('');
 
         } catch (error) {
@@ -184,7 +242,41 @@ export default function QuickDispatchInput({ claro = false, autoFocus = false }:
 
     const isLoading = isLoadingProductos || isLoadingVirtuales || isLoadingSucursal;
 
-    return (
+    // Atajos de productos más usados (historial de esta sucursal + respaldo con productos con stock)
+    const atajosProductos = useMemo(() => {
+        if (!mostrarAtajos) return [];
+        const lista: { cmd: string; etiqueta: string; frecuente?: boolean }[] = [];
+        const vistos = new Set<string>(ATAJOS_MONEDAS.map((m) => m.cmd.toLowerCase()));
+
+        for (const f of frecuentes) {
+            const k = f.cmd.toLowerCase();
+            if (vistos.has(k)) continue;
+            vistos.add(k);
+            lista.push({ cmd: f.cmd, etiqueta: f.etiqueta, frecuente: true });
+            if (lista.length >= 6) break;
+        }
+
+        if (lista.length < 6 && productosFisicos) {
+            const disponibles = [...productosFisicos]
+                .filter((p) => (p.existencia || 0) > 0)
+                .sort((a, b) => (b.existencia || 0) - (a.existencia || 0));
+            for (const p of disponibles) {
+                const cmd = (p.codigoBusqueda || p.nombre).trim();
+                const k = cmd.toLowerCase();
+                if (!cmd || vistos.has(k)) continue;
+                vistos.add(k);
+                lista.push({ cmd, etiqueta: p.nombre });
+                if (lista.length >= 6) break;
+            }
+        }
+        return lista;
+    }, [mostrarAtajos, frecuentes, productosFisicos]);
+
+    const elegirAtajo = (cmd: string) => {
+        setInputValue(cmd);
+    };
+
+    const campo = (
         <div className={cn(
             "relative w-full items-center flex rounded-full text-sm",
             claro
@@ -202,7 +294,7 @@ export default function QuickDispatchInput({ claro = false, autoFocus = false }:
                         handleDispatch();
                     }
                 }}
-                placeholder={isLoading ? "Cargando productos..." : claro ? "3*coca*p1" : "ej: 3*coca*p1 (F8)"}
+                placeholder={isLoading ? "Cargando productos..." : claro ? "Ej: 2*cerveza, 3*coca*p1, -20" : "ej: 3*coca*p1 (F8)"}
                 autoFocus={autoFocus}
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -212,12 +304,78 @@ export default function QuickDispatchInput({ claro = false, autoFocus = false }:
             <Button
                 type="submit"
                 size="sm"
-                className={cn("absolute right-1 top-1/2 -translate-y-1/2 h-7", claro && "right-1.5 h-9 px-5 rounded-full bg-[#14284B] hover:bg-[#1E3762] text-white text-[14px] font-bold")}
+                className={cn("absolute right-1 top-1/2 -translate-y-1/2 h-7", claro && "right-1.5 h-9 px-5 rounded-full bg-[#0B7C77] hover:bg-[#096964] text-white text-[14px] font-bold")}
                 onClick={handleDispatch}
                 disabled={loading || isLoading || !inputValue}
             >
                 {loading || isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Vender'}
             </Button>
+        </div>
+    );
+
+    if (!mostrarAtajos) return campo;
+
+    return (
+        <div className="space-y-4">
+            {campo}
+
+            {tragamonedas && (
+                <section className="space-y-2">
+                    <h3 className="text-[13px] font-semibold text-[#5A6B85] flex items-center gap-1.5">
+                        <Coins className="h-3.5 w-3.5 text-[#B26A00]" />
+                        Monedas rápidas
+                    </h3>
+                    <div className="grid grid-cols-4 gap-2">
+                        {ATAJOS_MONEDAS.map((m) => {
+                            const activo = inputValue.trim().toLowerCase() === m.cmd;
+                            return (
+                                <button
+                                    key={m.cmd}
+                                    type="button"
+                                    onClick={() => elegirAtajo(m.cmd)}
+                                    className={cn(
+                                        'h-10 rounded-full text-[14px] font-bold tabular-nums transition active:scale-[0.97]',
+                                        activo
+                                            ? 'bg-[#E1F3F2] text-[#0B7C77] ring-[1.5px] ring-inset ring-[#0B7C77]'
+                                            : 'bg-[#F1F4F8] text-[#14284B] active:bg-[#E3E8F0]',
+                                    )}
+                                >
+                                    {m.etiqueta}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
+            )}
+
+            {atajosProductos.length > 0 && (
+                <section className="space-y-2">
+                    <h3 className="text-[13px] font-semibold text-[#5A6B85] flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5 text-[#0B7C77]" />
+                        Más usados
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                        {atajosProductos.map((a) => {
+                            const activo = inputValue.trim().toLowerCase() === a.cmd.toLowerCase();
+                            return (
+                                <button
+                                    key={a.cmd}
+                                    type="button"
+                                    onClick={() => elegirAtajo(a.cmd)}
+                                    className={cn(
+                                        'h-9 px-3.5 rounded-full text-[13.5px] font-semibold inline-flex items-center gap-1.5 max-w-full transition active:scale-[0.97]',
+                                        activo
+                                            ? 'bg-[#E1F3F2] text-[#0B7C77] ring-[1.5px] ring-inset ring-[#0B7C77]'
+                                            : 'bg-[#F1F4F8] text-[#14284B] active:bg-[#E3E8F0]',
+                                    )}
+                                >
+                                    <span className="truncate">{a.etiqueta}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
+            )}
         </div>
     );
 }

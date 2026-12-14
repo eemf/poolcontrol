@@ -6,10 +6,9 @@ import { usePathname } from 'next/navigation';
 import { Dices, LayoutGrid, Menu, ShoppingCart, X, Zap, type LucideIcon as Icon } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { fuenteTexto } from '@/components/movil/fuentes';
+import { HojaMovil } from '@/components/movil/hoja';
 import QuickDispatchInput from './quick-dispatch-input';
 import { MenuMovil } from './menu-movil';
-
-const EJEMPLOS = ['2*cerveza', '3*coca*p1', 'michelada', '-20'];
 
 /**
  * Barra inferior del teléfono (estilo Dist. La Fe 2.0): Sala, Ventas, venta rápida al centro, Tragamonedas y Más.
@@ -36,23 +35,19 @@ export function BarraInferiorMovil({ ventaRapida, tragamonedas }: { ventaRapida:
 
   return (
     <div style={{ fontFamily: 'var(--font-texto)' }} className={cn(fuenteTexto.variable, 'md:hidden')}>
-      {hoja && (
-        <div className="fixed inset-0 z-40 bg-[#060E1C]/40 backdrop-blur-[2px] flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setHoja(false)}>
-          <div className="rounded-t-[24px] bg-white px-4 pt-2 pb-[calc(6rem+env(safe-area-inset-bottom))] space-y-3 text-[#14284B] animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto h-1 w-10 rounded-full bg-[#DCE3EE]" />
-            <div>
-              <p className="text-[17px] font-bold">Venta rápida</p>
-              <p className="text-[12.5px] text-[#5A6B85]">Cantidad * producto * preparación. Para monedas, escribe -20.</p>
-            </div>
-            <QuickDispatchInput claro autoFocus />
-            <p className="text-[12px] text-[#5A6B85]">Ejemplos: {EJEMPLOS.join(', ')}</p>
-          </div>
-        </div>
-      )}
+      <HojaMovil
+        open={hoja}
+        onOpenChange={setHoja}
+        icono={Zap}
+        titulo="Venta rápida"
+        sub="Cantidad * producto * preparación · -20 para monedas"
+      >
+        <QuickDispatchInput claro mostrarAtajos tragamonedas={tragamonedas} />
+      </HojaMovil>
 
       <nav
         style={{ gridTemplateColumns: `repeat(${3 + Number(ventaRapida) + Number(tragamonedas)}, minmax(0, 1fr))` }}
-        className="fixed z-50 inset-x-0 bottom-0 grid items-start pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-[#14284B] border-t border-[#2B4573]"
+        className="barra-inferior-movil fixed z-50 inset-x-0 bottom-0 grid items-start pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-[#14284B] border-t border-[#2B4573]"
       >
         {pestana('/dashboard/mesas', 'Sala', LayoutGrid)}
         {pestana('/dashboard/ventas', 'Ventas', ShoppingCart)}

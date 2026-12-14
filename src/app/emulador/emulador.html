@@ -397,6 +397,7 @@ function kbEncima(abierto){
   if(!encima)return;
   kbWrap.style.bottom=$("homebar").offsetHeight+"px";
   const root=doc.documentElement;
+  root.classList.toggle("teclado-abierto",abierto);
   if(abierto){root.style.setProperty("--app-vv-height",Math.max(0,frame.clientHeight-kbHeight())+"px");root.style.setProperty("--app-vv-offset-top","0px")}
   else{root.style.setProperty("--app-vv-height",frame.clientHeight+"px")}
 }
