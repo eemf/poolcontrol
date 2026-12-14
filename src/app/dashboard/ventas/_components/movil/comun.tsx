@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronLeft, Loader2, Search, X } from 'lucide-react';
+import { ChevronLeft, Loader2, Search, X } from '@/components/movil/iconos';
 import { Timestamp } from 'firebase/firestore';
 import { format, isThisYear, isToday, isYesterday } from 'date-fns';
 import { es } from 'date-fns/locale';

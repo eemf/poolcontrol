@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, Coins, CreditCard, Dices, Gamepad2, Loader2, User, Users, Zap, type LucideIcon } from 'lucide-react';
+import { CheckCircle2, Clock, Coins, CreditCard, IconoMesa, Gamepad2, Loader2, User, Users, Zap, type LucideIcon } from '@/components/movil/iconos';
 import type { TipoPagoAnticipadoMesa } from '@/lib/firebase/servicios/mesas';
 import { cn } from '@/lib/utils';
 import { CampoCliente, PaginaClientes } from './buscador-cliente-movil';
@@ -121,7 +121,7 @@ export function CobroMovil(p: BillingDialogProps) {
     <HojaMovil
       open={p.isOpen}
       onOpenChange={alCambiarApertura}
-      icono={consola ? Gamepad2 : Dices}
+      icono={consola ? Gamepad2 : IconoMesa}
       titulo={`Cobrar ${nombre}`}
       sub={mesa?.nombreCliente || 'Venta rápida'}
       pie={pie}

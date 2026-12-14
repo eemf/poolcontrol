@@ -19,8 +19,11 @@ import {
 
 import { useHistorialAjustes } from './_hooks/use-historial-ajustes';
 import { AjusteInventarioAcordeon } from './_components/ajuste-inventario-acordeon';
+import { HojaHistorialInventario } from './_components/historial-inventario-movil';
+import { useRouter } from 'next/navigation';
 
 export default function PaginaHistorialAjustes() {
+  const router = useRouter();
   const {
     isLoading,
     error,
@@ -49,7 +52,9 @@ export default function PaginaHistorialAjustes() {
   }
 
   return (
-    <div className="space-y-6 pb-2 font-body">
+    <>
+    <div className="md:hidden"><HojaHistorialInventario open onOpenChange={() => router.push('/dashboard/administracion/inventario')} /></div>
+    <div className="hidden md:block space-y-6 pb-2 font-body">
       <PageHeader
         title="Historial de Revisiones"
         description="Consulta los registros de ajustes realizados al inventario físico."
@@ -134,5 +139,6 @@ export default function PaginaHistorialAjustes() {
 
       <BotonVolverArriba />
     </div>
+    </>
   );
 }

@@ -8,15 +8,18 @@ import { useMantenimientoCuentas } from './_hooks/use-mantenimiento-cuentas'
 import { CuentaCard } from './_components/cuenta-card'
 import { ModalCuenta } from './_components/modal-cuenta'
 import { DialogoEliminarCuenta } from './_components/dialogo-eliminar-cuenta'
+import { CuentasMovil } from './_components/cuentas-movil'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 /**
  * Página de mantenimiento de cuentas de efectivo y bancarias de la sucursal.
  */
 export default function CuentasPage() {
+  const h = useMantenimientoCuentas()
+  const movil = useIsMobile()
   const {
     filteredCuentas,
-    isLoading,
-    isLoadingSucursal,
+    cargando,
     searchTerm,
     setSearchTerm,
     isModalOpen,
@@ -30,7 +33,7 @@ export default function CuentasPage() {
     handleOpenModal,
     handleSubmit,
     handleDelete,
-  } = useMantenimientoCuentas()
+  } = h
 
   const [tipoFiltro, setTipoFiltro] = useState<'todas' | 'Efectivo' | 'Bancaria'>('todas')
 
@@ -44,6 +47,8 @@ export default function CuentasPage() {
     efectivo: filteredCuentas.filter((c) => c.tipo === 'Efectivo').length,
     bancaria: filteredCuentas.filter((c) => c.tipo === 'Bancaria').length,
   }), [filteredCuentas])
+
+  if (movil) return <CuentasMovil h={h} />
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -77,7 +82,7 @@ export default function CuentasPage() {
           ]}
         />
 
-        {isLoading || isLoadingSucursal ? (
+        {cargando ? (
           <div className="flex flex-col items-center justify-center h-52 space-y-3 text-slate-400">
             <Loader2 className="h-8 w-8 animate-spin text-sky-400" />
             <span className="text-xs">Cargando cuentas...</span>

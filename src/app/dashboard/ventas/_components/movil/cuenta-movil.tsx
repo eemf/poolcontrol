@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowRightLeft, Building2, Check, Coins, CreditCard, Gift, HandCoins, Loader2, PackagePlus, UserPlus } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowRightLeft, Building2, Check, CreditCard, Gift, HandCoins, Loader2, PackagePlus, UserPlus } from '@/components/movil/iconos';
+import type { LucideIcon } from '@/components/movil/iconos';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
 import { q } from '@/components/movil/filas';
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import type { Venta } from '@/lib/tipos';
 import { BotonPie, cuando, fecha, PaginaHoja, type V } from './comun';
 import { format } from 'date-fns';
+import { Abono } from './abono-movil';
 
 /**
  * Hoja de una cuenta: saldo, de qué se compone, sus artículos y las acciones (agregar, abono, crédito, cortesía,
@@ -229,51 +230,6 @@ function Cobro({ v, venta, onAtras, onAbono }: { v: V; venta: Venta; onAtras: ()
         </button>
       )}
     </PaginaHoja>
-  );
-}
-
-/** Abono: cuánto debe (cuenta y crédito), el monto que se recibe y lo que queda. */
-function Abono({ v, venta, atras, onAtras }: { v: V; venta: Venta; atras: string; onAtras: () => void }) {
-  const d = v.dialogsProps.state, da = v.dialogsProps.actions;
-  const credito = venta.estado === 'credito';
-  const cuenta = credito ? 0 : venta.saldo || 0;
-  const deCredito = credito ? venta.saldo || 0 : d.saldoCreditoCliente;
-  const total = cuenta + deCredito;
-  const monto = Number(d.montoAbono) || 0;
-  // Texto propio para poder escribir "5." sin que el número lo borre; el hook guarda número o ''.
-  const [texto, setTexto] = useState(d.montoAbono === '' ? '' : String(d.montoAbono));
-  return (
-    <PaginaHoja atras={atras} titulo="Abono" onAtras={onAtras} ocupado={d.procesandoGuardado}
-      pie={<BotonPie texto={monto > 0 ? `Recibir abono · ${q(monto)}` : 'Escriba el monto'} cargando={d.procesandoGuardado} deshabilitado={monto <= 0} onClick={da.manejarConfirmarAbono} />}>
-      {/* Sin cuadros: el monto que se recibe es la cifra grande y se escribe ahí mismo; debajo, cuánto debe y cuánto queda. */}
-      <label className="block">
-        <span className="block text-[13px] text-[#8A97AB]">Recibe en efectivo</span>
-        <span className="flex items-baseline gap-1">
-          <span className={cn('text-[44px] leading-none font-extrabold tracking-[-0.035em]', monto > 0 ? 'text-[#14284B]' : 'text-[#C5CFDD]')}>Q</span>
-          <input inputMode="decimal" autoFocus value={texto} placeholder="0.00" aria-label="Monto del abono"
-            onChange={(e) => { const t = e.target.value.replace(',', '.').replace(/[^\d.]/g, ''); if (/^\d*\.?\d{0,2}$/.test(t)) { setTexto(t); da.setMontoAbono(t === '' || t === '.' ? '' : Number(t)); } }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && monto > 0) da.manejarConfirmarAbono(); }}
-            className="min-w-0 flex-1 bg-transparent outline-none text-[44px] leading-none font-extrabold tabular-nums tracking-[-0.035em] text-[#14284B] placeholder:text-[#C5CFDD] caret-[#0B7C77]" />
-        </span>
-      </label>
-
-      <div className="divide-y divide-[#EEF1F6] border-y border-[#EEF1F6]">
-        {!credito && deCredito > 0 && <Linea t="Cuenta actual" v={q(cuenta)} />}
-        {deCredito > 0 && <Linea t={credito ? 'Saldo en crédito' : 'Crédito anterior'} v={q(deCredito)} c="text-[#B26A00]" />}
-        <Linea t="Debe en total" v={q(total)} fuerte />
-        {monto > 0 && <Linea t="Queda debiendo" v={q(Math.max(0, total - monto))} c="text-[#1F8A4C]" fuerte />}
-      </div>
-      {deCredito > 0 && <p className="text-[12.5px] text-[#8A97AB] leading-snug">El abono se reparte entre la cuenta y los créditos.</p>}
-    </PaginaHoja>
-  );
-}
-
-function Linea({ t, v, c, fuerte }: { t: string; v: string; c?: string; fuerte?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-3">
-      <span className="text-[15px] text-[#5A6B85]">{t}</span>
-      <span className={cn('text-[15.5px] tabular-nums', fuerte ? 'font-bold' : 'font-semibold', c)}>{v}</span>
-    </div>
   );
 }
 

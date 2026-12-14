@@ -8,12 +8,16 @@ import { useCuadreTragamonedasCierre } from "./_hooks/use-cuadre-tragamonedas-ci
 import { MaquinaCuadreCard } from "./_components/maquina-cuadre-card"
 import { CuadreTragamonedasResumen } from "./_components/cuadre-tragamonedas-resumen"
 import { CuadreConfirmacionDialog } from "./_components/cuadre-confirmacion-dialog"
+import { CuadreTragamonedasMovil } from "./_components/cuadre-tragamonedas-movil"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 /**
  * Página de cuadre y liquidación periódica de máquinas tragamonedas.
  * Presenta el conteo de monedas, existencia física y resumen financiero de cierre.
  */
 export default function PaginaCuadreTragamonedas() {
+  const c = useCuadreTragamonedasCierre()
+  const movil = useIsMobile()
   const {
     isLoading,
     maquinasConGenerales,
@@ -37,7 +41,9 @@ export default function PaginaCuadreTragamonedas() {
     setAlertaAbierta,
     procesando,
     handleFinalizarCuadre,
-  } = useCuadreTragamonedasCierre()
+  } = c
+
+  if (movil) return <CuadreTragamonedasMovil c={c} />
 
   if (isLoading) {
     return (

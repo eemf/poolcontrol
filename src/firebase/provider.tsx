@@ -1,5 +1,6 @@
 'use client';
 
+import { aplicarTemaDeUsuario } from '@/hooks/use-tema-movil';
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, getDoc, setDoc, getDocs, collectionGroup, query, where, limit } from 'firebase/firestore';
@@ -125,6 +126,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
                 }
                 
                 setProfile(userProfileData);
+                aplicarTemaDeUsuario(firebaseUser.uid);
                 const nombreDeducido = userProfileData?.nombre 
                     || firebaseUser.displayName 
                     || (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Operador');

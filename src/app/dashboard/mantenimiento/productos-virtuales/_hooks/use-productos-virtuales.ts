@@ -33,7 +33,6 @@ export function useProductosVirtuales() {
   const [nombre, setNombre] = useState('');
   const [codigoBusqueda, setCodigoBusqueda] = useState('');
   const [precioVenta, setPrecioVenta] = useState<number | ''>('');
-  const [categoria, setCategoria] = useState('Otros');
   const [existencia, setExistencia] = useState<number | ''>('');
   const [incluirEnPOS, setIncluirEnPOS] = useState(false);
   const [incluirEnCompras, setIncluirEnCompras] = useState(false);
@@ -53,7 +52,6 @@ export function useProductosVirtuales() {
     setNombre('');
     setCodigoBusqueda('');
     setPrecioVenta('');
-    setCategoria('Otros');
     setExistencia('');
     setIncluirEnPOS(false);
     setIncluirEnCompras(false);
@@ -69,7 +67,6 @@ export function useProductosVirtuales() {
       setNombre(editingProduct.nombre);
       setCodigoBusqueda(editingProduct.codigoBusqueda || '');
       setPrecioVenta(editingProduct.precioVenta);
-      setCategoria(editingProduct.categoria || 'Otros');
       setExistencia(editingProduct.existencia ?? '');
       setIncluirEnPOS(editingProduct.incluirEnPOS ?? false);
       setIncluirEnCompras(editingProduct.incluirEnCompras ?? false);
@@ -82,13 +79,11 @@ export function useProductosVirtuales() {
     return (rawProductos || []).map((p) => ({ ...p, docId: p.id } as ProductoVirtualConDocId));
   }, [rawProductos]);
 
-  // Filtra por nombre o categoría y aplica el ordenamiento elegido
+  // Filtra por nombre y aplica el ordenamiento elegido
   const filteredProducts = useMemo(() => {
     const term = searchTerm.toLowerCase();
     const filtered = productosConDocId.filter(
-      (p) =>
-        (p.nombre || '').toLowerCase().includes(term) ||
-        (p.categoria || '').toLowerCase().includes(term)
+      (p) => (p.nombre || '').toLowerCase().includes(term)
     );
     return filtered.sort((a, b) => {
       switch (sortOrder) {
@@ -126,7 +121,6 @@ export function useProductosVirtuales() {
       nombre,
       codigoBusqueda: codigoBusqueda || nombre.toLowerCase(),
       precioVenta: Number(precioVenta),
-      categoria,
       existencia: Number(existencia) || 0,
       incluirEnPOS,
       incluirEnCompras,
@@ -204,6 +198,7 @@ export function useProductosVirtuales() {
     setProductToDelete,
     paginatedProducts,
     totalItems: filteredProducts.length,
+    productosFiltrados: filteredProducts,
     cargando: isLoadingProductos || isLoadingSucursal,
     form: {
       nombre,
@@ -212,8 +207,6 @@ export function useProductosVirtuales() {
       setCodigoBusqueda,
       precioVenta,
       setPrecioVenta,
-      categoria,
-      setCategoria,
       existencia,
       setExistencia,
       incluirEnPOS,

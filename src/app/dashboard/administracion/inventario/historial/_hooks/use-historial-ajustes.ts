@@ -107,6 +107,7 @@ export function useHistorialAjustes() {
     totalItems,
     totalPages,
     paginatedAjustes,
+    ajustesFiltrados,
     hayMasRegistros,
     cargarMas,
   };

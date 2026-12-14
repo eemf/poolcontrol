@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CalendarDays, Clock, Dices, LayoutGrid, Package, Scale, ShoppingCart, TrendingUp, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Clock, Dices, LayoutGrid, Package, Scale, ShoppingCart, TrendingUp, type LucideIcon } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import type { Producto } from '@/lib/tipos';
 import { Etiqueta, Fila, Grupo, Kpis } from '@/components/movil/kit-movil';

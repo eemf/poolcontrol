@@ -5,8 +5,16 @@ import { Accordion } from '@/components/ui/accordion'
 import { History, Loader2, FileText, Clock, Boxes } from 'lucide-react'
 import { useHistorialCuadreTragamonedas } from './_hooks/use-historial-cuadre-tragamonedas'
 import { CuadreTragamonedasItemAcordeon } from './_components/cuadre-tragamonedas-item-acordeon'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export default function HistorialCuadresTragamonedasPage() {
+  const h = useHistorialCuadreTragamonedas()
+  const movil = useIsMobile()
+  const router = useRouter()
+  // En el teléfono el historial es una hoja dentro del cuadre.
+  useEffect(() => { if (movil) router.replace('/dashboard/administracion/cuadre-tragamonedas?historial=1') }, [movil, router])
   const {
     cargando,
     error,
@@ -19,7 +27,9 @@ export default function HistorialCuadresTragamonedasPage() {
     totalItems,
     cuadresPaginados,
     pagination,
-  } = useHistorialCuadreTragamonedas()
+  } = h
+
+  if (movil) return null
 
   if (error) {
     return (

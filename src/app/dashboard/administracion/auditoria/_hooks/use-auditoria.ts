@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useFirebase, useUser, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { useSucursal } from '@/hooks/use-sucursal';
-import { collection, query, orderBy, limit, doc, getDoc, where, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, limit, doc, getDoc, getDocs, where, Timestamp } from 'firebase/firestore';
 import type { RegistroAuditoria, UsuarioSucursal, Generales, CierreCaja } from '@/lib/tipos';
 import { toDate } from '@/lib/firebase/servicios/utils';
 import { 
@@ -253,6 +253,16 @@ export function useAuditoria() {
     return map;
   }, [usuariosRegistrados]);
 
+  // Nombre real (no correo ni código) que cada usuario dejó en los registros cargados.
+  const esNombreReal = (n?: string) => !!n && !n.includes('@') && n.trim() !== '' && !(n.length >= 20 && !n.includes(' ')) && !['Usuario del sistema', 'desconocido'].includes(n.trim());
+  const nombresEnRegistros = useMemo(() => {
+    const map = new Map<string, string>();
+    (registrosRaw || []).forEach((reg) => {
+      if (reg.usuarioId && !map.has(reg.usuarioId) && esNombreReal(reg.usuarioNombre)) map.set(reg.usuarioId, reg.usuarioNombre!.trim());
+    });
+    return map;
+  }, [registrosRaw]);
+
   // Cargar usuarios faltantes sin loops infinitos de red
   useEffect(() => {
     if (!firestore || !registrosRaw || registrosRaw.length === 0) return;
@@ -264,6 +274,7 @@ export function useAuditoria() {
         uid && 
         uid !== 'desconocido' && 
         !mapaUsuarios.has(uid) && 
+        !nombresEnRegistros.has(uid) && 
         !usuariosExtra[uid] && 
         !uidsConsultadosRef.current.has(uid) &&
         uid !== currentUser?.uid
@@ -277,6 +288,12 @@ export function useAuditoria() {
 
     uidsParaConsultar.forEach(async (uid) => {
       try {
+        const previos = await getDocs(query(collection(firestore, `sucursales/${sucursalId}/auditoria`), where('usuarioId', '==', uid), limit(20)));
+        const real = previos.docs.map((x) => x.data()).find((x) => esNombreReal(x.usuarioNombre));
+        if (real) {
+          setUsuariosExtra((prev) => ({ ...prev, [uid]: { nombre: real.usuarioNombre.trim(), email: real.usuarioEmail || '', rol: real.usuarioRol || 'Operador' } }));
+          return;
+        }
         const snap = await getDoc(doc(firestore, 'user_auth_lookup', uid));
         if (snap.exists()) {
           const data = snap.data();
@@ -309,7 +326,7 @@ export function useAuditoria() {
         console.warn('No se pudo cargar información del usuario para auditoría:', uid);
       }
     });
-  }, [firestore, registrosRaw, mapaUsuarios, currentUser]);
+  }, [firestore, sucursalId, registrosRaw, mapaUsuarios, nombresEnRegistros, currentUser]);
 
   // Resolver usuario de un registro de forma memorizada
   const resolverUsuario = useCallback((reg: RegistroAuditoria) => {
@@ -322,9 +339,11 @@ export function useAuditoria() {
       return true;
     };
 
-    if (esNombreValido(reg.usuarioNombre)) {
+    const otroNombre = mapaUsuarios.get(reg.usuarioId)?.nombre || nombresEnRegistros.get(reg.usuarioId) || usuariosExtra[reg.usuarioId]?.nombre;
+    if (esNombreValido(reg.usuarioNombre) && (!reg.usuarioNombre!.includes('@') || !esNombreReal(otroNombre))) {
+      const n = reg.usuarioNombre!;
       return {
-        nombre: reg.usuarioNombre,
+        nombre: n.includes('@') ? n.charAt(0).toUpperCase() + n.split('@')[0].slice(1) : n,
         email: reg.usuarioEmail || '',
         rol: reg.usuarioRol || 'Operador',
       };
@@ -350,6 +369,9 @@ export function useAuditoria() {
       };
     }
 
+    const enRegistros = nombresEnRegistros.get(reg.usuarioId);
+    if (enRegistros) return { nombre: enRegistros, email: reg.usuarioEmail || '', rol: reg.usuarioRol || 'Operador' };
+
     const infoExtra = usuariosExtra[reg.usuarioId];
     if (infoExtra && esNombreValido(infoExtra.nombre)) {
       return {
@@ -374,7 +396,7 @@ export function useAuditoria() {
       email: reg.usuarioEmail || '',
       rol: reg.usuarioRol || 'Operador',
     };
-  }, [currentUser, currentProfile, mapaUsuarios, usuariosExtra]);
+  }, [currentUser, currentProfile, mapaUsuarios, nombresEnRegistros, usuariosExtra]);
 
   // Lista única de usuarios para selector
   const listaUsuarios = useMemo(() => {

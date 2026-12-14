@@ -270,6 +270,7 @@ export function useCatalogoProductos() {
     totalPages,
     totalItems: filteredProducts.length,
     paginatedProducts,
+    productosFiltrados: filteredProducts,
     productosConDocId,
     isModalOpen,
     setIsModalOpen,

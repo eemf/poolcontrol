@@ -1,6 +1,7 @@
 
 'use client'
 
+import { PantallaCarga } from '@/components/movil/esqueleto';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from 'firebase/auth'
@@ -29,6 +30,9 @@ import {
 } from "@/components/ui/form"
 import { Dices, Loader2, Eye, EyeOff } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { cn } from '@/lib/utils'
+import { LoginMovil } from './_components/login-movil'
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Introduce un correo electrónico válido." }),
@@ -45,6 +49,7 @@ export default function LoginPage() {
   const { auth } = useFirebase()
   const { user, isUserLoading, isAdmin } = useUser();
   const { toast } = useToast()
+  const movil = useIsMobile()
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -117,13 +122,12 @@ export default function LoginPage() {
   
   if (isUserLoading || (loginInitiated && !user)) {
       return (
-        <div className="flex h-screen items-center justify-center">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        </div>
+        <PantallaCarga />
       );
   }
 
   if (user) return null;
+  if (movil) return <LoginMovil form={form} cargando={loading} onSubmit={onSubmit} />
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">

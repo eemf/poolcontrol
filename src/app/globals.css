@@ -393,91 +393,91 @@
 /* Teléfono: diálogos y menús flotantes en claro (estilo Dist. La Fe) mientras una pantalla móvil clara
    pone la clase dialogos-claros en el body. Traduce la paleta oscura oficial (3 capas + slate) a la clara. */
 @media (max-width: 767px) {
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) {
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) {
     --background: 0 0% 100%; --foreground: 218 58% 19%; --card: 0 0% 100%; --popover: 0 0% 100%;
     --popover-foreground: 218 58% 19%; --muted: 216 38% 95%; --muted-foreground: 216 19% 44%;
     --accent: 216 38% 95%; --accent-foreground: 218 58% 19%; --input: 217 35% 90%;
     --border: 217 35% 90%; --ring: 177 84% 26%; --secondary: 216 38% 95%; --secondary-foreground: 218 58% 19%;
     color: #14284B;
   }
-  body.dialogos-claros [role=dialog] { font-family: var(--font-texto), system-ui, sans-serif; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#1e1e1e]"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#1e1e1e]"] { background-color:#fff !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#121212]"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#121212]"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#141414]"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#141414]"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-black"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-black"] { background-color:#F4F7FB !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#252526]"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#252526]"] { background-color:#EDF1F7 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-[#2e2e2e]"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-[#2e2e2e]"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-[#313131]"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-[#313131]"]:hover { background-color:#DCE3EE !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="border-[#2e2e2e]"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="border-[#2e2e2e]"] { border-color:#DCE3EE !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-100"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-100"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-200"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-200"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-foreground"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-foreground"] { color:#14284B !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-300"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-300"] { color:#2B4573 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-500"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-500"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-muted-foreground"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-muted-foreground"] { color:#5A6B85 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-sky-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-sky-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-sky-300"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-sky-300"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:text-sky-400"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:text-sky-400"]:hover { color:#0B7C77 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-emerald-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-emerald-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-emerald-300"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-emerald-300"] { color:#1F8A4C !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-amber-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-amber-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-amber-300"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-amber-300"] { color:#B26A00 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-rose-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-rose-400"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-rose-300"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-rose-300"] { color:#C0392B !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-sky-600"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-sky-600"] { background-color:#14284B !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-sky-500"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-sky-500"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-sky-600"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-sky-600"]:hover { background-color:#1E3762 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="border-sky-500"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="border-sky-500"] { border-color:#0B7C77 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="ring-sky-500"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="ring-sky-500"] { --tw-ring-color:#0B7C77 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-sky-500/10"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-sky-500/10"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-sky-500/15"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-sky-500/15"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-sky-500/20"]:hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-sky-500/20"]:hover { background-color:#E1F3F2 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="border-sky-500/20"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="border-sky-500/20"] { border-color:#B7E1DE !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-emerald-500/10"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-emerald-500/10"] { background-color:#DCF2E4 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-amber-500/10"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-amber-500/10"] { background-color:#FDF0D8 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-rose-500/10"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-rose-500/10"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-rose-500/15"],
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-rose-500/15"] { background-color:#FBE3E0 !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:text-white"]:not([class*="bg-sky-6"],[class*="bg-emerald-6"],[class*="bg-rose-6"]):hover,
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:text-white"]:not([class*="bg-sky-6"],[class*="bg-emerald-6"],[class*="bg-rose-6"]):hover { color:#14284B !important; }
-  body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="divide-[#2e2e2e]"] > * + * { border-color:#DCE3EE !important; }
+  html:not(.movil-oscuro) body.dialogos-claros [role=dialog] { font-family: var(--font-texto), system-ui, sans-serif; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#1e1e1e]"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#1e1e1e]"] { background-color:#fff !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#121212]"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#121212]"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#141414]"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#141414]"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-black"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-black"] { background-color:#F4F7FB !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-[#252526]"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-[#252526]"] { background-color:#EDF1F7 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-[#2e2e2e]"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-[#2e2e2e]"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-[#313131]"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-[#313131]"]:hover { background-color:#DCE3EE !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="border-[#2e2e2e]"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="border-[#2e2e2e]"] { border-color:#DCE3EE !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-100"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-100"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-200"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-200"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-foreground"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-foreground"] { color:#14284B !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-300"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-300"] { color:#2B4573 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-slate-500"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-slate-500"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-muted-foreground"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-muted-foreground"] { color:#5A6B85 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-sky-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-sky-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-sky-300"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-sky-300"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:text-sky-400"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:text-sky-400"]:hover { color:#0B7C77 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-emerald-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-emerald-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-emerald-300"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-emerald-300"] { color:#1F8A4C !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-amber-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-amber-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-amber-300"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-amber-300"] { color:#B26A00 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-rose-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-rose-400"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="text-rose-300"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="text-rose-300"] { color:#C0392B !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-sky-600"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-sky-600"] { background-color:#14284B !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-sky-500"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-sky-500"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-sky-600"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-sky-600"]:hover { background-color:#1E3762 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="border-sky-500"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="border-sky-500"] { border-color:#0B7C77 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="ring-sky-500"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="ring-sky-500"] { --tw-ring-color:#0B7C77 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-sky-500/10"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-sky-500/10"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-sky-500/15"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-sky-500/15"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:bg-sky-500/20"]:hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:bg-sky-500/20"]:hover { background-color:#E1F3F2 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="border-sky-500/20"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="border-sky-500/20"] { border-color:#B7E1DE !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-emerald-500/10"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-emerald-500/10"] { background-color:#DCF2E4 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-amber-500/10"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-amber-500/10"] { background-color:#FDF0D8 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-rose-500/10"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-rose-500/10"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="bg-rose-500/15"],
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="bg-rose-500/15"] { background-color:#FBE3E0 !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper])[class~="hover:text-white"]:not([class*="bg-sky-6"],[class*="bg-emerald-6"],[class*="bg-rose-6"]):hover,
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="hover:text-white"]:not([class*="bg-sky-6"],[class*="bg-emerald-6"],[class*="bg-rose-6"]):hover { color:#14284B !important; }
+  html:not(.movil-oscuro) body.dialogos-claros :where([role=dialog],[role=alertdialog],[role=listbox],[role=menu],[data-radix-popper-content-wrapper]) [class~="divide-[#2e2e2e]"] > * + * { border-color:#DCE3EE !important; }
 }
 
 /* Fuente de las vistas del teléfono (Plus Jakarta Sans, cargada con <link> en app/layout.tsx). */

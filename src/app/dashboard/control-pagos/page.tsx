@@ -18,8 +18,19 @@ import { toDate } from '@/lib/firebase/servicios/utils';
 import { useControlPagos, type PeriodoTipo } from './_hooks/use-control-pagos';
 import { ControlPagosFiltros } from './_components/control-pagos-filtros';
 import { ControlPagosCard } from './_components/control-pagos-card';
+import { PagosMovil } from './_components/movil/pagos-movil';
 
 export default function PaginaControlPagos() {
+  const control = useControlPagos();
+  return (
+    <>
+      <PagosMovil c={control} />
+      <div className="hidden md:block"><Escritorio c={control} /></div>
+    </>
+  );
+}
+
+function Escritorio({ c }: { c: ReturnType<typeof useControlPagos> }) {
   const {
     isLoadingSucursal,
     cargandoEstadoCaja,
@@ -51,7 +62,7 @@ export default function PaginaControlPagos() {
     operadoresDisponibles,
     cierres,
     resolverNombreOperador,
-  } = useControlPagos();
+  } = c;
 
   const isLoading = isLoadingSucursal || cargandoEstadoCaja || cargandoPagos;
 

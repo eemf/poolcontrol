@@ -156,10 +156,13 @@ export function useInventario() {
     setCurrentPage(1);
   }, [filtro, orden, itemsPerPage, isRevisionMode, ubicacionFiltro]);
 
-  const manejarGuardarAjuste = async () => {
+  /** `soloIds`: guarda solo esos productos (revisión de una ubicación en el teléfono); sin él, todos. */
+  const manejarGuardarAjuste = async (soloIds?: unknown) => {
     if (!firestore || !user || !sucursalId) return;
+    const ids = Array.isArray(soloIds) ? new Set<string>(soloIds) : null;
+    const productosAGuardar = ids ? productosAjuste.filter((p) => ids.has(p.id)) : productosAjuste;
 
-    if (productosAjuste.length === 0) {
+    if (productosAGuardar.length === 0) {
       toast({
         title: 'Sin productos',
         description: 'No hay productos en el inventario para registrar la revisión.',
@@ -172,7 +175,7 @@ export function useInventario() {
     try {
       // Guardar el estado de TODOS los productos del inventario:
       // Si no se ingresó un conteo distinto para un producto, conserva su existencia actual con diferencia 0.
-      const detalles: DetalleAjusteInventario[] = productosAjuste.map((p) => {
+      const detalles: DetalleAjusteInventario[] = productosAGuardar.map((p) => {
         const existenciaSistema = p.existencia || 0;
         const existenciaFisica =
           p.existenciaFisica === '' ? existenciaSistema : Number(p.existenciaFisica);

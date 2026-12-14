@@ -176,7 +176,9 @@ export function useMonitoreoIntegral() {
   const flujoGavetaList = useMemo(() => {
     if (!pagos || !configPeriodo) return [];
     let saldo = configPeriodo.efectivoInicial;
+    // Solo el efectivo entra a la gaveta (igual que resumenGaveta): tarjeta y consumo interno no suman al fondo.
     return pagos
+      .filter((p) => p.metodoPago === 'Efectivo')
       .map((p) => {
         const monto = p.itemsSaldados.filter((i) => !i.esVirtual).reduce((acc, i) => acc + i.montoAplicado, 0);
         if (monto > 0) saldo += monto;

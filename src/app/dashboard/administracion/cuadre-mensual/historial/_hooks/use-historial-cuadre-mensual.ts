@@ -70,6 +70,7 @@ export function useHistorialCuadreMensual() {
     filtro,
     setFiltro,
     totalItems: cuadresFiltrados.length,
+    cuadresFiltrados,
     cuadresPaginados,
     openAccordionId,
     setOpenAccordionId,

@@ -7,8 +7,12 @@ import { ModalUsuario } from "./_components/ModalUsuario"
 import { DialogoEliminarUsuario } from "./_components/DialogoEliminarUsuario"
 import { DialogoCambiarPassword } from "@/components/usuarios/DialogoCambiarPassword"
 import { useUsuariosSucursal } from "./_hooks/use-usuarios-sucursal"
+import { UsuariosMovil } from "./_components/usuarios-movil"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export default function PaginaUsuariosSucursal() {
+  const h = useUsuariosSucursal()
+  const movil = useIsMobile()
   const {
     isMounted,
     cargando,
@@ -40,9 +44,10 @@ export default function PaginaUsuariosSucursal() {
     resetForm,
     handleSubmit,
     handleDelete,
-  } = useUsuariosSucursal()
+  } = h
 
   if (!isMounted) return null
+  if (movil) return <UsuariosMovil h={h} />
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-2">

@@ -6,11 +6,15 @@ import { ListaGastos } from './_components/lista-gastos';
 import { ModalGasto } from './_components/modal-gasto';
 import { DialogoEliminarGasto } from './_components/dialogo-eliminar-gasto';
 import { useGastos } from './_hooks/use-gastos';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { GastosMovil } from './_components/gastos-movil';
 
 /**
  * Página de administración de gastos operativos de la sucursal.
  */
 export default function PaginaGastos() {
+  const g = useGastos();
+  const movil = useIsMobile();
   const {
     isModalOpen,
     setIsModalOpen,
@@ -40,10 +44,12 @@ export default function PaginaGastos() {
     handleNuevoGasto,
     handleSubmit,
     handleDelete,
-  } = useGastos();
+  } = g;
 
   return (
-    <div className="space-y-4 font-body pb-10">
+    <div className="space-y-4 font-body pb-10 max-md:pb-0">
+      <GastosMovil g={g} />
+      <div className="hidden md:block space-y-4">
       <EncabezadoGastos onNuevoGasto={handleNuevoGasto} />
 
       <ListaGastos
@@ -66,7 +72,9 @@ export default function PaginaGastos() {
           onItemsPorPaginaChange: setItemsPerPage,
         }}
       />
+      </div>
 
+      {!movil && <>
       <ModalGasto
         abierto={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -86,8 +94,9 @@ export default function PaginaGastos() {
         onConfirmar={handleDelete}
         procesando={loading}
       />
+      </>}
 
-      <BotonVolverArriba />
+      <div className="hidden md:block"><BotonVolverArriba /></div>
     </div>
   );
 }

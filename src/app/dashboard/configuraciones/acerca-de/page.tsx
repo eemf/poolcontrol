@@ -20,6 +20,8 @@ import {
   Tag,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { AcercaMovil } from './_components/acerca-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface VersionResumenCardProps {
   release: ReleaseItem;
@@ -142,11 +144,14 @@ export default function AcercaDePage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
+  const movil = useIsMobile();
   const totalPages = Math.max(1, Math.ceil(releaseHistory.length / itemsPerPage));
   const releasesPaginados = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
     return releaseHistory.slice(start, start + itemsPerPage);
   }, [currentPage, itemsPerPage]);
+
+  if (movil) return <AcercaMovil />;
 
   return (
     <div className="space-y-6 font-body">

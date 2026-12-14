@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Loader2, UserPlus } from 'lucide-react';
+import { Loader2, UserPlus } from '@/components/movil/iconos';
 import { useToast } from '@/hooks/use-toast';
 import { q } from '@/components/movil/filas';
 import { cn } from '@/lib/utils';

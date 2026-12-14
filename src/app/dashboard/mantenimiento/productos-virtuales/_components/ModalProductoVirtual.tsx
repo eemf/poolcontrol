@@ -4,12 +4,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Save, Ghost } from "lucide-react";
 import { InputNumero } from "@/components/ui/input-numero";
 
-const CATEGORIES = ["Servicios", "Tiempo de Juego", "Otros"];
 
 interface ModalProductoVirtualProps {
   abierto: boolean;
@@ -21,7 +19,6 @@ interface ModalProductoVirtualProps {
     nombre: string; setNombre: (v: string) => void;
     codigoBusqueda: string; setCodigoBusqueda: (v: string) => void;
     precioVenta: number | ''; setPrecioVenta: (v: number | '') => void;
-    categoria: string; setCategoria: (v: string) => void;
     existencia: number | ''; setExistencia: (v: number | '') => void;
     incluirEnPOS: boolean; setIncluirEnPOS: (v: boolean) => void;
     incluirEnCompras: boolean; setIncluirEnCompras: (v: boolean) => void;
@@ -86,7 +83,7 @@ export function ModalProductoVirtual({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="precioVenta" className="text-xs font-medium ml-1 text-slate-200 block">
                   Precio venta*
@@ -107,24 +104,6 @@ export function ModalProductoVirtual({
                     className="rounded-full h-10 pl-8 pr-3 bg-[#252526] border-[#2e2e2e] text-sm font-bold text-emerald-400 tabular-nums"
                   />
                 </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="categoria" className="text-xs font-medium ml-1 text-slate-200 block">
-                  Categoría
-                </Label>
-                <Select value={form.categoria} onValueChange={form.setCategoria}>
-                  <SelectTrigger className="rounded-full h-10 bg-[#252526] hover:bg-[#313131] border-[#2e2e2e] text-sm text-slate-100">
-                    <SelectValue placeholder="Elegir..." />
-                  </SelectTrigger>
-                  <SelectContent className="font-body bg-[#1e1e1e] border-[#2e2e2e] text-slate-100">
-                    {CATEGORIES.map(cat => (
-                      <SelectItem key={cat} value={cat} className="text-xs">
-                        {cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               </div>
             </div>
 

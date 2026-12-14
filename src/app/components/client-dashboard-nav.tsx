@@ -121,8 +121,7 @@ export const navItems: NavItemType[] = [
     icon: FlaskConical,
     iconColor: 'text-violet-400',
     items: [
-      { href: '/dashboard/pruebas/interfaz-movil', label: 'Interfaz Móvil', icon: Smartphone, iconColor: 'text-sky-400' },
-      { href: '/dashboard/pruebas/prototipo-movil', label: 'Prototipo Móvil', icon: Layers, iconColor: 'text-violet-400' },
+      { href: '/dashboard/pruebas/barra-caja-movil', label: 'Barra Caja Móvil', icon: Smartphone, iconColor: 'text-sky-400' },
     ]
   },
 ];

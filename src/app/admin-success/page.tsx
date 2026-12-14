@@ -16,6 +16,8 @@ import { BotonVolverArriba, PageHeader, SurfaceCard } from '@/components/comunes
 import { cn } from '@/lib/utils';
 import { useDashboardMaestro } from './_hooks/use-dashboard-maestro';
 import { MetricasMaestro } from './_components/MetricasMaestro';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { InicioMaestroMovil } from './_components/movil/inicio-maestro-movil';
 
 interface DashboardModuleCard {
     id: string;
@@ -73,6 +75,8 @@ const DASHBOARD_MODULES: DashboardModuleCard[] = [
 
 export default function AdminDashboardPage() {
     const metricas = useDashboardMaestro();
+    const movil = useIsMobile();
+    if (movil) return <InicioMaestroMovil m={metricas} />;
 
     return (
         <div className="space-y-6 font-body">

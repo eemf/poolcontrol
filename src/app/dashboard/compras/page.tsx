@@ -8,8 +8,13 @@ import { PurchaseHeader } from './_components/purchase-header';
 import { PurchaseList } from './_components/purchase-list';
 import { PurchaseModal } from './_components/purchase-modal';
 import { DeleteConfirmDialog } from './_components/delete-confirm-dialog';
+import { ComprasMovil } from './_components/compras-movil';
+import { FormCompraMovil } from './_components/movil/form-compra-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function PaginaCompras() {
+  const c = useCompras();
+  const movil = useIsMobile();
   const {
     isLoading,
     loading,
@@ -44,10 +49,12 @@ export default function PaginaCompras() {
     handleConfirmDeleteProveedor,
     handleSubmit,
     handleDeleteConfirm,
-  } = useCompras();
+  } = c;
 
   return (
     <div className="space-y-4 font-body pb-2">
+      <ComprasMovil c={c} />
+      <div className="hidden md:block space-y-4">
       <PurchaseHeader onNewPurchase={handleNew} />
 
       <PurchaseList
@@ -64,8 +71,9 @@ export default function PaginaCompras() {
         totalItems={filteredCompras.length}
         pagination={pagination}
       />
+      </div>
 
-      <PurchaseModal
+      {movil ? <FormCompraMovil c={c} /> : <PurchaseModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         isEditing={!!editingCompra}
@@ -86,7 +94,7 @@ export default function PaginaCompras() {
         editingCompraId={editingCompra?.docId}
         onCrearProveedor={handleCrearProveedor}
         onDeleteProveedor={handleRequestDeleteProveedor}
-      />
+      />}
 
       <DeleteConfirmDialog
         compra={compraToDelete}
@@ -110,7 +118,7 @@ export default function PaginaCompras() {
         onConfirmar={handleConfirmDeleteProveedor}
       />
 
-      <BotonVolverArriba />
+      <div className="hidden md:block"><BotonVolverArriba /></div>
     </div>
   );
 }

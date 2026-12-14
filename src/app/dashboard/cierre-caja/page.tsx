@@ -23,8 +23,10 @@ import { Loader } from '@/components/ui/loader';
 import { useCierreCaja } from './_hooks/use-cierre-caja';
 import { CierreConteoCard } from './_components/cierre-conteo-card';
 import { CierreLiquidacionCard } from './_components/cierre-liquidacion-card';
+import { CierreMovil } from './_components/cierre-movil';
 
 export default function PaginaCierreCaja() {
+  const cierre = useCierreCaja();
   const {
     estadoCaja,
     cargando,
@@ -61,7 +63,7 @@ export default function PaginaCierreCaja() {
     retiro,
     manejarAperturaCaja,
     manejarCierre,
-  } = useCierreCaja();
+  } = cierre;
 
   if (cargando) {
     return (
@@ -125,7 +127,9 @@ export default function PaginaCierreCaja() {
   }
 
   return (
-    <div className="space-y-6 pb-12 font-body">
+    <>
+    <CierreMovil c={cierre} />
+    <div className="hidden md:block space-y-6 pb-12 font-body">
       <PageHeader
         title="Cierre de Caja"
         description="Consolida ingresos del período, arqueo físico y liquidación de turno."
@@ -265,5 +269,6 @@ export default function PaginaCierreCaja() {
 
       <BotonVolverArriba />
     </div>
+    </>
   );
 }

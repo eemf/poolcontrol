@@ -7,8 +7,12 @@ import { DialogoCambiarPassword } from "@/components/usuarios/DialogoCambiarPass
 import { useUsuariosMaestro } from "./_hooks/use-usuarios-maestro"
 import { ListaUsuariosMaestro } from "./_components/ListaUsuariosMaestro"
 import { ModalUsuarioMaestro } from "./_components/ModalUsuarioMaestro"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { UsuariosMaestroMovil } from "./_components/usuarios-maestro-movil"
 
 export default function PaginaUsuariosMaestro() {
+  const h = useUsuariosMaestro()
+  const movil = useIsMobile()
   const {
     isMounted,
     isLoading,
@@ -39,9 +43,10 @@ export default function PaginaUsuariosMaestro() {
     handleCloseModal,
     handleSubmit,
     handleDeleteUser,
-  } = useUsuariosMaestro()
+  } = h
 
   if (!isMounted) return null
+  if (movil) return <UsuariosMaestroMovil h={h} />
 
   return (
     <div className="space-y-4 sm:space-y-6 font-body pb-4">

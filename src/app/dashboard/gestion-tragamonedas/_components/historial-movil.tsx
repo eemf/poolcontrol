@@ -1,7 +1,9 @@
 'use client';
 
+import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, History, Landmark, Loader2, MinusCircle, Search, Trophy, Undo2, X } from 'lucide-react';
+import { Vacio } from '@/components/movil/vacio';
+import { Award, History, Landmark, MinusCircle, Search, Trophy, Undo2, X } from '@/components/movil/iconos';
 import { collection, orderBy, query, where } from 'firebase/firestore';
 import { format, isToday, isYesterday } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -11,13 +13,13 @@ import { toDate } from '@/lib/firebase/servicios/utils';
 import { cn } from '@/lib/utils';
 import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
 import { Segmentado } from '@/components/movil/kit-movil';
-import { Cifras, GRUPO, q } from '@/components/movil/filas';
+import { q } from '@/components/movil/filas';
 
 const TIPOS = {
-  premio_total: { texto: 'Premio total', icono: Trophy, color: 'bg-[#FDF0D8] text-[#B26A00]', signo: '−' },
-  premio_parcial: { texto: 'Premio parcial', icono: Award, color: 'bg-[#FDF0D8] text-[#B26A00]', signo: '−' },
-  base: { texto: 'Carga de base', icono: Landmark, color: 'bg-[#E6EEFA] text-[#1E3762]', signo: '' },
-  extraccion: { texto: 'Extracción', icono: MinusCircle, color: 'bg-[#DCF2E4] text-[#1F8A4C]', signo: '' },
+  premio_total: { texto: 'Premio total', icono: Trophy, color: 'text-[#B26A00]', signo: '−' },
+  premio_parcial: { texto: 'Premio parcial', icono: Award, color: 'text-[#B26A00]', signo: '−' },
+  base: { texto: 'Carga de base', icono: Landmark, color: '', signo: '' },
+  extraccion: { texto: 'Extracción', icono: MinusCircle, color: 'text-[#1F8A4C]', signo: '+' },
 } as const;
 const PASO = 30;
 const dia = (d: Date) => (isToday(d) ? 'Hoy' : isYesterday(d) ? 'Ayer' : format(d, "EEEE d 'de' MMMM", { locale: es }).replace(/^./, (c) => c.toUpperCase()));
@@ -75,7 +77,6 @@ export function HistorialMovil({ maquinaId, maquinaNombre, abierto, onCerrar, su
       open={abierto}
       onOpenChange={(o) => !o && onCerrar()}
       bloqueada={anulando}
-      icono={History}
       titulo="Historial"
       sub={maquinaNombre}
       pagina={it ? {
@@ -97,39 +98,46 @@ export function HistorialMovil({ maquinaId, maquinaNombre, abierto, onCerrar, su
         ),
       } : undefined}
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
         <Segmentado opciones={['Este período', 'Todo']} valor={rango} onChange={setRango} />
-        <label className="h-11 rounded-full border border-[#DCE3EE] bg-[#EDF1F7] focus-within:bg-white focus-within:border-[#0B7C77] flex items-center gap-2 px-4">
-          <Search className="h-[18px] w-[18px] text-[#5A6B85] shrink-0" />
+        <label className="h-11 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+          <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
           <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} enterKeyHint="search" placeholder="Buscar movimiento o monto" className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
           {busqueda && <button type="button" aria-label="Borrar búsqueda" onClick={() => setBusqueda('')} className="h-5 w-5 rounded-full bg-[#B7C1D1] text-white flex items-center justify-center"><X className="h-3 w-3" strokeWidth={3} /></button>}
         </label>
 
         {!isLoading && filtrados.length > 0 && (
-          <Cifras cifras={[['Premios', resumen.premios, 'text-[#B26A00]'], ['Bases', resumen.base, 'text-[#1E3762]'], ['Extraído', resumen.extraccion, 'text-[#1F8A4C]']]} />
+          <div className="grid grid-cols-3 gap-2">
+            {([['Premios', resumen.premios, 'text-[#B26A00]'], ['Bases', resumen.base, ''], ['Extraído', resumen.extraccion, 'text-[#1F8A4C]']] as const).map(([t, n, c]) => (
+              <div key={t}>
+                <p className="text-[12.5px] text-[#8A97AB]">{t}</p>
+                <p className={cn('text-[18px] font-extrabold tabular-nums tracking-[-0.02em]', c)}>{q(n)}</p>
+              </div>
+            ))}
+          </div>
         )}
 
         {isLoading ? (
-          <div className="py-10 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-[#0B7C77]" /></div>
+          <EsqueletoLista filas={4} />
         ) : filtrados.length === 0 ? (
-          <div className="py-8 text-center space-y-1">
-            <History className="h-8 w-8 mx-auto text-[#B7C1D1]" />
-            <p className="text-[14px] font-semibold">{busqueda ? 'Sin resultados' : todo ? 'Esta máquina aún no tiene movimientos' : 'Sin movimientos en este período'}</p>
-            {!todo && !busqueda && <p className="text-[13px] text-[#5A6B85]">Toque Todo para ver los anteriores.</p>}
-          </div>
+          <Vacio icono={History} titulo={busqueda ? 'Sin resultados' : todo ? 'Esta máquina aún no tiene movimientos' : 'Sin movimientos en este período'}
+            texto={!todo && !busqueda ? 'Toque Todo para ver los anteriores.' : undefined} />
         ) : (
-          grupos.map(([k, items]) => (
-            <section key={k} className="space-y-1.5">
-              <h3 className="px-1 text-[13px] font-semibold text-[#5A6B85]">{k}</h3>
-              <div className={GRUPO}>
-                {items.map((i) => <Movimiento key={i.id} i={i} onAnular={() => onAnular(i)} />)}
-              </div>
-            </section>
-          ))
+          <>
+            {grupos.map(([k, items]) => (
+              <section key={k}>
+                <h3 className="pb-0.5 text-[13px] font-medium text-[#5A6B85]">{k}</h3>
+                <div className="divide-y divide-[#EEF1F6]">
+                  {items.map((i) => <Movimiento key={i.id} i={i} onAnular={() => onAnular(i)} />)}
+                </div>
+              </section>
+            ))}
+            <p className="text-[12.5px] text-[#8A97AB]">Toque un movimiento para anularlo.</p>
+          </>
         )}
 
         {filtrados.length > limite && (
-          <button type="button" onClick={() => setLimite((l) => l + PASO)} className="w-full h-11 rounded-full bg-white ring-1 ring-inset ring-[#DCE3EE] text-[14px] font-semibold text-[#0B7C77] active:bg-[#F4F7FB]">
+          <button type="button" onClick={() => setLimite((l) => l + PASO)} className="w-full h-11 rounded-full bg-[#F1F4F8] text-[14px] font-semibold text-[#0B7C77] active:bg-[#E3E8F0]">
             Ver {Math.min(PASO, filtrados.length - limite)} más
           </button>
         )}
@@ -138,36 +146,26 @@ export function HistorialMovil({ maquinaId, maquinaNombre, abierto, onCerrar, su
   );
 }
 
+/** Un movimiento: icono gris, tipo y detalle, hora; el monto con su signo. Tocarlo pide anularlo (si no lo está). */
 function Movimiento({ i, onAnular }: { i: HistorialTragamonedas; onAnular: () => void }) {
-  const t = TIPOS[i.tipo] ?? { texto: i.tipo, icono: History, color: 'bg-[#EDF1F7] text-[#5A6B85]', signo: '' };
+  const t = TIPOS[i.tipo] ?? { texto: i.tipo, icono: History, color: '', signo: '' };
   const I = t.icono;
   const m = i.descripcion?.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   const texto = m ? m[1].trim() : i.descripcion;
   const detalles = m ? m[2].split(',').map((s) => s.trim()).filter(Boolean) : [];
+  const extra = [texto && texto.toLowerCase() !== t.texto.toLowerCase() && texto.toLowerCase() !== 'extracción' ? texto : null, ...detalles].filter(Boolean);
   const anulado = !!i.anulado;
   return (
-    <div className={cn('flex items-start gap-3 px-3.5 py-3', anulado && 'opacity-60')}>
-      <span className={cn('h-9 w-9 shrink-0 rounded-full flex items-center justify-center', anulado ? 'bg-[#EDF1F7] text-[#8A97AB]' : t.color)}><I className="h-[18px] w-[18px]" /></span>
-      <div className="flex-1 min-w-0 leading-tight space-y-1">
-        <div className="flex items-start justify-between gap-2">
-          <span className="text-[14.5px] font-semibold">{t.texto}</span>
-          <span className={cn('text-[14.5px] font-bold tabular-nums shrink-0', anulado && 'line-through text-[#8A97AB]')}>{t.signo}{q(i.monto)}</span>
-        </div>
-        {texto && texto.toLowerCase() !== t.texto.toLowerCase() && texto.toLowerCase() !== 'extracción' && <p className="text-[13px] text-[#5A6B85]">{texto}</p>}
-        {detalles.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {detalles.map((d) => <span key={d} className="rounded-full bg-[#F4F7FB] px-2 py-0.5 text-[11.5px] text-[#5A6B85] tabular-nums">{d}</span>)}
-          </div>
-        )}
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="text-[12px] text-[#5A6B85]">{format(toDate(i.fecha), 'h:mm a')}{anulado && <b className="text-[#C0392B] font-semibold"> · Anulado</b>}</span>
-          {!anulado && (
-            <button type="button" onClick={onAnular} className="h-7 px-3 rounded-full bg-[#FBE3E0] text-[#C0392B] text-[12px] font-semibold inline-flex items-center gap-1 active:brightness-95">
-              <Undo2 className="h-3.5 w-3.5" /> Anular
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+    <button type="button" disabled={anulado} onClick={onAnular} className="w-full flex items-center gap-4 py-3 text-left active:opacity-60 disabled:active:opacity-100">
+      <I className={cn('h-5 w-5 shrink-0', anulado ? 'text-[#C5CFDD]' : 'text-[#5A6B85]')} strokeWidth={1.75} />
+      <span className={cn('flex-1 min-w-0 leading-tight', anulado && 'opacity-60')}>
+        <span className="block text-[15.5px] font-semibold truncate">{t.texto}</span>
+        <span className="block text-[13px] text-[#8A97AB] mt-0.5 truncate">
+          {[...extra, format(toDate(i.fecha), 'h:mm a')].join(' · ')}
+          {anulado && <b className="text-[#C0392B] font-semibold"> · Anulado</b>}
+        </span>
+      </span>
+      <span className={cn('text-[15.5px] font-bold tabular-nums shrink-0', anulado ? 'line-through text-[#8A97AB]' : t.color)}>{t.signo}{q(i.monto)}</span>
+    </button>
   );
 }

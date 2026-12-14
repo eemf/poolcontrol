@@ -1,7 +1,9 @@
 'use client';
 
+import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Building2, ChevronRight, Loader2 } from 'lucide-react';
+import { Vacio } from '@/components/movil/vacio';
+import { Building2, ChevronRight, Loader2 } from '@/components/movil/iconos';
 import { collection, orderBy, query, where } from 'firebase/firestore';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { HojaMovil, Seccion } from '@/components/movil/hoja';
@@ -116,9 +118,9 @@ function ElegirCliente({ sucursal, clientes, cargando, onElegir, onAtras }: { su
     <PaginaHoja atras="Traslado" titulo={`Clientes de ${sucursal}`} onAtras={onAtras}>
       <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar cliente" />
       {cargando ? (
-        <div className="py-8 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-[#0B7C77]" /></div>
+        <EsqueletoLista filas={4} />
       ) : lista.length === 0 ? (
-        <p className="py-6 text-center text-[14px] text-[#5A6B85]">Ningún cliente coincide.</p>
+        <Vacio titulo="Ningún cliente coincide" className="min-h-[24dvh]" />
       ) : (
         <div className={GRUPO}>
           {lista.map((c) => (

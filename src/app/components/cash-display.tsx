@@ -1,16 +1,18 @@
 'use client'
 
-import { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFirebase, useDoc, useMemoFirebase, useCollection } from '@/firebase'
 import { collection, doc, query, where } from 'firebase/firestore'
 import type { Generales, ProductoVirtual, GeneralesTragamonedas } from '@/lib/tipos'
 import { Coins, CreditCard, Banknote, Dices, ChevronDown } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { fuenteTexto } from '@/components/movil/fuentes'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils';
 import { useSucursal } from '@/hooks/use-sucursal';
 
 /** Datos de caja y monedas de la sucursal activa (los usan la barra de escritorio y la del teléfono). */
-function useDatosCaja() {
+export function useDatosCaja() {
     const { firestore } = useFirebase();
     const { sucursalId, isLoading: isLoadingSucursal } = useSucursal();
 
@@ -154,57 +156,180 @@ export function CashDisplay({ features }: { features?: { [key: string]: boolean 
     );
 }
 
-const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const q = (n: number) => `Q${(n || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const qCorto = (n: number) => `Q${n.toLocaleString('es-GT', { maximumFractionDigits: 0 })}`;
+const entero = (n: number) => Math.round(n || 0).toLocaleString('es-GT');
+
+/** Curva suave estilo iOS para el morph de la Isla Dinámica. */
+const EASE_ISLA = 'ease-[cubic-bezier(0.32,0.72,0,1)]';
 
 /**
- * Caja en el teléfono: una franja de una línea con las cifras principales siempre visibles
- * (montos sin decimales). Al tocarla se despliegan los montos exactos y los extras de monedas.
+ * Caja en el teléfono (Isla Dinámica · Variante 1B): oculta por defecto (solo una manija arriba, sin ocupar espacio).
+ * Al tocar o deslizar la manija baja la cápsula con micro-etiquetas encima de la página; al tocarla se despliega de
+ * forma fluida el detalle complementario sin datos duplicados.
  */
 export function CajaMovil({ features }: { features?: { [key: string]: boolean } }) {
-    const d = useDatosCaja();
+    const [visible, setVisible] = useState(false);
     const [abierta, setAbierta] = useState(false);
-    if (d.cargando) return <Skeleton className="h-[52px] w-full rounded-[16px] bg-white" />;
+    const pathname = usePathname();
+    const inicioY = useRef<number | null>(null);
+    useEffect(() => { setVisible(false); setAbierta(false); }, [pathname]);
+    const ocultar = () => { setVisible(false); setAbierta(false); };
 
-    const tragamonedas = features?.tragamonedas !== false;
-    const principales: [string, string][] = [['Efectivo', qCorto(d.totalEfectivo)], ['Tarjeta', qCorto(d.totalVentasTarjeta)]];
-    if (tragamonedas) principales.push(['Monedas', `${d.monedas}/${d.monedasIniciales}`], ['V. monedas', qCorto(d.totalVentasMonedas)]);
-
-    const detalle: [string, string][] = [['Efectivo en caja', q(d.totalEfectivo)], ['Ventas con tarjeta', q(d.totalVentasTarjeta)]];
-    if (tragamonedas) {
-        detalle.push(['Monedas actuales / iniciales', `${d.monedas} / ${d.monedasIniciales}`], ['Venta de monedas', q(d.totalVentasMonedas)], ['Efectivo de monedas', q(d.efectivoAcumuladoMonedas)]);
-        if (d.totalDeuda > 0) detalle.push(['Monedas en deuda', d.totalDeuda.toFixed(0)]);
-        if (d.totalBase > 0) detalle.push(['Monedas de base', d.totalBase.toFixed(0)]);
-        if (d.totalExtraccion > 0) detalle.push(['Monedas extraídas', d.totalExtraccion.toFixed(0)]);
-        if (d.totalMonedasCredito > 0) detalle.push(['Monedas a crédito', q(d.totalMonedasCredito)]);
-        if (d.acumuladoMonedasTarjeta > 0) detalle.push(['Monedas con tarjeta', q(d.acumuladoMonedasTarjeta)]);
-        if (d.acumuladoMonedasTraslado > 0) detalle.push(['Monedas trasladadas', q(d.acumuladoMonedasTraslado)]);
-    }
+    // Deslizar: hacia abajo desde la manija la muestra; hacia arriba sobre la isla la oculta.
+    const gesto = (alMover: (dy: number) => void) => ({
+        onTouchStart: (e: React.TouchEvent) => { inicioY.current = e.touches[0].clientY; },
+        onTouchMove: (e: React.TouchEvent) => {
+            if (inicioY.current === null) return;
+            const dy = e.touches[0].clientY - inicioY.current;
+            if (Math.abs(dy) > 24) { alMover(dy); inicioY.current = null; }
+        },
+        onTouchEnd: () => { inicioY.current = null; },
+    });
 
     return (
-        <section className="rounded-[16px] bg-white border border-[#DCE3EE] overflow-hidden">
-            <button onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} aria-label="Caja del turno" className="w-full flex items-stretch text-left active:bg-[#F4F7FB]">
-                <span className="flex-1 grid divide-x divide-[#E6EBF2] py-2" style={{ gridTemplateColumns: `repeat(${principales.length}, minmax(0, 1fr))` }}>
-                    {principales.map(([k, v]) => (
-                        <span key={k} className="px-2.5 min-w-0 leading-tight">
-                            <span className="block text-[11px] text-[#5A6B85] truncate">{k}</span>
-                            <span className="block text-[14.5px] font-extrabold tracking-[-0.02em] tabular-nums truncate">{v}</span>
-                        </span>
-                    ))}
-                </span>
-                <ChevronDown className={cn('h-4 w-4 self-center mr-2 text-[#A9B8D0] shrink-0 transition-transform', abierta && 'rotate-180')} />
-            </button>
-            {abierta && (
-                <dl className="border-t border-[#DCE3EE] divide-y divide-[#E6EBF2] bg-[#F7F9FC]">
-                    {detalle.map(([k, v]) => (
-                        <div key={k} className="flex items-center justify-between gap-3 px-3.5 py-2 text-[13px]">
-                            <dt className="text-[#5A6B85]">{k}</dt>
-                            <dd className="font-bold tabular-nums">{v}</dd>
-                        </div>
-                    ))}
-                </dl>
+        <div style={{ fontFamily: 'var(--font-texto)' }} className={cn(fuenteTexto.variable, 'md:hidden text-[#14284B] antialiased')}>
+            {/* Oculta: solo una manija en el borde superior (no ocupa espacio). Tocarla o deslizarla hacia abajo muestra la caja. */}
+            {!visible && (
+                <button type="button" aria-label="Mostrar caja del turno" onClick={() => setVisible(true)} {...gesto((dy) => dy > 0 && setVisible(true))}
+                    className="fixed top-0 left-1/2 -translate-x-1/2 z-40 h-5 w-28 flex items-start justify-center pt-1.5 group">
+                    <span className="h-[5px] w-10 rounded-full bg-[#C9D3E1] group-active:bg-[#8A97AB] transition-colors" />
+                </button>
             )}
-        </section>
+            {visible && (
+                <>
+                    <div className="fixed inset-0 z-40 bg-[#14284B]/20 animate-in fade-in duration-200" onClick={ocultar} />
+                    <div className="fixed inset-x-0 top-0 z-50 px-2.5 pt-2 animate-in slide-in-from-top duration-300" {...gesto((dy) => dy < 0 && ocultar())}>
+                        <Franja features={features} abierta={abierta} setAbierta={setAbierta} />
+                        <button type="button" aria-label="Ocultar caja" onClick={ocultar} className="mx-auto mt-1.5 h-5 w-28 flex items-start justify-center pt-1">
+                            <span className="h-[5px] w-10 rounded-full bg-[#C9D3E1]" />
+                        </button>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
+
+function Franja({ features, abierta, setAbierta }: {
+    features?: { [key: string]: boolean };
+    abierta: boolean;
+    setAbierta: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
+    const d = useDatosCaja();
+    if (d.cargando) {
+        return (
+            <div className="flex justify-center">
+                <Skeleton className="h-[52px] w-full max-w-[376px] rounded-[24px] bg-[#14284B]/80" />
+            </div>
+        );
+    }
+
+    const tragamonedas = features?.tragamonedas !== false;
+    const hayTarjeta = d.totalVentasTarjeta > 0;
+
+    // Datos principales en la isla compacta (con decimales exactos; Tarjeta solo si > 0).
+    // En monedas: existencia actual y efectivo de ventas de monedas del período (totalVentasMonedas).
+    const metricas: { etiqueta: string; valor: string; clase?: string; compacto?: boolean }[] = [
+        { etiqueta: 'Efectivo', valor: q(d.totalEfectivo) },
+    ];
+    if (hayTarjeta) {
+        metricas.push({ etiqueta: 'Tarjeta', valor: q(d.totalVentasTarjeta), clase: 'text-[#2DD4BF]' });
+    }
+    if (tragamonedas) {
+        metricas.push(
+            { etiqueta: 'Monedas', valor: entero(d.monedas), compacto: true },
+            { etiqueta: 'V. monedas', valor: q(d.totalVentasMonedas) },
+        );
+    }
+    const cuatro = metricas.length >= 4;
+
+    // Datos complementarios al extender (cero duplicados respecto a la isla superior).
+    const unidades: { etiqueta: string; valor: string; chipClase: string }[] = [];
+    const montos: { etiqueta: string; valor: string; clase?: string }[] = [];
+    if (tragamonedas) {
+        if (d.monedasIniciales > 0) unidades.push({ etiqueta: 'Iniciales', valor: entero(d.monedasIniciales), chipClase: 'bg-white/10 text-white' });
+        if (d.totalDeuda > 0) unidades.push({ etiqueta: 'Deuda', valor: entero(d.totalDeuda), chipClase: 'bg-[#FF6B5E]/15 text-[#FF8A80]' });
+        if (d.totalBase > 0) unidades.push({ etiqueta: 'Base', valor: entero(d.totalBase), chipClase: 'bg-[#2DD4BF]/15 text-[#2DD4BF]' });
+        if (d.totalExtraccion > 0) unidades.push({ etiqueta: 'Extraídas', valor: entero(d.totalExtraccion), chipClase: 'bg-[#4ADE80]/15 text-[#4ADE80]' });
+
+        if (d.efectivoAcumuladoMonedas > 0) montos.push({ etiqueta: 'Acumulado monedas', valor: q(d.efectivoAcumuladoMonedas) });
+        if (d.totalMonedasCredito > 0) montos.push({ etiqueta: 'Monedas a crédito', valor: q(d.totalMonedasCredito), clase: 'text-[#F5B94A]' });
+        if (d.acumuladoMonedasTarjeta > 0) montos.push({ etiqueta: 'Monedas con tarjeta', valor: q(d.acumuladoMonedasTarjeta), clase: 'text-[#2DD4BF]' });
+        if (d.acumuladoMonedasTraslado > 0) montos.push({ etiqueta: 'Monedas trasladadas', valor: q(d.acumuladoMonedasTraslado), clase: 'text-[#C4B5FD]' });
+    }
+    const hayDetalle = unidades.length > 0 || montos.length > 0;
+
+    return (
+        <div className="flex justify-center">
+            <section
+                style={{ background: 'linear-gradient(135deg, #14284B 0%, #1C3764 70%, #105560 100%)' }}
+                className={cn(
+                    'text-white shadow-[0_12px_30px_rgba(14,32,64,0.30)] ring-1 ring-white/15 overflow-hidden transition-[max-width,border-radius] duration-300',
+                    EASE_ISLA,
+                    abierta ? 'w-full max-w-full rounded-[26px]' : 'w-full max-w-[376px] rounded-[24px]',
+                )}
+            >
+                <button
+                    type="button"
+                    disabled={!hayDetalle}
+                    onClick={hayDetalle ? () => setAbierta((v) => !v) : undefined}
+                    aria-expanded={hayDetalle ? abierta : undefined}
+                    aria-label="Caja del turno"
+                    className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left active:opacity-90"
+                >
+                    <span className={cn('flex-1 min-w-0 flex items-center overflow-x-auto hide-scrollbar', cuatro ? 'gap-2.5' : 'gap-4')}>
+                        {metricas.map((m) => (
+                            <span key={m.etiqueta} className={cn('leading-tight min-w-0', m.compacto ? 'shrink-0' : 'flex-1')}>
+                                <span className="block text-[10px] font-medium text-white/60 whitespace-nowrap">{m.etiqueta}</span>
+                                <span className={cn('block mt-0.5 font-extrabold tabular-nums tracking-[-0.02em] whitespace-nowrap', cuatro ? 'text-[13px]' : 'text-[15px]', m.clase)}>
+                                    {m.valor}
+                                </span>
+                            </span>
+                        ))}
+                    </span>
+                    {hayDetalle && (
+                        <span className="h-7 w-7 shrink-0 rounded-full bg-white/10 text-[#2DD4BF] grid place-items-center">
+                            <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', EASE_ISLA, abierta && 'rotate-180')} strokeWidth={2.4} />
+                        </span>
+                    )}
+                </button>
+
+                {hayDetalle && (
+                    <div
+                        aria-hidden={!abierta}
+                        className={cn(
+                            'grid transition-[grid-template-rows,opacity] duration-300',
+                            EASE_ISLA,
+                            abierta ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none',
+                        )}
+                    >
+                        <div className="overflow-hidden min-h-0">
+                            <div className={cn('px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-2.5 transition-transform duration-300', EASE_ISLA, abierta ? 'translate-y-0' : '-translate-y-1.5')}>
+                                {unidades.length > 0 && (
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {unidades.map((u) => (
+                                            <span key={u.etiqueta} className={cn('px-2.5 py-1 rounded-full text-[12px] font-semibold tabular-nums', u.chipClase)}>
+                                                {u.etiqueta} <b>{u.valor}</b>
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                                {montos.length > 0 && (
+                                    <dl className="divide-y divide-white/10">
+                                        {montos.map((m) => (
+                                            <div key={m.etiqueta} className="flex items-baseline justify-between gap-3 py-2 text-[13.5px] first:pt-0 last:pb-0">
+                                                <dt className="text-white/75 truncate">{m.etiqueta}</dt>
+                                                <dd className={cn('font-bold tabular-nums shrink-0', m.clase ?? 'text-white')}>{m.valor}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </section>
+        </div>
     );
 }

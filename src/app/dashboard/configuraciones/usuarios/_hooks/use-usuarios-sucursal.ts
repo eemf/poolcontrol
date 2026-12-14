@@ -265,6 +265,7 @@ export function useUsuariosSucursal() {
     setItemsPerPage,
     totalPages,
     paginatedUsuarios,
+    usuariosFiltrados: filteredUsuarios,
     isModalOpen,
     setIsModalOpen,
     editingUser,

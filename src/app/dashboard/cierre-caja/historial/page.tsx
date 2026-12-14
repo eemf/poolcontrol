@@ -5,8 +5,12 @@ import { Accordion } from '@/components/ui/accordion'
 import { History, Loader2, FileText, Clock, Layers } from 'lucide-react'
 import { useHistorialCierreCaja } from './_hooks/use-historial-cierre-caja'
 import { CierreCajaItemAcordeon } from './_components/cierre-caja-item-acordeon'
+import { HojaHistorialCierres } from './_components/historial-cierres-movil'
+import { useRouter } from 'next/navigation'
 
 export default function HistorialCierresCajaPage() {
+  const historial = useHistorialCierreCaja()
+  const router = useRouter()
   const {
     isLoading,
     error,
@@ -23,19 +27,26 @@ export default function HistorialCierresCajaPage() {
     totalPendientes,
     totalCargados,
     cierresPaginados,
-  } = useHistorialCierreCaja()
+  } = historial
 
   if (error) {
     return (
+      <>
+      <div className="md:hidden"><HojaHistorialCierres open onOpenChange={() => router.push('/dashboard/cierre-caja')} /></div>
+      <div className="hidden md:block">
       <div className="text-center text-rose-400 p-6 bg-[#1e1e1e] rounded-xl border border-rose-500/30 font-body">
         <p className="font-bold">Error al cargar el historial:</p>
         <p className="text-xs mt-1">{error.message}</p>
       </div>
+      </div>
+      </>
     )
   }
 
   return (
-    <div className="space-y-6 pb-2 font-body">
+    <>
+    <div className="md:hidden"><HojaHistorialCierres open onOpenChange={() => router.push('/dashboard/cierre-caja')} /></div>
+    <div className="hidden md:block space-y-6 pb-2 font-body">
       <PageHeader
         title="Historial de Cierres de Caja"
         description="Consulta los registros de cierres, filtrando entre pendientes y el historial completo."
@@ -116,5 +127,6 @@ export default function HistorialCierresCajaPage() {
 
       <BotonVolverArriba />
     </div>
+    </>
   )
 }

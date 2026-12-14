@@ -35,8 +35,10 @@ import { InventarioItemCard } from './_components/inventario-item-card';
 import { InventarioRevisionItem } from './_components/inventario-revision-item';
 import { InventarioFiltros } from './_components/inventario-filtros';
 import { InventarioRevisionFooter } from './_components/inventario-revision-footer';
+import { InventarioMovil } from './_components/inventario-movil';
 
 export default function PaginaInventario() {
+  const inventario = useInventario();
   const {
     isLoading,
     error,
@@ -69,7 +71,7 @@ export default function PaginaInventario() {
     handleExistenciaFisicaChange,
     handleKeyDown,
     manejarGuardarAjuste,
-  } = useInventario();
+  } = inventario;
 
   if (error) {
     return (
@@ -81,7 +83,9 @@ export default function PaginaInventario() {
   }
 
   return (
-    <div className="space-y-6 pb-2 font-body">
+    <>
+    <InventarioMovil inv={inventario} />
+    <div className="hidden md:block space-y-6 pb-2 font-body">
       <PageHeader
         title={isRevisionMode ? 'Revisión Física de Inventario' : 'Inventario de Productos'}
         description={
@@ -243,5 +247,6 @@ export default function PaginaInventario() {
 
       <BotonVolverArriba />
     </div>
+    </>
   );
 }

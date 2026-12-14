@@ -8,12 +8,16 @@ import { useConfigTragamonedas } from "./_hooks/use-config-tragamonedas"
 import { TragamonedasCard } from "./_components/tragamonedas-card"
 import { TragamonedasDialog } from "./_components/tragamonedas-dialog"
 import { EliminarMaquinaDialog } from "./_components/eliminar-maquina-dialog"
+import { TragamonedasConfigMovil } from "./_components/tragamonedas-config-movil"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 /**
  * Página de configuración de máquinas tragamonedas de la sucursal.
  * Permite filtrar por estado, buscar por nombre o modelo y administrar altas, ediciones y bajas.
  */
 export default function PaginaConfiguracionTragamonedas() {
+  const h = useConfigTragamonedas()
+  const movil = useIsMobile()
   const {
     isMounted,
     isLoading,
@@ -31,7 +35,7 @@ export default function PaginaConfiguracionTragamonedas() {
     handleFormChange,
     handleSubmit,
     handleDeleteMaquina,
-  } = useConfigTragamonedas()
+  } = h
 
   const [estadoFiltro, setEstadoFiltro] = useState<'todas' | 'activo' | 'mantenimiento' | 'inactivo'>('todas')
   const [searchTerm, setSearchTerm] = useState('')
@@ -57,6 +61,7 @@ export default function PaginaConfiguracionTragamonedas() {
   }), [maquinasConDocId])
 
   if (!isMounted) return null
+  if (movil) return <TragamonedasConfigMovil h={h} />
 
   if (error) {
     return (

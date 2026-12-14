@@ -87,6 +87,7 @@ export function useHistorialCuadreSemanal() {
     totalPendientes,
     totalTodos,
     totalItems: cuadresFiltrados.length,
+    cuadresFiltrados,
     cuadresPaginados,
     openAccordionId,
     setOpenAccordionId,

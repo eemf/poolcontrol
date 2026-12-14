@@ -1,12 +1,13 @@
 "use client"
 
+import { conAtras } from '@/hooks/use-atras-cierra'
 import * as React from "react"
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
-const AlertDialog = AlertDialogPrimitive.Root
+const AlertDialog = conAtras(AlertDialogPrimitive.Root)
 
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 

@@ -6,11 +6,16 @@ import { usePromociones } from './_hooks/use-promociones'
 import { EncabezadoPromociones } from './_components/EncabezadoPromociones'
 import { ListaPromociones } from './_components/ListaPromociones'
 import { ModalPromocion } from './_components/ModalPromocion'
+import { PromocionesMovil } from './_components/promociones-movil'
+import { FormularioPromocionMovil } from './_components/formulario-promocion-movil'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 /**
  * Página de mantenimiento de promociones, combos y descuentos por volumen de la sucursal.
  */
 export default function PaginaPromociones() {
+  const h = usePromociones()
+  const movil = useIsMobile()
   const {
     isMounted,
     cargando,
@@ -44,12 +49,13 @@ export default function PaginaPromociones() {
     handleSubmit,
     handleToggleActiva,
     handleDelete,
-  } = usePromociones()
+  } = h
 
   if (!isMounted) return null
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-2">
+      {movil ? <PromocionesMovil h={h} /> : <>
       <EncabezadoPromociones onNuevaPromocion={abrirNuevaPromocion} />
 
       <ListaPromociones
@@ -75,8 +81,9 @@ export default function PaginaPromociones() {
           onItemsPorPaginaChange: setItemsPerPage,
         }}
       />
+      </>}
 
-      <ModalPromocion
+      {movil ? <FormularioPromocionMovil h={h} /> : <ModalPromocion
         abierto={isModalOpen}
         onClose={cerrarModal}
         editando={!!editingPromo}
@@ -86,7 +93,7 @@ export default function PaginaPromociones() {
         setForm={setForm}
         productosElegibles={productosElegibles}
         cargandoProductos={cargandoProductos}
-      />
+      />}
 
       <ModalConfirmacion
         open={!!promoToDelete}
@@ -102,7 +109,7 @@ export default function PaginaPromociones() {
         onConfirmar={handleDelete}
       />
 
-      <BotonVolverArriba threshold={150} />
+      {!movil && <BotonVolverArriba threshold={150} />}
     </div>
   )
 }

@@ -11,12 +11,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { PRESETS_FUENTE, usePreferenciaFuente } from './_hooks/use-preferencia-fuente';
+import { FuenteMovil } from './_components/fuente-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /**
  * Página de configuración personal de tamaño de fuente de la aplicación.
  * Cada usuario puede elegir un ajuste predefinido o configurar un porcentaje exacto.
  */
 export default function PaginaTamanoFuente() {
+  const h = usePreferenciaFuente();
+  const movil = useIsMobile();
   const {
     escala,
     escalaGuardada,
@@ -25,7 +29,9 @@ export default function PaginaTamanoFuente() {
     actualizarEscala,
     guardarPreferencia,
     restablecerPreferencia,
-  } = usePreferenciaFuente();
+  } = h;
+
+  if (movil) return <FuenteMovil h={h} />;
 
   return (
     <div className="space-y-6 font-body pb-8">

@@ -1,5 +1,6 @@
 'use client'
 
+import { PantallaCarga } from '@/components/movil/esqueleto';
 import { useEffect, useRef, useMemo } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Header } from "@/app/components/header"
@@ -96,9 +97,7 @@ export default function LayoutDashboard({
 
   if (isUserLoading || !user || isLoadingSucursalId) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
+      <PantallaCarga />
     )
   }
 

@@ -579,6 +579,46 @@ export function useVentas() {
     finally { setProductoSeleccionadoId(''); setCantidad(1); setPreparacionSeleccionada(null); setProcesandoAnadir(false); setTimeout(() => { cantidadInputRef.current?.focus(); if (cantidadInputRef.current) cantidadInputRef.current.select(); }, 0); }
   };
 
+  // Teléfono: sumar o quitar una unidad de un producto sin abrir la ficha. Las operaciones van en fila, una tras otra,
+  // y juntan la cantidad en una sola línea nueva del carrito (3 toques = «3 × Cerveza»). El escritorio no la usa.
+  const colaDirecta = useRef<Promise<void>>(Promise.resolve());
+  const enColaDirecta = useRef(0);
+  const [pendientesDirectos, setPendientesDirectos] = useState(0);
+  const carritoDirecto = useRef(carrito);
+  if (enColaDirecta.current === 0) carritoDirecto.current = carrito;
+  const ajustarProductoDirecto = (clave: string, delta: 1 | -1) => {
+    if (!firestore || !sucursalId) return;
+    const [type, id] = clave.split('-');
+    const esVirtual = type === 'virt';
+    const prod = esVirtual ? productosVirtuales.find(p => p.id === id) : productos.find(p => p.id === id);
+    if (!prod) return;
+    enColaDirecta.current++;
+    setPendientesDirectos(n => n + 1);
+    colaDirecta.current = colaDirecta.current.then(async () => {
+      const actual = carritoDirecto.current;
+      const idx = actual.findIndex(d => d.idDetalle === 0 && d.idProducto === id && d.nombreProducto === prod.nombre && d.estado === 'Pendiente de pago');
+      if (delta < 0 && idx < 0) return;
+      try {
+        if (delta > 0) await (esVirtual ? descontarStockVirtualTemporal : descontarStockTemporal)(firestore, sucursalId, id, 1);
+        else await (esVirtual ? devolverStockVirtualTemporal : devolverStockTemporal)(firestore, sucursalId, id, 1);
+        const precio = prod.precioVenta || 0;
+        let nuevo: DetalleVenta[];
+        if (idx < 0) {
+          nuevo = [{ idDetalle: 0, idProducto: id, nombreProducto: prod.nombre, cantidad: 1, precioUnitario: precio, subtotal: precio, saldo: precio, pagadoEfectivo: 0, pagadoTarjeta: 0, metodoPago: null, estado: 'Pendiente de pago', fechaAgregado: new Date().toISOString(), ingredientesConsumidos: [], esVirtual }, ...actual];
+        } else {
+          const cant = actual[idx].cantidad + delta;
+          const { promocionAplicada: _p, precioOriginal: _o, ...resto } = actual[idx];
+          nuevo = cant <= 0
+            ? actual.filter((_, i) => i !== idx)
+            : actual.map((d, i) => (i === idx ? { ...resto, cantidad: cant, precioUnitario: precio, subtotal: cant * precio, saldo: cant * precio } : d));
+        }
+        nuevo = aplicarPromocionesACarrito(nuevo, promociones);
+        carritoDirecto.current = nuevo;
+        setCarrito(nuevo);
+      } catch (e: any) { toast({ title: "Sin existencia", description: e.message, variant: "destructive" }); }
+    }).finally(() => { enColaDirecta.current--; setPendientesDirectos(n => n - 1); });
+  };
+
   const manejarAnadirItemManual = () => {
     if (!descripcionItemManual.trim() || !precioUnitarioItemManual || !cantidadItemManual || Number(precioUnitarioItemManual) <= 0 || Number(cantidadItemManual) <= 0) return;
     const sub = Number(cantidadItemManual) * Number(precioUnitarioItemManual);
@@ -1125,6 +1165,7 @@ export function useVentas() {
         cargando,
         procesandoGuardado,
         procesandoAnadir,
+        pendientesDirectos,
         isMobile,
         totalVentaActiva,
         opcionesClientes,
@@ -1143,6 +1184,7 @@ export function useVentas() {
         setProductoSeleccionadoId,
         setPreparacionSeleccionada,
         manejarAnadirProducto,
+        ajustarProductoDirecto,
         manejarAnadirItemManual,
         manejarGuardarVenta,
         onProductoEnter

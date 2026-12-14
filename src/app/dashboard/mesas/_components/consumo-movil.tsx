@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Loader2, Minus, Package, Plus, ReceiptText, Search, ShoppingBag, Trash2, X } from 'lucide-react';
+import { Vacio } from '@/components/movil/vacio';
+import { Check, ChevronLeft, ChevronRight, Loader2, Minus, Package, Plus, ReceiptText, Search, ShoppingBag, Trash2, X } from '@/components/movil/iconos';
 import { format } from 'date-fns';
 import type { Preparacion, Producto } from '@/lib/tipos';
 import { cn } from '@/lib/utils';
@@ -129,11 +130,7 @@ export function ConsumoMovil(p: ConsumptionDialogProps) {
             </label>
 
             {lista.hay === 0 ? (
-              <div className="py-8 text-center space-y-1">
-                <Package className="h-8 w-8 mx-auto text-[#B7C1D1]" />
-                <p className="text-[14px] font-semibold">{busqueda ? `Sin resultados para «${busqueda}»` : 'No hay productos'}</p>
-                <p className="text-[13px] text-[#5A6B85]">Pruebe otro nombre o agregue un cargo manual.</p>
-              </div>
+              <Vacio icono={Package} titulo={busqueda ? `Sin resultados para «${busqueda}»` : 'No hay productos'} texto="Pruebe otro nombre o agregue un cargo manual." />
             ) : (
               <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6] overflow-hidden">
                 {lista.filas.map((x) => <FilaProducto key={x.id} x={x} enCuenta={cuenta.filter((i) => i.idProducto === x.id).reduce((s, i) => s + i.cantidad, 0)} onClick={() => elegir(x)} />)}

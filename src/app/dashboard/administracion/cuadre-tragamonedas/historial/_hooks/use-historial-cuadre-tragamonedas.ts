@@ -91,6 +91,7 @@ export function useHistorialCuadreTragamonedas() {
     totalTodos,
     totalItems: cuadresFiltrados.length,
     cuadresPaginados,
+    cuadresFiltrados,
     hayMasRegistros,
     cargarMas,
     pagination: {

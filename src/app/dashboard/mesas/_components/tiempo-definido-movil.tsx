@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/movil/iconos';
 import { format } from 'date-fns';
 import type { Mesa } from '@/lib/tipos';
 import { cn } from '@/lib/utils';

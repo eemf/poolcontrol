@@ -25,8 +25,19 @@ import { useMonitoreoIntegral, toDate } from './_hooks/use-monitoreo-integral';
 import { FlujoGaveta } from './_components/flujo-gaveta';
 import { FlujoMonedas } from './_components/flujo-monedas';
 import { KardexInventario } from './_components/kardex-inventario';
+import { MonitoreoMovil } from './_components/movil/monitoreo-movil';
 
 export default function PaginaMonitoreoIntegral() {
+  const monitoreo = useMonitoreoIntegral();
+  return (
+    <>
+      <MonitoreoMovil m={monitoreo} />
+      <div className="hidden md:block"><Escritorio m={monitoreo} /></div>
+    </>
+  );
+}
+
+function Escritorio({ m }: { m: ReturnType<typeof useMonitoreoIntegral> }) {
   const {
     periodoId,
     setPeriodoId,
@@ -44,7 +55,7 @@ export default function PaginaMonitoreoIntegral() {
     isLoadingTraga,
     isLoadingPagos,
     isLoadingInventario,
-  } = useMonitoreoIntegral();
+  } = m;
 
   if (isLoading || !configPeriodo) {
     return (

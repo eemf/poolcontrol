@@ -1,5 +1,6 @@
 'use client'
 
+import { PantallaCarga } from '@/components/movil/esqueleto';
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useUser } from '@/firebase'
@@ -25,8 +26,6 @@ export default function SeleccionarSucursalRedirectPage() {
   }, [user, isUserLoading, isAdmin, router]);
 
   return (
-    <div className="flex h-screen items-center justify-center">
-      <Loader2 className="h-12 w-12 animate-spin text-primary" />
-    </div>
+    <PantallaCarga />
   );
 }

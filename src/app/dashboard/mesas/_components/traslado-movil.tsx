@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, ArrowDown, ArrowRightLeft, Check, Dices, Gamepad2 } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowRightLeft, Check, IconoMesa, Gamepad2 } from '@/components/movil/iconos';
 import type { Mesa, Tarifa } from '@/lib/tipos';
 import { cn } from '@/lib/utils';
 import { HojaMovil } from '@/components/movil/hoja';
@@ -10,7 +10,7 @@ import MesaTemporizador from './temporizador';
 
 const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const nombre = (m: Mesa) => `${m.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} ${m.numeroMesa}`;
-const Icono = (m: Mesa) => (m.tipoDeMesa === 'Consola' ? Gamepad2 : Dices);
+const Icono = (m: Mesa) => (m.tipoDeMesa === 'Consola' ? Gamepad2 : IconoMesa);
 
 /**
  * Traslado en el teléfono: arriba el recorrido (de dónde sale, qué se lleva y a dónde va), debajo las estaciones

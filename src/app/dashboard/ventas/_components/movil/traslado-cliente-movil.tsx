@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRightLeft, Check, ChevronRight } from 'lucide-react';
+import { Vacio } from '@/components/movil/vacio';
+import { AlertTriangle, ArrowRightLeft, Check, ChevronRight } from '@/components/movil/iconos';
 import { HojaMovil } from '@/components/movil/hoja';
 import { Segmentado } from '@/components/movil/kit-movil';
 import { GRUPO, q } from '@/components/movil/filas';
@@ -194,7 +195,7 @@ function ElegirDestino({ origen, ventas, clientes, onElegir, onAtras }: {
           </div>
         </section>
       )}
-      {abiertas.length === 0 && otros.length === 0 && <p className="py-6 text-center text-[14px] text-[#5A6B85]">Ningún cliente coincide.</p>}
+      {abiertas.length === 0 && otros.length === 0 && <Vacio titulo="Ningún cliente coincide" className="min-h-[24dvh]" />}
     </PaginaHoja>
   );
 }

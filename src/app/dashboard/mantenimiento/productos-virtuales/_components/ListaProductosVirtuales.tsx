@@ -4,7 +4,7 @@ import { SurfaceCard, PillTabs, Paginacion } from "@/components/comunes";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowDownAZ, ArrowUpZA, ArrowDown01, ArrowUp01, Loader2, Edit, Trash2, Ghost, ShoppingCart, PackageCheck, Tag } from "lucide-react";
+import { ArrowDownAZ, ArrowUpZA, ArrowDown01, ArrowUp01, Loader2, Edit, Trash2, Ghost, ShoppingCart, PackageCheck } from "lucide-react";
 import type { ProductoVirtual } from "@/lib/tipos";
 
 type ProductoVirtualConDocId = ProductoVirtual & { docId: string };
@@ -77,10 +77,6 @@ export function ListaProductosVirtuales({
                       {producto.nombre}
                     </p>
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.6875rem] text-slate-400 font-medium">
-                      <span className="inline-flex items-center gap-1 text-sky-400">
-                        <Tag className="h-3 w-3 shrink-0" />
-                        {producto.categoria || 'Sin categoría'}
-                      </span>
                       <span className="tabular-nums">
                         Existencia: {producto.existencia ?? 0}
                       </span>

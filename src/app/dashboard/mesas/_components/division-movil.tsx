@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronLeft, Coins, CreditCard, Loader2, Minus, Plus, User, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronLeft, Coins, CreditCard, Loader2, Minus, Plus, User, X } from '@/components/movil/iconos';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { AutocompleteOption } from '@/components/ui/autocomplete-input';
 import type { ParteCobro } from '@/lib/firebase/servicios/mesas';

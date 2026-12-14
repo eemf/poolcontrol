@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronRight, Search, type LucideIcon } from 'lucide-react';
+import { Vacio } from '@/components/movil/vacio';
+import { ChevronRight, Search, type LucideIcon } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 export type Tono = 'emerald' | 'amber' | 'rose' | 'sky' | 'slate' | 'violet';
 export type Item = { t: string; s?: string; v?: string; badge?: string; tono?: Tono };
@@ -45,12 +46,12 @@ export function Etiqueta({ texto, tono = 'slate' }: { texto: string; tono?: Tono
 /** Selector segmentado tipo iOS: riel gris y segmento activo en blanco. */
 export function Segmentado({ opciones, valor, onChange }: { opciones: string[]; valor: string; onChange: (v: string) => void }) {
   return (
-    <div className="grid p-[3px] rounded-full bg-[#E6EBF2]" style={{ gridTemplateColumns: `repeat(${opciones.length}, minmax(0, 1fr))` }}>
+    <div className="grid p-1 rounded-full bg-[#F1F4F8]" style={{ gridTemplateColumns: `repeat(${opciones.length}, minmax(0, 1fr))` }}>
       {opciones.map((o) => (
         <button
           key={o}
           onClick={() => onChange(o)}
-          className={cn('h-[32px] rounded-full px-1 text-[13px] font-semibold truncate transition-all duration-200', valor === o ? 'bg-white text-[#14284B] shadow-[0_1px_3px_rgba(20,40,75,0.14)]' : 'text-[#5A6B85]')}
+          className={cn('h-9 rounded-full px-1 text-[14px] font-semibold truncate transition-all duration-200', valor === o ? 'bg-white text-[#14284B] shadow-[0_1px_3px_rgba(20,40,75,0.14)]' : 'text-[#5A6B85]')}
         >
           {o}
         </button>
@@ -158,7 +159,7 @@ export function PlantillaLista({ config }: { config: ConfigLista }) {
           ))}
         </Grupo>
       ) : (
-        <p className="text-center text-[14px] text-[#5A6B85] py-8">Sin resultados para “{texto}”</p>
+        <Vacio titulo={`Sin resultados para «${texto}»`} className="min-h-[24dvh]" />
       )}
       {config.accion && <BotonPrincipal texto={config.accion} />}
     </div>

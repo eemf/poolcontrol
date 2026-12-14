@@ -6,8 +6,15 @@ import { Accordion } from '@/components/ui/accordion'
 import { History, Search, Loader2, FileText, X } from 'lucide-react'
 import { useHistorialCuadreMensual } from './_hooks/use-historial-cuadre-mensual'
 import { CuadreMensualItemAcordeon } from './_components/cuadre-mensual-item-acordeon'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export default function HistorialCuadresMensualesPage() {
+  const movil = useIsMobile()
+  const router = useRouter()
+  // En el teléfono el historial es una hoja dentro del cuadre mensual.
+  useEffect(() => { if (movil) router.replace('/dashboard/administracion/cuadre-mensual?historial=1') }, [movil, router])
   const {
     firestore,
     sucursalId,
@@ -21,6 +28,8 @@ export default function HistorialCuadresMensualesPage() {
     setOpenAccordionId,
     pagination,
   } = useHistorialCuadreMensual()
+
+  if (movil) return null
 
   if (error) {
     return (

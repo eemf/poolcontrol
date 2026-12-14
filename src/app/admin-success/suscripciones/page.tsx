@@ -5,9 +5,13 @@ import { BotonVolverArriba, PageHeader } from '@/components/comunes';
 import { useSuscripcionesAdmin } from './_hooks/use-suscripciones-admin';
 import { ListaSuscripciones } from './_components/ListaSuscripciones';
 import { ModalesSuscripcion } from './_components/ModalesSuscripcion';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { SuscripcionesMovil } from './_components/suscripciones-movil';
 
 export default function PaginaSuscripcionesMaestra() {
     const admin = useSuscripcionesAdmin();
+    const movil = useIsMobile();
+    if (movil) return <SuscripcionesMovil h={admin} />;
 
     return (
         <div className="space-y-6 font-body">

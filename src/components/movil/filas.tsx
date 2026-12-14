@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Check } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 
 export const q = (n: number) => `Q${(n || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -28,6 +28,11 @@ export function FilaMonto({ etiqueta, valor, onCambio, autoFocus, onListo }: {
   etiqueta: string; valor: number | ''; onCambio: (v: number | '') => void; autoFocus?: boolean; onListo?: () => void;
 }) {
   const [texto, setTexto] = useState(valor === '' ? '' : String(valor));
+  // Si el valor cambia desde fuera (p. ej. al tocar un precio sugerido), el campo lo muestra.
+  useEffect(() => {
+    const actual = texto === '' || texto === '.' ? '' : Number(texto);
+    if (actual !== valor) setTexto(valor === '' ? '' : String(valor));
+  }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <label className={cn(FILA, 'focus-within:bg-[#F2FAF9]')}>
       <span className="flex-1 font-semibold">{etiqueta}</span>

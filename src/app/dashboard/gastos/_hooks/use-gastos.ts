@@ -207,6 +207,7 @@ export function useGastos() {
     monto,
     setMonto,
     paginatedGastos,
+    gastosFiltrados: gastosConDocId,
     totalItems: gastosConDocId.length,
     totalPendientes,
     totalTodos,

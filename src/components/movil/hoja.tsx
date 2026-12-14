@@ -1,7 +1,8 @@
 'use client';
 
+import { useAtrasCierra } from '@/hooks/use-atras-cierra';
 import React from 'react';
-import { Check, ChevronLeft, Loader2, type LucideIcon } from 'lucide-react';
+import { Check, ChevronLeft, Loader2, type LucideIcon } from '@/components/movil/iconos';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { fuenteTexto } from './fuentes';
@@ -13,7 +14,7 @@ import { fuenteTexto } from './fuentes';
  */
 
 /** Hoja inferior con encabezado, cuerpo desplazable y botón principal fijo abajo. */
-export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, children, accion, pie, capa, bloqueada, pagina }: {
+export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, children, accion, pie, capa, bloqueada, pagina, encabezado, altoFijo }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   icono?: LucideIcon;
@@ -26,12 +27,18 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
   /** Capa que se muestra encima del contenido de la hoja (confirmaciones). */
   capa?: React.ReactNode;
   bloqueada?: boolean;
+  /** Encabezado propio en lugar del título (el título queda para lectores de pantalla), p. ej. el menú «Más». */
+  encabezado?: React.ReactNode;
+  /** Alto fijo de la hoja en el teléfono (p. ej. '78dvh'); el encabezado queda fijo y el contenido se desplaza. */
+  altoFijo?: string;
   /**
    * Segunda página dentro de la MISMA hoja (navegación tipo iOS): entra deslizándose desde la derecha, la hoja crece
    * y se vuelve con `onAtras` (también con Escape o tocando fuera). Debe incluir su propio DialogTitle.
    */
   pagina?: { contenido: React.ReactNode; onAtras: () => void; /** 'completo' (casi toda la pantalla, por defecto) o 'contenido' (solo lo que ocupe). */ alto?: 'completo' | 'contenido' };
 }) {
+  // La página interna también se cierra con el botón atrás del teléfono (vuelve al contenido principal).
+  useAtrasCierra(open && !!pagina, () => pagina?.onAtras());
   // Al volver de la página, el contenido principal entra desde la izquierda (como el "atrás" de iOS).
   const habiaPagina = React.useRef(false);
   const volviendo = !pagina && habiaPagina.current;
@@ -42,19 +49,21 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
       <DialogContent
         disableClose={bloqueada}
         onOpenAutoFocus={(e) => e.preventDefault()}
-        style={{ fontFamily: 'var(--font-texto)' }}
+        style={{ fontFamily: 'var(--font-texto)', ...(altoFijo && !pagina ? { height: altoFijo } : {}) }}
         className={cn(
           fuenteTexto.variable,
           '!bg-white !text-[#14284B] !border-[#DCE3EE] !gap-0 !px-0 !shadow-[0_-8px_30px_rgba(20,40,75,0.18)] antialiased',
           pagina && '!bg-[#F4F7FB] max-md:!pb-0 !flex !flex-col overflow-hidden [&>button:last-child]:hidden',
           pagina && pagina.alto !== 'contenido' && 'max-md:!h-[92dvh]',
+          altoFijo && !pagina && '!flex !flex-col max-md:!overflow-hidden',
         )}
       >
         {pagina ? (
           <div className="flex-1 min-h-0 flex flex-col animate-in slide-in-from-right-1/3 fade-in-0 duration-300 ease-out">{pagina.contenido}</div>
         ) : (
         <div className={cn('contents', volviendo && '[&>*]:animate-in [&>*]:slide-in-from-left-1/4 [&>*]:fade-in-0 [&>*]:duration-300')}>
-        <div className="flex items-center gap-3 px-5 pr-14 max-md:pr-5 pb-4">
+        {encabezado && <div className="shrink-0 px-5 pb-3">{encabezado}</div>}
+        <div className={cn('flex items-center gap-3 px-5 pr-14 max-md:pr-5 pb-4', encabezado && 'sr-only')}>
           {Icono && (
             <span className="h-11 w-11 shrink-0 rounded-full bg-[#E1F3F2] text-[#0B7C77] flex items-center justify-center">
               <Icono className="h-[22px] w-[22px]" strokeWidth={1.9} />
@@ -65,7 +74,7 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
             <DialogDescription className={cn('text-[13px] text-[#5A6B85] mt-0.5', !sub && 'sr-only')}>{sub || titulo}</DialogDescription>
           </div>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-5">{children}</div>
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-5 flex flex-col">{children}</div>
         {pie && <div className="px-5 pt-3 border-t border-[#EDF1F7]">{pie}</div>}
         {capa}
         {accion && (

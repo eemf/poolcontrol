@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import './movil-oscuro.css';
 import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/context/theme-provider';
@@ -14,7 +15,9 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  interactiveWidget: 'resizes-content',
+  // El teclado se pone encima de la app en vez de achicarla: la barra inferior queda quieta debajo de él.
+  // Las hojas siguen sobre el teclado porque se colocan con el área visible (--app-vv-height, dialog.tsx).
+  interactiveWidget: 'resizes-visual',
 };
 
 export default function RootLayout({
@@ -31,7 +34,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var raw=localStorage.getItem('poolcontrol_device_font_scale');if(raw){var n=Number(raw);if(Number.isFinite(n)){var c=Math.min(130,Math.max(90,Math.round(n)));document.documentElement.style.fontSize=Math.round((16*c)/100)+'px';}}}catch(e){}})();`,
+            __html: `(function(){try{var raw=localStorage.getItem('poolcontrol_device_font_scale');if(raw){var n=Number(raw);if(Number.isFinite(n)){var c=Math.min(130,Math.max(90,Math.round(n)));document.documentElement.style.fontSize=Math.round((16*c)/100)+'px';}}}catch(e){}try{if(localStorage.getItem('poolcontrol_tema_movil')==='oscuro')document.documentElement.classList.add('movil-oscuro');}catch(e){}})();`,
           }}
         />
       </head>

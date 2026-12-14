@@ -350,6 +350,7 @@ export function usePromociones() {
     cargandoProductos: isLoadingProductos || isLoadingVirtuales,
     promociones: paginatedPromos,
     totalItems: filteredPromos.length,
+    promocionesFiltradas: filteredPromos,
     conteos,
     searchTerm,
     setSearchTerm,

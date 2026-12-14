@@ -70,6 +70,8 @@ iframe{flex:1;width:100%;border:0;display:block;background:var(--bg)}
 
 /* Teclado virtual */
 .kb-wrap{flex:none;height:0;overflow:hidden;transition:height .28s var(--ease-drawer)}
+/* Si la página pide interactive-widget=resizes-visual, el teclado va encima (como en Android) y no achica la página */
+.kb-wrap.encima{position:absolute;left:0;right:0;z-index:5}
 .kb{--kb-bg:#d1d4da;--key:#ffffff;--key-2:#abb0bc;--key-fg:#000;--key-sh:0 1px 0 rgba(0,0,0,.3);--kb-r:6px;background:var(--kb-bg);padding:6px 3px 4px;display:flex;flex-direction:column;gap:11px;user-select:none;-webkit-user-select:none;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
 .kb.android{--kb-bg:#e8eaed;--key:#ffffff;--key-2:#cbd3de;--key-fg:#202124;--key-sh:none;--kb-r:8px;font-family:Roboto,system-ui,sans-serif;gap:8px;padding:4px 4px 8px}
 :root[data-theme="dark"] .kb{--kb-bg:#2c2c2e;--key:#6b6b6e;--key-2:#47474a;--key-fg:#fff;--key-sh:0 1px 0 rgba(0,0,0,.5)}
@@ -176,7 +178,7 @@ const DEVICES = [
   { id: "ipadmini", name: "iPad mini", w: 744, h: 1133, top: 24, bot: 20, bz: 18, rad: 36, notch: "none", tab: true },
   { id: "tabs", name: "Galaxy Tab S10", w: 800, h: 1280, top: 28, bot: 22, bz: 22, rad: 28, notch: "none", tab: true, os: "android" },
 ];
-const PAGES = [["/dashboard", "Inicio"], ["/dashboard/mesas", "Sala"], ["/dashboard/ventas", "Ventas"], ["/dashboard/gestion-tragamonedas", "Tragamonedas"], ["/dashboard/pruebas/prototipo-movil", "Prototipo móvil"]];
+const PAGES = [["/dashboard", "Inicio"], ["/dashboard/mesas", "Sala"], ["/dashboard/ventas", "Ventas"], ["/dashboard/gestion-tragamonedas", "Tragamonedas"], ["/dashboard/pruebas/barra-caja-movil", "Barra caja móvil"]];
 const INICIO = "/dashboard", url = p => p || INICIO, ruta = f => { try { const l = f.contentWindow.location; return l.origin === location.origin ? l.pathname + l.search : null; } catch (e) { return null; } };
 const st = { vista: "movil", dev: DEVICES[0], modo: "nav", nav: "botones", orient: "portrait", theme: "dark", pal: "grafito", lpal: "marino", page: INICIO };
 try { Object.assign(st, JSON.parse(localStorage.getItem("pool-emu") || "{}"), { dev: DEVICES.find(d => d.id === JSON.parse(localStorage.getItem("pool-emu") || "{}").devId) || DEVICES[0] }); } catch (e) {}
@@ -381,9 +383,23 @@ function openKb(el){
   clearTimeout(hideT);kbEl=el;const im=(el.getAttribute("inputmode")||"").toLowerCase();
   kbMode=el.type==="number"||im==="numeric"||im==="decimal"||el.type==="tel"?"pad":"abc";shift=el.value||el.type==="email"||el.type==="password"||el.getAttribute("autocapitalize")==="off"?0:1;renderKb();
   kbWrap.style.height=kbHeight()+"px";kbWrap.setAttribute("aria-hidden","false");kbOpen=true;phone.classList.add("kb-open");
+  kbEncima(true);
   setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},300);
 }
-function closeKb(){kbWrap.style.height="0px";kbWrap.setAttribute("aria-hidden","true");kbOpen=false;kbEl=null;phone.classList.remove("kb-open")}
+function closeKb(){kbWrap.style.height="0px";kbWrap.setAttribute("aria-hidden","true");kbOpen=false;kbEl=null;phone.classList.remove("kb-open");kbEncima(false)}
+/* Modo del teclado según la página: con resizes-visual se dibuja encima y se le dice a la página cuánto queda visible
+   (las mismas variables --app-vv-* que calcula su MobileKeyboardHandler en un teléfono real). */
+function kbEncima(abierto){
+  let doc;try{doc=frame.contentDocument}catch(e){return}
+  const meta=doc?.querySelector('meta[name="viewport"]')?.content||"";
+  const encima=/interactive-widget=resizes-visual/.test(meta);
+  kbWrap.classList.toggle("encima",encima);
+  if(!encima)return;
+  kbWrap.style.bottom=$("homebar").offsetHeight+"px";
+  const root=doc.documentElement;
+  if(abierto){root.style.setProperty("--app-vv-height",Math.max(0,frame.clientHeight-kbHeight())+"px");root.style.setProperty("--app-vv-offset-top","0px")}
+  else{root.style.setProperty("--app-vv-height",frame.clientHeight+"px")}
+}
 function wireFrameKb(){
   let doc;try{doc=frame.contentDocument}catch(e){return}
   const typing=el=>el&&(el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&!/checkbox|radio|button|submit|range|color|file/.test(el.type)))&&!el.readOnly&&!el.disabled;

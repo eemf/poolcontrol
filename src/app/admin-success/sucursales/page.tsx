@@ -6,8 +6,12 @@ import { Building, PlusCircle, Loader2, ShieldCheck, Trash2, Layers, Volume2, Vo
 import { useSucursalesAdmin } from "./_hooks/use-sucursales-admin"
 import { ModalSucursal } from "./_components/ModalSucursal"
 import { SucursalCard } from "./_components/SucursalCard"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { SucursalesMovil } from "./_components/sucursales-movil"
 
 export default function PaginaSucursales() {
+  const h = useSucursalesAdmin();
+  const movil = useIsMobile();
   const {
     isMounted,
     isLoading,
@@ -31,9 +35,10 @@ export default function PaginaSucursales() {
     handleDeleteSucursal,
     handleLoginAsSucursal,
     handleToggleVoice,
-  } = useSucursalesAdmin();
+  } = h;
 
   if (!isMounted) return null;
+  if (movil) return <SucursalesMovil h={h} />;
 
   return (
     <div className="space-y-4 sm:space-y-6 font-body pb-4">

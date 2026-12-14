@@ -6,8 +6,13 @@ import { ListaProductos } from "./_components/ListaProductos"
 import { ModalProducto } from "./_components/ModalProducto"
 import { DialogoEliminarProducto } from "./_components/DialogoEliminarProducto"
 import { useCatalogoProductos } from "./_hooks/use-catalogo-productos"
+import { ProductosMovil } from "./_components/productos-movil"
+import { FormularioProductoMovil } from "./_components/formulario-producto-movil"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export default function PaginaCatalogoProductos() {
+  const h = useCatalogoProductos()
+  const movil = useIsMobile()
   const {
     isMounted,
     cargando,
@@ -39,9 +44,26 @@ export default function PaginaCatalogoProductos() {
     resetForm,
     handleSubmit,
     handleDelete,
-  } = useCatalogoProductos()
+  } = h
 
   if (!isMounted) return null
+
+  const modal = (
+    <ModalProducto
+      abierto={isModalOpen || !!editingProduct}
+      onClose={() => { setIsModalOpen(false); setEditingProduct(null); }}
+      editando={!!editingProduct}
+      onSubmit={handleSubmit}
+      procesando={loading}
+      productosParaIngredientes={productosConDocId}
+      ubicacionesDisponibles={ubicacionesDisponibles}
+      onAgregarUbicacion={agregarUbicacion}
+      onEliminarUbicacion={eliminarUbicacion}
+      form={form}
+    />
+  )
+
+  if (movil) return <><ProductosMovil h={h} onNuevo={() => { resetForm(); setIsModalOpen(true); }} /><FormularioProductoMovil h={h} /></>
 
   return (
     <div className="space-y-4 font-body pb-10">
@@ -69,18 +91,7 @@ export default function PaginaCatalogoProductos() {
         }}
       />
 
-      <ModalProducto
-        abierto={isModalOpen || !!editingProduct}
-        onClose={() => { setIsModalOpen(false); setEditingProduct(null); }}
-        editando={!!editingProduct}
-        onSubmit={handleSubmit}
-        procesando={loading}
-        productosParaIngredientes={productosConDocId}
-        ubicacionesDisponibles={ubicacionesDisponibles}
-        onAgregarUbicacion={agregarUbicacion}
-        onEliminarUbicacion={eliminarUbicacion}
-        form={form}
-      />
+      {modal}
 
       <DialogoEliminarProducto
         producto={productToDelete}

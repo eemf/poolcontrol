@@ -132,6 +132,7 @@ export function useRoles() {
       }
       toast({ title: 'Éxito', description: 'Rol guardado correctamente.' });
       setIsModalOpen(false);
+      setEditingRol(null);
     } catch (error: any) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
@@ -173,6 +174,7 @@ export function useRoles() {
     rolToDelete,
     setRolToDelete,
     paginatedRoles,
+    rolesFiltrados: filteredRoles,
     totalItems: filteredRoles.length,
     cargando: isLoadingRoles || isLoadingSucursal,
     form: {

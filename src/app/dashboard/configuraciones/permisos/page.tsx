@@ -7,11 +7,15 @@ import { ListadoRoles } from './_components/ListadoRoles';
 import { SeccionPersonal } from './_components/SeccionPersonal';
 import { ModalRol } from './_components/ModalRol';
 import { usePermisosConfig } from './_hooks/use-permisos-config';
+import { PermisosMovil } from './_components/permisos-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /**
  * Página de configuración de roles y asignación de permisos al personal de la sucursal.
  */
 export default function PaginaGestionPermisos() {
+  const h = usePermisosConfig();
+  const movil = useIsMobile();
   const {
     activeTab,
     setActiveTab,
@@ -31,7 +35,9 @@ export default function PaginaGestionPermisos() {
     confirmarEliminarRol,
     toggleRolAUsuario,
     handleCloseModal,
-  } = usePermisosConfig();
+  } = h;
+
+  if (movil) return <PermisosMovil h={h} />;
 
   return (
     <div className="space-y-4 sm:space-y-6">

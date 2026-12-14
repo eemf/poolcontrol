@@ -5,8 +5,15 @@ import { Accordion } from '@/components/ui/accordion'
 import { History, Loader2, FileText, Clock, Boxes } from 'lucide-react'
 import { useHistorialCuadreSemanal } from './_hooks/use-historial-cuadre-semanal'
 import { CuadreItemAcordeon } from './_components/cuadre-item-acordeon'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export default function HistorialCuadresSemanalesPage() {
+  const movil = useIsMobile()
+  const router = useRouter()
+  // En el teléfono el historial es una hoja dentro del cuadre semanal.
+  useEffect(() => { if (movil) router.replace('/dashboard/administracion/cuadre-semanal?historial=1') }, [movil, router])
   const {
     firestore,
     sucursalId,
@@ -24,6 +31,8 @@ export default function HistorialCuadresSemanalesPage() {
     setOpenAccordionId,
     pagination,
   } = useHistorialCuadreSemanal()
+
+  if (movil) return null
 
   if (error) {
     return (

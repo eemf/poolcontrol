@@ -12,8 +12,12 @@ import { PageHeader, SurfaceCard, BotonVolverArriba } from '@/components/comunes
 import { useCuadreMensual } from './_hooks/use-cuadre-mensual';
 import { CuadreMensualLista } from './_components/cuadre-mensual-lista';
 import { CuadreMensualResumen } from './_components/cuadre-mensual-resumen';
+import { CuadreMensualMovil } from './_components/cuadre-mensual-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function CuadreMensualPage() {
+  const m = useCuadreMensual();
+  const movil = useIsMobile();
   const {
     cargando,
     error,
@@ -35,7 +39,9 @@ export default function CuadreMensualPage() {
     isConfirmOpen,
     setIsConfirmOpen,
     handleProcess,
-  } = useCuadreMensual();
+  } = m;
+
+  if (movil) return <CuadreMensualMovil m={m} />;
 
   if (error) {
     return (

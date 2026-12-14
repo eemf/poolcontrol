@@ -1,5 +1,6 @@
 "use client"
 
+import { conAtras } from '@/hooks/use-atras-cierra'
 import * as React from "react"
 import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -7,7 +8,7 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const Sheet = SheetPrimitive.Root
+const Sheet = conAtras(SheetPrimitive.Root)
 
 const SheetTrigger = SheetPrimitive.Trigger
 

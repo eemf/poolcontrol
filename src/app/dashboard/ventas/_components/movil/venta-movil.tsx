@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { CreditCard, PackagePlus, ReceiptText, ShoppingBag, Trash2 } from 'lucide-react';
+import { CreditCard, PackagePlus, ReceiptText, ShoppingBag, Trash2 } from '@/components/movil/iconos';
 import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
 import { q } from '@/components/movil/filas';
 import { cn } from '@/lib/utils';
@@ -39,6 +39,9 @@ export function VentaMovil({ v, abierta, onCerrar }: { v: V; abierta: boolean; o
     previo.current = st.clienteSeleccionadoId;
   }, [st.clienteSeleccionadoId, abierta, onCerrar]);
   useEffect(() => { if (!abierta) { setPila(null); cerrarAlLimpiar.current = false; } }, [abierta]);
+  // Si la hoja abre con el cliente ya puesto (Agregar desde una cuenta), se va directo a los productos.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (abierta && st.clienteSeleccionadoId) setPila('catalogo'); }, [abierta]);
   // Tras agregar, el hook suelta el producto: se vuelve a la cuadrícula para seguir agregando.
   useEffect(() => { if (pila === 'ficha' && !st.productoSeleccionadoId) setPila('catalogo'); }, [pila, st.productoSeleccionadoId]);
 
@@ -101,7 +104,7 @@ export function VentaMovil({ v, abierta, onCerrar }: { v: V; abierta: boolean; o
       ) : undefined}
     >
       {!cliente ? (
-        <ElegirCliente v={v} onElegido={() => undefined} />
+        <ElegirCliente v={v} onElegido={() => setPila('catalogo')} />
       ) : (
         <div className="space-y-4">
           <div className="flex items-center gap-4">

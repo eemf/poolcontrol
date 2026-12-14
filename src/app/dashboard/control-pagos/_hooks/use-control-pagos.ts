@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { 
-  collection, query, orderBy, where, doc, Timestamp, limit 
+  collection, query, orderBy, where, doc, Timestamp, limit, getDocs 
 } from 'firebase/firestore';
 import { useFirebase, useCollection, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import type { Pago, Generales, CierreCaja, UsuarioSucursal } from '@/lib/tipos';
@@ -92,13 +92,19 @@ export function useControlPagos() {
     return map;
   }, [usuariosData]);
 
+  // Usuarios que ya no están en la sucursal: su nombre se toma una vez del último registro de auditoría que dejaron
+  // (las reglas no dejan leer la ficha global de otro usuario).
+  const [nombresExtra, setNombresExtra] = useState<Record<string, string>>({});
+  const consultados = useRef(new Set<string>());
+
   const resolverNombreOperador = useCallback((uid?: string): string => {
     if (!uid) return 'Sistema';
     const found = mapaUsuarios.get(uid);
     if (found?.nombre) return found.nombre;
+    if (nombresExtra[uid]) return nombresExtra[uid];
     if (currentUser?.uid === uid) return currentUser.displayName || currentUser.email?.split('@')[0] || 'Tú';
     return uid.length > 12 ? `Operador (${uid.slice(0, 6)}...)` : uid;
-  }, [mapaUsuarios, currentUser]);
+  }, [mapaUsuarios, currentUser, nombresExtra]);
 
   // 4. Límites temporales
   const limitesPeriodo = useMemo(() => {
@@ -188,6 +194,25 @@ export function useControlPagos() {
   }, [firestore, sucursalId, periodoFiltro, limitesPeriodo]);
 
   const { data: rawPagos, isLoading: cargandoPagos } = useCollection<Pago>(pagosQuery);
+
+  useEffect(() => {
+    if (!firestore || !rawPagos || !usuariosData) return;
+    const faltan = [...new Set(rawPagos.map((p) => p.usuarioId))]
+      .filter((uid) => uid && !mapaUsuarios.has(uid) && uid !== currentUser?.uid && !consultados.current.has(uid));
+    faltan.forEach(async (uid) => {
+      consultados.current.add(uid);
+      try {
+        const snap = await getDocs(query(collection(firestore, `sucursales/${sucursalId}/auditoria`), where('usuarioId', '==', uid), limit(20)));
+        const regs = snap.docs.map((x) => x.data());
+        const real = regs.find((x) => x.usuarioNombre && !String(x.usuarioNombre).includes('@'))?.usuarioNombre;
+        const correo = regs.find((x) => x.usuarioNombre || x.usuarioEmail);
+        const nombre = real || String(correo?.usuarioEmail || correo?.usuarioNombre || '').split('@')[0];
+        if (nombre) setNombresExtra((prev) => ({ ...prev, [uid]: nombre.charAt(0).toUpperCase() + nombre.slice(1) }));
+      } catch {
+        console.warn('No se pudo cargar el nombre del usuario:', uid);
+      }
+    });
+  }, [firestore, sucursalId, rawPagos, usuariosData, mapaUsuarios, currentUser]);
 
   // AGRUPACIÓN MULTI-VENTA EFICIENTE
   const pagosVisuales = useMemo((): PagoVisual[] => {

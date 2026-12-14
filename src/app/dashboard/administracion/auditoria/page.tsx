@@ -16,8 +16,19 @@ import {
 import { useAuditoria } from './_hooks/use-auditoria';
 import { AuditoriaFiltros } from './_components/auditoria-filtros';
 import { AuditoriaFeedItem } from './_components/auditoria-feed-item';
+import { AuditoriaMovil } from './_components/movil/auditoria-movil';
 
 export default function PaginaAuditoria() {
+  const auditoria = useAuditoria();
+  return (
+    <>
+      <AuditoriaMovil a={auditoria} />
+      <div className="hidden md:block"><Escritorio a={auditoria} /></div>
+    </>
+  );
+}
+
+function Escritorio({ a }: { a: ReturnType<typeof useAuditoria> }) {
   const {
     isLoadingSucursal,
     isLoadingRegistros,
@@ -49,7 +60,7 @@ export default function PaginaAuditoria() {
     formatearFechaHora,
     formatearFechaCorta,
     formatearHoraRelativa,
-  } = useAuditoria();
+  } = a;
 
   if (isLoadingSucursal) {
     return (

@@ -6,11 +6,15 @@ import { ListaRoles } from './_components/ListaRoles';
 import { ModalRol } from './_components/ModalRol';
 import { DialogoEliminarRol } from './_components/DialogoEliminarRol';
 import { useRoles } from './_hooks/use-roles';
+import { RolesMovil } from './_components/roles-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /**
  * Página de mantenimiento de roles de usuario de la sucursal.
  */
 export default function PaginaRoles() {
+  const h = useRoles();
+  const movil = useIsMobile();
   const {
     isMounted,
     isModalOpen,
@@ -35,9 +39,10 @@ export default function PaginaRoles() {
     form,
     handleSubmit,
     handleDelete,
-  } = useRoles();
+  } = h;
 
   if (!isMounted) return null;
+  if (movil) return <RolesMovil h={h} />;
 
   return (
     <div className="space-y-4 sm:space-y-6">

@@ -22,12 +22,18 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useTraslados } from './_hooks/use-traslados';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { TrasladosMovil } from './_components/traslados-movil';
+import { NuevoTrasladoMovil } from './_components/movil/nuevo-traslado-movil';
+import { RecibirTrasladoMovil } from './_components/movil/recibir-traslado-movil';
 import { TrasladoList } from './_components/traslado-list';
 import { NuevoTrasladoDialog } from './_components/nuevo-traslado-dialog';
 import { RecibirTrasladoDialog } from './_components/recibir-traslado-dialog';
 import { DetalleTrasladoDialog } from './_components/detalle-traslado-dialog';
 
 export default function PaginaTraslados() {
+  const t = useTraslados();
+  const movil = useIsMobile();
   const {
     sucursalId,
     sucursalActiva,
@@ -55,19 +61,20 @@ export default function PaginaTraslados() {
     isCancelling,
     handleConfirmarCancelacion,
     isLoading,
-  } = useTraslados();
+  } = t;
 
-  if (isLoading) {
-    return (
+  const cargando = (
       <div className="flex flex-col justify-center items-center h-72 space-y-3">
         <Loader2 className="h-10 w-10 animate-spin text-sky-400" />
         <span className="text-xs text-slate-400">Cargando traslados de inventario...</span>
       </div>
-    );
-  }
+  );
 
   return (
-    <div className="space-y-4 font-body pb-10">
+    <div className="space-y-4 font-body pb-10 max-md:pb-0">
+      <TrasladosMovil t={t} />
+      <div className="hidden md:block space-y-4">
+      {isLoading ? cargando : <>
       {/* Cabecera Principal Estandarizada */}
       <PageHeader
         title="Traslados"
@@ -103,8 +110,15 @@ export default function PaginaTraslados() {
         onVerDetalle={setTrasladoParaDetalle}
         pagination={pagination}
       />
+      </>}
+      </div>
 
       {/* Diálogo de Nuevo Traslado */}
+      {movil ? <>
+        <NuevoTrasladoMovil open={isNuevoOpen} onOpenChange={setIsNuevoOpen} origenId={sucursalId || ''} origenNombre={sucursalActiva?.nombre || ''}
+          sucursales={sucursales} productos={productosOrigen} compras={comprasOrigen} />
+        <RecibirTrasladoMovil traslado={trasladoParaRecibir} productos={productosOrigen} onCerrar={() => setTrasladoParaRecibir(null)} />
+      </> : <>
       <NuevoTrasladoDialog
         open={isNuevoOpen}
         onOpenChange={setIsNuevoOpen}
@@ -122,6 +136,7 @@ export default function PaginaTraslados() {
         traslado={trasladoParaRecibir}
         productosLocales={productosOrigen}
       />
+      </>}
 
       {/* Diálogo de Detalle / Comprobante */}
       <DetalleTrasladoDialog
@@ -131,7 +146,7 @@ export default function PaginaTraslados() {
       />
 
       {/* Alerta de confirmación para Cancelar Traslado */}
-      <AlertDialog
+      {!movil && <AlertDialog
         open={!!trasladoParaCancelar}
         onOpenChange={(op) => !op && setTrasladoParaCancelar(null)}
       >
@@ -168,9 +183,9 @@ export default function PaginaTraslados() {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog>}
 
-      <BotonVolverArriba />
+      <div className="hidden md:block"><BotonVolverArriba /></div>
     </div>
   );
 }

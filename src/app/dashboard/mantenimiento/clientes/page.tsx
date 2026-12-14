@@ -6,11 +6,15 @@ import { ListaClientes } from './_components/lista-clientes';
 import { ModalCliente } from './_components/modal-cliente';
 import { DialogoEliminarCliente } from './_components/dialogo-eliminar-cliente';
 import { useClientes } from './_hooks/use-clientes';
+import { ClientesMovil } from './_components/clientes-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /**
  * Página de mantenimiento de clientes y proveedores de la sucursal.
  */
 export default function PaginaClientes() {
+  const h = useClientes();
+  const movil = useIsMobile();
   const {
     isMounted,
     isModalOpen,
@@ -36,9 +40,10 @@ export default function PaginaClientes() {
     cargando,
     handleSubmit,
     handleDelete,
-  } = useClientes();
+  } = h;
 
   if (!isMounted) return null;
+  if (movil) return <ClientesMovil h={h} />;
 
   return (
     <div className="space-y-4 font-body pb-10">

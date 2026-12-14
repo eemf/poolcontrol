@@ -12,6 +12,9 @@ import { format, subMonths, startOfMonth } from 'date-fns';
 
 export type CuadreSemanalConId = CuadreSemanal & { id: string };
 
+// Cada semana se suma ya redondeada a centavos, para que el total coincida con lo que se ve en cada fila.
+const c2 = (n: number | undefined) => Math.round((n || 0) * 100) / 100;
+
 /**
  * Hook de consolidación y cierre mensual a partir de cuadres semanales pendientes.
  * Filtra directamente en Firestore por `estadoMensual == 'pendiente'` para evitar leer todo el histórico.
@@ -94,12 +97,12 @@ export function useCuadreMensual() {
     
     return seleccionados.reduce((acc, cuadre) => {
       acc.cantidad++;
-      acc.totalIngresosEfectivo += (cuadre.resumen.totalIngresosEfectivo || 0);
-      acc.totalIngresosTarjeta += (cuadre.resumen.totalIngresosTarjeta || 0);
-      acc.totalCompras += (cuadre.resumen.totalCompras || 0);
-      acc.totalGastos += (cuadre.resumen.totalGastos || 0);
-      acc.balanceNeto += (cuadre.resumen.balanceNetoCalculado || 0);
-      acc.balanceLiquidado += (cuadre.resumen.balanceLiquidado || 0);
+      acc.totalIngresosEfectivo = c2(acc.totalIngresosEfectivo + c2(cuadre.resumen.totalIngresosEfectivo));
+      acc.totalIngresosTarjeta = c2(acc.totalIngresosTarjeta + c2(cuadre.resumen.totalIngresosTarjeta));
+      acc.totalCompras = c2(acc.totalCompras + c2(cuadre.resumen.totalCompras));
+      acc.totalGastos = c2(acc.totalGastos + c2(cuadre.resumen.totalGastos));
+      acc.balanceNeto = c2(acc.balanceNeto + c2(cuadre.resumen.balanceNetoCalculado));
+      acc.balanceLiquidado = c2(acc.balanceLiquidado + c2(cuadre.resumen.balanceLiquidado));
       return acc;
     }, resumenBase);
   }, [selectedCuadres, cuadresSemanales]);

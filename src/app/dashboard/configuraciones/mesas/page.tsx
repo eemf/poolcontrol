@@ -10,10 +10,14 @@ import { MesaCard } from "./_components/mesa-card"
 import { TarifaDialog } from "./_components/tarifa-dialog"
 import { MesaDialog } from "./_components/mesa-dialog"
 import { EliminarDialogs } from "./_components/eliminar-dialogs"
+import { MesasConfigMovil } from "./_components/mesas-config-movil"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export default function PaginaConfiguracionMesasUnificada() {
   const [tab, setTab] = useState<'mesas' | 'tarifas'>('mesas')
   const [searchTerm, setSearchTerm] = useState('')
+  const h = useConfigMesas()
+  const movil = useIsMobile()
   const {
     isMounted,
     isGlobalLoading,
@@ -46,7 +50,7 @@ export default function PaginaConfiguracionMesasUnificada() {
     abrirEditarTarifa,
     abrirNuevaMesa,
     abrirEditarMesa,
-  } = useConfigMesas()
+  } = h
 
   const mesasFiltradas = useMemo(() => {
     const term = searchTerm.trim().toLowerCase()
@@ -68,6 +72,7 @@ export default function PaginaConfiguracionMesasUnificada() {
   }, [tarifasConDocId, searchTerm])
 
   if (!isMounted) return null
+  if (movil) return <MesasConfigMovil h={h} />
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-2">

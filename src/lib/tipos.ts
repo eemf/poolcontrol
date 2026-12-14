@@ -83,6 +83,7 @@ export interface Cliente {
   idcliente: number;
   nombre: string;
   tipoCliente: 'Cliente' | 'Proveedor' | 'Ambos';
+  telefono?: string;
   permiteConsumoInterno?: boolean;
   pinConsumoInterno?: string;
   consumoInterno?: boolean;

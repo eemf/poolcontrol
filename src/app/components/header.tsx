@@ -18,7 +18,6 @@ import { BolaBillarIcon } from '@/components/comunes';
 import { appVersion } from '@/lib/version';
 import Link from 'next/link';
 import { CashDisplay, CajaMovil } from './cash-display';
-import { fuenteTexto } from '@/components/movil/fuentes';
 
 export function Header() {
   const { firestore } = useFirebase();
@@ -89,7 +88,7 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-auto flex-col md:flex-row md:h-14 items-center justify-between gap-1 md:border-b max-md:bg-[#F4F7FB] md:bg-card/80 md:p-3 md:backdrop-blur-sm md:sticky top-0 z-40">
+    <header className="flex h-auto flex-col md:flex-row md:h-14 items-center justify-between md:gap-1 md:border-b md:bg-card/80 md:p-3 md:backdrop-blur-sm md:sticky top-0 z-40">
       
       {/* Desktop View */}
       <div className="hidden md:flex items-center justify-start gap-4">
@@ -188,9 +187,7 @@ export function Header() {
       {/* Vista móvil: siempre clara (estilo Dist. La Fe 2.0); la venta rápida y el menú están en la barra inferior */}
       {/* Teléfono: solo la franja de caja (voz, sesión y Panel Maestro están en el menú Más). Se desplaza con el contenido. */}
       {sucursalId && !isLoadingSucursal && !isLoadingSucursalData && (
-        <div style={{ fontFamily: 'var(--font-texto)' }} className={cn(fuenteTexto.variable, "w-full md:hidden text-[#14284B] px-4 pt-3")}>
-          <CajaMovil features={sucursalData?.features} />
-        </div>
+        <CajaMovil features={sucursalData?.features} />
       )}
 
       {/* Diálogo del Asistente de Voz */}

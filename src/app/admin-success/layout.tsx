@@ -1,5 +1,6 @@
 'use client'
 
+import { PantallaCarga } from '@/components/movil/esqueleto';
 import {
   Sidebar,
   SidebarProvider,
@@ -10,6 +11,7 @@ import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 import { Loader2 } from 'lucide-react'
 import { AdminHeader } from "@/app/components/admin-header"
+import { BarraMaestroMovil } from "./_components/movil/comun-maestro"
 
 export default function AdminLayout({
   children,
@@ -34,25 +36,25 @@ export default function AdminLayout({
 
   if (isUserLoading || !user || !isAdmin) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
+      <PantallaCarga />
     )
   }
 
   return (
     <SidebarProvider>
-      <AdminHeader />
-      <div className="flex h-[calc(100vh-3.5rem)]">
+      {/* En el teléfono el encabezado se cambia por la barra inferior */}
+      <div className="hidden md:block"><AdminHeader /></div>
+      <div className="flex h-[100dvh] md:h-[calc(100vh-3.5rem)]">
         <Sidebar>
           <AdminDashboardNav />
         </Sidebar>
         <main 
-          className="flex-1 overflow-y-auto p-4 sm:p-6"
+          className="flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6"
         >
           {children}
         </main>
       </div>
+      <BarraMaestroMovil />
     </SidebarProvider>
   )
 }

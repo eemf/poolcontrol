@@ -214,6 +214,7 @@ export function useClientes() {
     setFormData,
     paginatedCustomers,
     totalItems: filteredCustomers.length,
+    clientesFiltrados: filteredCustomers,
     cargando: isLoadingCustomers || isLoadingSucursal,
     handleSubmit,
     handleDelete,

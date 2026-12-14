@@ -25,8 +25,12 @@ import { ListaTrasladosCuentas } from './_components/lista-traslados-cuentas';
 import { ListaCompras } from './_components/lista-compras';
 import { ListaGastos } from './_components/lista-gastos';
 import { BarraResumen } from './_components/barra-resumen';
+import { CuadreSemanalMovil } from './_components/cuadre-semanal-movil';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function CuadreSemanalPage() {
+  const s = useCuadreSemanal();
+  const movil = useIsMobile();
   const {
     firestore,
     sucursalId,
@@ -67,7 +71,9 @@ export default function CuadreSemanalPage() {
     handleSelectAllTrasladosCuentas,
     handleSelectAll,
     handleProcess,
-  } = useCuadreSemanal();
+  } = s;
+
+  if (movil) return <CuadreSemanalMovil s={s} />;
 
   if (isLoading) {
     return (

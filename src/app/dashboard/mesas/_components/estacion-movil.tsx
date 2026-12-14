@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
-import { ArrowRightLeft, ChevronDown, Dices, Gamepad2, Play, ShoppingBag, Timer, Trash2, Users } from 'lucide-react';
+import React from 'react';
+import { ArrowRightLeft, ShoppingBag, Timer, Trash2 } from '@/components/movil/iconos';
 import { format } from 'date-fns';
 import type { Mesa, Tarifa } from '@/lib/tipos';
 import { cn } from '@/lib/utils';
 import { toDate } from '@/lib/firebase/servicios/utils';
-import { Etiqueta } from '@/components/movil/kit-movil';
-import { CIFRA } from '@/components/movil/fuentes';
+import { HojaMovil } from '@/components/movil/hoja';
 import MesaTemporizador from './temporizador';
 import { DesgloseTiempo } from './tiempo-definido-movil';
 
@@ -17,135 +16,125 @@ const hora = (f: unknown) => {
   return isNaN(d.getTime()) ? '' : format(d, 'h:mm a');
 };
 
-interface Props {
-  mesa: Mesa;
-  tarifa?: Tarifa;
-  alquiler: number;
-  agotado: boolean;
-  onIniciar: () => void;
-  onCobrar: () => void;
-  onConsumo: () => void;
-  onTraslado: () => void;
-  onAjuste: () => void;
-  onEliminarConsumo: (consumoId: string) => void;
-  serverOffset: number;
-}
+export const nombreEstacion = (m: Mesa) => `${m.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} ${m.numeroMesa}`;
+const totalConsumo = (m: Mesa) => (m.consumos ?? []).reduce((a: number, c: any) => a + c.total, 0);
 
-/** Tarjeta de una mesa o consola en el teléfono (modo claro). Mismas acciones que la tarjeta de escritorio. */
-export function EstacionMovil({ mesa, tarifa, alquiler, agotado, onIniciar, onCobrar, onConsumo, onTraslado, onAjuste, onEliminarConsumo, serverOffset }: Props) {
-  const [verConsumos, setVerConsumos] = useState(false);
-  const ocupada = mesa.estado === 'ocupado';
-  const consola = mesa.tipoDeMesa === 'Consola';
-  const definido = mesa.modoJuego === 'definido';
-  const Icono = consola ? Gamepad2 : Dices;
-  const nombre = `${consola ? 'Consola' : 'Mesa'} ${mesa.numeroMesa}`;
-  const consumos = mesa.consumos ?? [];
-  const totalConsumo = consumos.reduce((a: number, c: any) => a + c.total, 0);
+const Reloj = ({ mesa, serverOffset }: { mesa: Mesa; serverOffset: number }) => (
+  <MesaTemporizador horaInicio={mesa.horaInicio} horaFin={mesa.horaFin} modoJuego={mesa.modoJuego ?? undefined} estado={mesa.estado} tiempoDefinido={mesa.tiempoDefinido} serverOffset={serverOffset} />
+);
 
-  const cabecera = (
-    <div className="flex items-center gap-3">
-      <span className={cn('h-10 w-10 shrink-0 rounded-full flex items-center justify-center', 'bg-[#E1F3F2] text-[#0B7C77]')}>
-        <Icono className="h-5 w-5" strokeWidth={1.9} />
-      </span>
-      <div className="flex-1 min-w-0 leading-tight">
-        <p className="text-[15px] font-bold truncate">{nombre}</p>
-        <p className="text-[12.5px] text-[#5A6B85] truncate mt-0.5">
-          {mesa.tipoDeMesa} · {tarifa?.nombre || 'Sin tarifa'}
-        </p>
+/** Tarjeta de una estación en juego (opción B): nombre y modo, reloj grande, total y «Cobrar». Tocarla abre su hoja. */
+export function TarjetaEstacion({ mesa, alquiler, agotado, serverOffset, onAbrir, onCobrar }: {
+  mesa: Mesa; alquiler: number; agotado: boolean; serverOffset: number; onAbrir: () => void; onCobrar: () => void;
+}) {
+  const n = (mesa.consumos ?? []).length;
+  return (
+    <div role="button" tabIndex={0} onClick={onAbrir} onKeyDown={(e) => e.key === 'Enter' && onAbrir()}
+      className={cn('rounded-[22px] p-4 active:scale-[0.99] transition', agotado ? 'bg-[#FDF1EF]' : 'bg-[#F1F4F8]')}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[15px] font-bold truncate">{nombreEstacion(mesa)}</span>
+        <span className={cn('text-[13.5px] shrink-0', agotado ? 'text-[#C0392B] font-semibold' : 'text-[#8A97AB]')}>
+          {agotado ? 'tiempo agotado' : mesa.modoJuego === 'definido' ? 'tiempo definido' : 'tiempo libre'}
+        </span>
       </div>
-      {agotado ? (
-        <Etiqueta texto="Tiempo agotado" tono="rose" />
-      ) : (
-        <Etiqueta texto={definido ? 'Tiempo definido' : 'Tiempo libre'} tono={definido ? 'amber' : 'sky'} />
-      )}
+      <p className={cn('mt-1 text-[40px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.03em]', agotado && 'text-[#C0392B]')}>
+        <Reloj mesa={mesa} serverOffset={serverOffset} />
+      </p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <span className="text-[13.5px] text-[#5A6B85] tabular-nums truncate">
+          {q(alquiler + totalConsumo(mesa))}{n > 0 && ` · ${n} ${n === 1 ? 'consumo' : 'consumos'}`}
+        </span>
+        <button type="button" onClick={(e) => { e.stopPropagation(); onCobrar(); }}
+          className={cn('h-9 px-4 shrink-0 rounded-full text-white text-[14px] font-bold active:scale-[0.97] transition', agotado ? 'bg-[#C0392B]' : 'bg-[#0B7C77]')}>
+          Cobrar
+        </button>
+      </div>
     </div>
   );
+}
 
-  if (!ocupada) {
-    return (
-      <section className="rounded-[16px] bg-white border border-[#DCE3EE] px-3.5 py-3 flex items-center gap-3">
-        <span className="h-10 w-10 shrink-0 rounded-full bg-[#EDF1F7] flex items-center justify-center text-[#0B7C77]">
-          <Icono className="h-5 w-5" strokeWidth={1.9} />
-        </span>
-        <div className="flex-1 min-w-0 leading-tight">
-          <p className="text-[15px] font-bold truncate">{nombre}</p>
-          <p className="text-[12.5px] truncate mt-0.5">
-            <span className={mesa.estado === 'mantenimiento' ? 'text-[#5A6B85]' : 'text-[#1F8A4C] font-semibold'}>
-              {mesa.estado === 'mantenimiento' ? 'Mantenimiento' : 'Libre'}
-            </span>
-            <span className="text-[#5A6B85]"> · {tarifa?.nombre || 'Sin tarifa'}</span>
-          </p>
-        </div>
-        <button onClick={onIniciar} className="h-9 px-4 shrink-0 rounded-full bg-[#0B7C77] text-white text-[13px] font-bold inline-flex items-center gap-1.5 active:brightness-90">
-          <Play className="h-3.5 w-3.5" fill="currentColor" /> Iniciar
-        </button>
-      </section>
-    );
-  }
+/** Estación libre (opción B): un círculo con su número; un toque la inicia. En mantenimiento queda tenue. */
+export function CirculoLibre({ mesa, onIniciar }: { mesa: Mesa; onIniciar: () => void }) {
+  const mant = mesa.estado === 'mantenimiento';
+  return (
+    <button type="button" disabled={mant} onClick={onIniciar} aria-label={`Iniciar ${nombreEstacion(mesa)}`}
+      className="h-[60px] w-[60px] rounded-full border-[1.5px] border-[#D3DBE7] flex flex-col items-center justify-center leading-none active:bg-[#E1F3F2] active:border-[#0B7C77] disabled:opacity-40">
+      <span className="text-[18px] font-extrabold tabular-nums">{mesa.numeroMesa}</span>
+      <span className="mt-1 text-[10px] font-semibold text-[#8A97AB]">{mant ? 'Mant.' : mesa.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'}</span>
+    </button>
+  );
+}
 
-  const accion = 'h-9 rounded-full bg-[#EDF1F7] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:bg-[#DCE3EE]';
+/** Hoja de una estación ocupada: reloj grande, desglose, consumos y las acciones del escritorio. */
+export function HojaEstacion({ mesa, tarifa, alquiler, agotado, serverOffset, onCerrar, onCobrar, onConsumo, onTraslado, onAjuste, onEliminarConsumo }: {
+  mesa: Mesa | null; tarifa?: Tarifa; alquiler: number; agotado: boolean; serverOffset: number; onCerrar: () => void;
+  onCobrar: () => void; onConsumo: () => void; onTraslado: () => void; onAjuste: () => void; onEliminarConsumo: (id: string) => void;
+}) {
+  if (!mesa) return null;
+  const definido = mesa.modoJuego === 'definido';
+  const consumos = mesa.consumos ?? [];
+  const consumo = totalConsumo(mesa);
+  const fila = (t: string, v: string, fuerte?: boolean) => (
+    <div className={cn('flex items-baseline justify-between py-2.5', fuerte && 'border-t border-dashed border-[#DCE3EE] mt-1')}>
+      <span className={cn('text-[15px]', fuerte ? 'font-bold' : 'text-[#5A6B85]')}>{t}</span>
+      <span className={cn('tabular-nums', fuerte ? 'text-[17px] font-extrabold' : 'text-[15px] font-semibold')}>{v}</span>
+    </div>
+  );
+  const accion = (I: typeof Timer, t: string, onClick: () => void) => (
+    <button type="button" onClick={onClick} className="flex-1 h-[68px] rounded-2xl bg-[#F1F4F8] flex flex-col items-center justify-center gap-1.5 text-[13px] font-semibold active:bg-[#E3E8F0]">
+      <I className="h-5 w-5 text-[#5A6B85]" strokeWidth={1.75} />{t}
+    </button>
+  );
 
   return (
-    <section className={cn('rounded-[16px] bg-white border p-3.5 space-y-3', agotado ? 'border-[#C0392B] ring-2 ring-[#C0392B]/25' : 'border-[#DCE3EE]')}>
-      {cabecera}
-
-      <div className="rounded-[16px] bg-[#F4F7FB] px-3.5 py-3 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[12px] text-[#5A6B85]">{definido ? 'Tiempo restante' : 'Tiempo transcurrido'}</p>
-          <p className={cn(CIFRA, 'text-[28px] leading-none mt-1', agotado && 'text-[#C0392B]')}>
-            <MesaTemporizador horaInicio={mesa.horaInicio} horaFin={mesa.horaFin} modoJuego={mesa.modoJuego ?? undefined} estado={mesa.estado} tiempoDefinido={mesa.tiempoDefinido} serverOffset={serverOffset} />
+    <HojaMovil open onOpenChange={(o) => !o && onCerrar()} titulo={nombreEstacion(mesa)}
+      sub={`${tarifa?.nombre || 'Sin tarifa'} · desde ${hora(mesa.horaInicio)}`}
+      accion={{ texto: `Finalizar y cobrar · ${q(alquiler + consumo)}`, onClick: onCobrar }}>
+      <div className="space-y-5">
+        <div className="text-center pt-1">
+          <p className={cn('text-[13.5px]', agotado ? 'text-[#C0392B] font-semibold' : 'text-[#5A6B85]')}>
+            {agotado ? 'Tiempo agotado' : definido ? 'Tiempo restante' : 'Tiempo transcurrido'}
           </p>
+          <p className={cn('text-[44px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.03em]', agotado && 'text-[#C0392B]')}>
+            <Reloj mesa={mesa} serverOffset={serverOffset} />
+          </p>
+          {mesa.tipoDeMesa === 'Consola' && !!mesa.numControles && <p className="text-[13px] text-[#8A97AB] mt-1">{mesa.numControles} controles</p>}
         </div>
-        <div className="text-right shrink-0">
-          <p className="text-[12px] text-[#5A6B85]">Total a pagar</p>
-          <p className={cn(CIFRA, 'text-[20px] leading-none mt-1 text-[#0B7C77]')}>{q(alquiler + totalConsumo)}</p>
+
+        <div className="flex gap-2">
+          {accion(ShoppingBag, 'Consumo', onConsumo)}
+          {accion(ArrowRightLeft, 'Trasladar', onTraslado)}
+          {definido && accion(Timer, 'Tiempo', onAjuste)}
         </div>
-      </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#5A6B85]">
-        <span>Alquiler <b className="text-[#14284B] tabular-nums">{q(alquiler)}</b></span>
-        <span>Consumo <b className="text-[#14284B] tabular-nums">{q(totalConsumo)}</b></span>
-        {consola && !!mesa.numControles && (
-          <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {mesa.numControles} controles</span>
-        )}
-      </div>
+        {definido && <DesgloseTiempo mesa={mesa} />}
 
-      {definido && <DesgloseTiempo mesa={mesa} />}
-
-      {consumos.length > 0 && (
-        <div className="rounded-[16px] border border-[#DCE3EE]">
-          <button onClick={() => setVerConsumos((v) => !v)} className="w-full h-10 px-3.5 flex items-center justify-between text-[13px] font-semibold">
-            <span>Consumos ({consumos.length})</span>
-            <ChevronDown className={cn('h-4 w-4 text-[#5A6B85] transition-transform', verConsumos && 'rotate-180')} />
-          </button>
-          {verConsumos && (
-            <ul className="divide-y divide-[#DCE3EE] border-t border-[#DCE3EE]">
+        {consumos.length > 0 && (
+          <section>
+            <h3 className="pb-0.5 text-[13px] font-medium text-[#5A6B85]">Consumos</h3>
+            <div className="divide-y divide-[#EEF1F6]">
               {consumos.map((c: any, i: number) => (
-                <li key={c.id || i} className="flex items-center gap-2 px-3.5 py-2">
-                  <div className="flex-1 min-w-0 leading-tight">
-                    <p className="text-[13px] font-semibold truncate">{c.cantidad}x {c.nombreProducto}</p>
-                    <p className="text-[11.5px] text-[#5A6B85]">{hora(c.fechaAgregado)}</p>
-                  </div>
-                  <span className="text-[13px] font-bold tabular-nums">{q(c.total)}</span>
-                  <button onClick={() => onEliminarConsumo(c.id)} aria-label={`Quitar ${c.nombreProducto}`} className="h-8 w-8 rounded-full bg-[#FBE3E0] text-[#C0392B] inline-flex items-center justify-center active:brightness-95">
-                    <Trash2 className="h-3.5 w-3.5" />
+                <div key={c.id || i} className="flex items-center gap-3 py-2.5">
+                  <span className="flex-1 min-w-0 leading-tight">
+                    <span className="block text-[15px] font-semibold truncate">{c.cantidad}× {c.nombreProducto}</span>
+                    <span className="block text-[12.5px] text-[#8A97AB] mt-0.5">{hora(c.fechaAgregado)}</span>
+                  </span>
+                  <span className="text-[15px] font-bold tabular-nums">{q(c.total)}</span>
+                  <button type="button" onClick={() => onEliminarConsumo(c.id)} aria-label={`Quitar ${c.nombreProducto}`} className="h-9 w-9 -mr-2 grid place-items-center text-[#8A97AB] active:text-[#C0392B]">
+                    <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
                   </button>
-                </li>
+                </div>
               ))}
-            </ul>
-          )}
-        </div>
-      )}
+            </div>
+          </section>
+        )}
 
-      <div className={cn('grid gap-2', definido ? 'grid-cols-3' : 'grid-cols-2')}>
-        <button onClick={onConsumo} className={accion}><ShoppingBag className="h-4 w-4 text-[#0B7C77]" /> Consumo</button>
-        <button onClick={onTraslado} className={accion}><ArrowRightLeft className="h-4 w-4 text-[#0B7C77]" /> Trasladar</button>
-        {definido && <button onClick={onAjuste} className={accion}><Timer className="h-4 w-4 text-[#0B7C77]" /> Tiempo</button>}
+        <section>
+          {fila('Alquiler', q(alquiler))}
+          {fila('Consumo', q(consumo))}
+          {fila('Total a pagar', q(alquiler + consumo), true)}
+        </section>
       </div>
-
-      <button onClick={onCobrar} className="w-full h-11 rounded-full bg-[#0B7C77] text-white text-[14px] font-bold active:brightness-90">
-        Finalizar y cobrar {q(alquiler + totalConsumo)}
-      </button>
-    </section>
+    </HojaMovil>
   );
 }

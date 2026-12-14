@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Loader2, Plus, Search, User, X } from 'lucide-react';
+import { Vacio } from '@/components/movil/vacio';
+import { Check, ChevronLeft, ChevronRight, Loader2, Plus, Search, User, X } from '@/components/movil/iconos';
 import type { AutocompleteOption } from '@/components/ui/autocomplete-input';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -165,9 +166,7 @@ export function PaginaClientes({ onAtras, atras = 'Atrás', opciones, valor, onE
           )}
 
           {filtrados.length === 0 && (
-            <p className="pt-6 text-center text-[14px] text-[#5A6B85]">
-              {buscado ? 'Ningún cliente coincide con la búsqueda.' : 'Aún no hay clientes.'}
-            </p>
+            <Vacio titulo={buscado ? 'Ningún cliente coincide' : 'Aún no hay clientes'} className="min-h-[24dvh]" />
           )}
         </div>
     </div>

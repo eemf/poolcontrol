@@ -1,0 +1,283 @@
+/* Modo oscuro del teléfono (menú Más → Modo oscuro). Generado: traduce la paleta clara de las pantallas
+   móviles a la oscura oficial (#121212 / #1e1e1e / #252526, bordes #2e2e2e). Solo en pantallas de teléfono. */
+/* Paleta estándar del modo oscuro del teléfono. Cambiar un color aquí lo cambia en toda la app.
+   Superficies: fondo (página) < panel (hojas, barras) < superficie (grupos dentro de hojas) < elevado (controles encima).
+   Texto: texto (principal) > texto-2 (secundario) > texto-3 (ayuda) > texto-4 (decorativo).
+   Acentos con su versión suave (fondo de etiquetas y selección) y tenue. */
+html.movil-oscuro {
+  --mo-fondo: #121212; --mo-panel: #1e1e1e; --mo-superficie: #252526; --mo-elevado: #313131;
+  --mo-borde: #2e2e2e; --mo-borde-fuerte: #48484a;
+  --mo-texto: #EEF1F6; --mo-texto-2: #A3AEC0; --mo-texto-3: #7F8A9C; --mo-texto-4: #5F6878;
+  --mo-acento: #35C2B8; --mo-acento-suave: rgba(53,194,184,.16); --mo-acento-tenue: rgba(53,194,184,.10);
+  --mo-rojo: #FF6B5E; --mo-rojo-suave: rgba(255,107,94,.16); --mo-rojo-tenue: rgba(255,107,94,.10);
+  --mo-ambar: #F5B94A; --mo-ambar-suave: rgba(245,185,74,.16);
+  --mo-verde: #4ADE80; --mo-verde-suave: rgba(74,222,128,.14); --mo-verde-borde: rgba(74,222,128,.3);
+  --mo-violeta: #B39DFA; --mo-violeta-suave: rgba(167,139,250,.16);
+  --mo-panel-vidrio: rgba(30,30,30,.95); --mo-aviso: rgba(37,37,38,.92);
+}
+@media (max-width: 767px) {
+  /* Modo claro del teléfono: fondo blanco aunque el escritorio esté en oscuro (pantallas de carga, redirecciones). */
+  html:not(.movil-oscuro), html:not(.movil-oscuro) body { background-color: #fff; color-scheme: light; }
+  html.movil-oscuro, html.movil-oscuro body { background-color: var(--mo-fondo); color-scheme: dark; }
+  html.movil-oscuro :is([class~="bg-[#F4F7FB]"],[class~="!bg-[#F4F7FB]"],[class~="max-md:bg-[#F4F7FB]"],[class~="max-md:!bg-[#F4F7FB]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#F4F7FB]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#F4F7FB]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#F4F7FB]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#F1F4F8]"],[class~="!bg-[#F1F4F8]"],[class~="max-md:bg-[#F1F4F8]"],[class~="max-md:!bg-[#F1F4F8]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#F1F4F8]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#F1F4F8]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#F1F4F8]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#EDF1F7]"],[class~="!bg-[#EDF1F7]"],[class~="max-md:bg-[#EDF1F7]"],[class~="max-md:!bg-[#EDF1F7]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#EDF1F7]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#EDF1F7]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#EDF1F7]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#F6F8FB]"],[class~="!bg-[#F6F8FB]"],[class~="max-md:bg-[#F6F8FB]"],[class~="max-md:!bg-[#F6F8FB]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro [class~="active:bg-[#F6F8FB]"]:active { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro [class~="hover:bg-[#F6F8FB]"]:hover { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#F6F8FB]"]:focus-within { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro :is([class~="bg-[#E9EEF5]"],[class~="!bg-[#E9EEF5]"],[class~="max-md:bg-[#E9EEF5]"],[class~="max-md:!bg-[#E9EEF5]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#E9EEF5]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#E9EEF5]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#E9EEF5]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#F7F9FC]"],[class~="!bg-[#F7F9FC]"],[class~="max-md:bg-[#F7F9FC]"],[class~="max-md:!bg-[#F7F9FC]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#F7F9FC]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#F7F9FC]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#F7F9FC]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#EEF1F6]"],[class~="!bg-[#EEF1F6]"],[class~="max-md:bg-[#EEF1F6]"],[class~="max-md:!bg-[#EEF1F6]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#EEF1F6]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#EEF1F6]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#EEF1F6]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#E6EDF8]"],[class~="!bg-[#E6EDF8]"],[class~="max-md:bg-[#E6EDF8]"],[class~="max-md:!bg-[#E6EDF8]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#E6EDF8]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#E6EDF8]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#E6EDF8]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#E3E8F0]"],[class~="!bg-[#E3E8F0]"],[class~="max-md:bg-[#E3E8F0]"],[class~="max-md:!bg-[#E3E8F0]"]) { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="active:bg-[#E3E8F0]"]:active { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="hover:bg-[#E3E8F0]"]:hover { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#E3E8F0]"]:focus-within { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="bg-[#DCE3EE]"],[class~="!bg-[#DCE3EE]"],[class~="max-md:bg-[#DCE3EE]"],[class~="max-md:!bg-[#DCE3EE]"]) { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="active:bg-[#DCE3EE]"]:active { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="hover:bg-[#DCE3EE]"]:hover { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#DCE3EE]"]:focus-within { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="bg-[#E6EBF2]"],[class~="!bg-[#E6EBF2]"],[class~="max-md:bg-[#E6EBF2]"],[class~="max-md:!bg-[#E6EBF2]"]) { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="active:bg-[#E6EBF2]"]:active { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="hover:bg-[#E6EBF2]"]:hover { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#E6EBF2]"]:focus-within { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="bg-[#D3DBE7]"],[class~="!bg-[#D3DBE7]"],[class~="max-md:bg-[#D3DBE7]"],[class~="max-md:!bg-[#D3DBE7]"]) { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="active:bg-[#D3DBE7]"]:active { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="hover:bg-[#D3DBE7]"]:hover { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#D3DBE7]"]:focus-within { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="bg-[#C9D6EA]"],[class~="!bg-[#C9D6EA]"],[class~="max-md:bg-[#C9D6EA]"],[class~="max-md:!bg-[#C9D6EA]"]) { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="active:bg-[#C9D6EA]"]:active { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="hover:bg-[#C9D6EA]"]:hover { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#C9D6EA]"]:focus-within { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="bg-[#C9D3E1]"],[class~="!bg-[#C9D3E1]"],[class~="max-md:bg-[#C9D3E1]"],[class~="max-md:!bg-[#C9D3E1]"]) { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="active:bg-[#C9D3E1]"]:active { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="hover:bg-[#C9D3E1]"]:hover { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#C9D3E1]"]:focus-within { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="bg-[#B7C1D1]"],[class~="!bg-[#B7C1D1]"],[class~="max-md:bg-[#B7C1D1]"],[class~="max-md:!bg-[#B7C1D1]"]) { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="active:bg-[#B7C1D1]"]:active { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="hover:bg-[#B7C1D1]"]:hover { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#B7C1D1]"]:focus-within { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="bg-[#C5CFDD]"],[class~="!bg-[#C5CFDD]"],[class~="max-md:bg-[#C5CFDD]"],[class~="max-md:!bg-[#C5CFDD]"]) { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="active:bg-[#C5CFDD]"]:active { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="hover:bg-[#C5CFDD]"]:hover { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#C5CFDD]"]:focus-within { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="bg-[#14284B]"],[class~="!bg-[#14284B]"],[class~="max-md:bg-[#14284B]"],[class~="max-md:!bg-[#14284B]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="active:bg-[#14284B]"]:active { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="hover:bg-[#14284B]"]:hover { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#14284B]"]:focus-within { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#1E3762]"],[class~="!bg-[#1E3762]"],[class~="max-md:bg-[#1E3762]"],[class~="max-md:!bg-[#1E3762]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro [class~="active:bg-[#1E3762]"]:active { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro [class~="hover:bg-[#1E3762]"]:hover { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#1E3762]"]:focus-within { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro :is([class~="bg-[#2B4573]"],[class~="!bg-[#2B4573]"],[class~="max-md:bg-[#2B4573]"],[class~="max-md:!bg-[#2B4573]"]) { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="active:bg-[#2B4573]"]:active { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="hover:bg-[#2B4573]"]:hover { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#2B4573]"]:focus-within { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="bg-[#E1F3F2]"],[class~="!bg-[#E1F3F2]"],[class~="max-md:bg-[#E1F3F2]"],[class~="max-md:!bg-[#E1F3F2]"]) { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#E1F3F2]"]:active { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#E1F3F2]"]:hover { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#E1F3F2]"]:focus-within { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#E6F4F3]"],[class~="!bg-[#E6F4F3]"],[class~="max-md:bg-[#E6F4F3]"],[class~="max-md:!bg-[#E6F4F3]"]) { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#E6F4F3]"]:active { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#E6F4F3]"]:hover { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#E6F4F3]"]:focus-within { background-color: var(--mo-acento-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#F2FAF9]"],[class~="!bg-[#F2FAF9]"],[class~="max-md:bg-[#F2FAF9]"],[class~="max-md:!bg-[#F2FAF9]"]) { background-color: var(--mo-acento-tenue) !important; }
+  html.movil-oscuro [class~="active:bg-[#F2FAF9]"]:active { background-color: var(--mo-acento-tenue) !important; }
+  html.movil-oscuro [class~="hover:bg-[#F2FAF9]"]:hover { background-color: var(--mo-acento-tenue) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#F2FAF9]"]:focus-within { background-color: var(--mo-acento-tenue) !important; }
+  html.movil-oscuro :is([class~="bg-[#FBEAEA]"],[class~="!bg-[#FBEAEA]"],[class~="max-md:bg-[#FBEAEA]"],[class~="max-md:!bg-[#FBEAEA]"]) { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#FBEAEA]"]:active { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#FBEAEA]"]:hover { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#FBEAEA]"]:focus-within { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#FBE3E0]"],[class~="!bg-[#FBE3E0]"],[class~="max-md:bg-[#FBE3E0]"],[class~="max-md:!bg-[#FBE3E0]"]) { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#FBE3E0]"]:active { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#FBE3E0]"]:hover { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#FBE3E0]"]:focus-within { background-color: var(--mo-rojo-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#FDF1EF]"],[class~="!bg-[#FDF1EF]"],[class~="max-md:bg-[#FDF1EF]"],[class~="max-md:!bg-[#FDF1EF]"]) { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro [class~="active:bg-[#FDF1EF]"]:active { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro [class~="hover:bg-[#FDF1EF]"]:hover { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#FDF1EF]"]:focus-within { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro :is([class~="bg-[#FFF5F4]"],[class~="!bg-[#FFF5F4]"],[class~="max-md:bg-[#FFF5F4]"],[class~="max-md:!bg-[#FFF5F4]"]) { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro [class~="active:bg-[#FFF5F4]"]:active { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro [class~="hover:bg-[#FFF5F4]"]:hover { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#FFF5F4]"]:focus-within { background-color: var(--mo-rojo-tenue) !important; }
+  html.movil-oscuro :is([class~="bg-[#FDF0D8]"],[class~="!bg-[#FDF0D8]"],[class~="max-md:bg-[#FDF0D8]"],[class~="max-md:!bg-[#FDF0D8]"]) { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#FDF0D8]"]:active { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#FDF0D8]"]:hover { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#FDF0D8]"]:focus-within { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#F6DFB5]"],[class~="!bg-[#F6DFB5]"],[class~="max-md:bg-[#F6DFB5]"],[class~="max-md:!bg-[#F6DFB5]"]) { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#F6DFB5]"]:active { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#F6DFB5]"]:hover { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#F6DFB5]"]:focus-within { background-color: var(--mo-ambar-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#E4F4EA]"],[class~="!bg-[#E4F4EA]"],[class~="max-md:bg-[#E4F4EA]"],[class~="max-md:!bg-[#E4F4EA]"]) { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#E4F4EA]"]:active { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#E4F4EA]"]:hover { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#E4F4EA]"]:focus-within { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#DCF2E4]"],[class~="!bg-[#DCF2E4]"],[class~="max-md:bg-[#DCF2E4]"],[class~="max-md:!bg-[#DCF2E4]"]) { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#DCF2E4]"]:active { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#DCF2E4]"]:hover { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#DCF2E4]"]:focus-within { background-color: var(--mo-verde-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#EFE8FA]"],[class~="!bg-[#EFE8FA]"],[class~="max-md:bg-[#EFE8FA]"],[class~="max-md:!bg-[#EFE8FA]"]) { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#EFE8FA]"]:active { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#EFE8FA]"]:hover { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#EFE8FA]"]:focus-within { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#EEE8FB]"],[class~="!bg-[#EEE8FB]"],[class~="max-md:bg-[#EEE8FB]"],[class~="max-md:!bg-[#EEE8FB]"]) { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#EEE8FB]"]:active { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#EEE8FB]"]:hover { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#EEE8FB]"]:focus-within { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro :is([class~="bg-[#F3E6F5]"],[class~="!bg-[#F3E6F5]"],[class~="max-md:bg-[#F3E6F5]"],[class~="max-md:!bg-[#F3E6F5]"]) { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="active:bg-[#F3E6F5]"]:active { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="hover:bg-[#F3E6F5]"]:hover { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro [class~="focus-within:bg-[#F3E6F5]"]:focus-within { background-color: var(--mo-violeta-suave) !important; }
+  html.movil-oscuro .hoja-movil :is([class~="bg-[#F4F7FB]"],[class~="!bg-[#F4F7FB]"],[class~="max-md:bg-[#F4F7FB]"],[class~="max-md:!bg-[#F4F7FB]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro .hoja-movil :is([class~="bg-[#F1F4F8]"],[class~="!bg-[#F1F4F8]"],[class~="max-md:bg-[#F1F4F8]"],[class~="max-md:!bg-[#F1F4F8]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro .hoja-movil :is([class~="bg-[#EDF1F7]"],[class~="!bg-[#EDF1F7]"],[class~="max-md:bg-[#EDF1F7]"],[class~="max-md:!bg-[#EDF1F7]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro .hoja-movil :is([class~="bg-[#E9EEF5]"],[class~="!bg-[#E9EEF5]"],[class~="max-md:bg-[#E9EEF5]"],[class~="max-md:!bg-[#E9EEF5]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro .hoja-movil :is([class~="bg-[#EEF1F6]"],[class~="!bg-[#EEF1F6]"],[class~="max-md:bg-[#EEF1F6]"],[class~="max-md:!bg-[#EEF1F6]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro .hoja-movil :is([class~="bg-[#F7F9FC]"],[class~="!bg-[#F7F9FC]"],[class~="max-md:bg-[#F7F9FC]"],[class~="max-md:!bg-[#F7F9FC]"]) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro :is([class~="text-[#14284B]"],[class~="!text-[#14284B]"],[class~="max-md:text-[#14284B]"],[class~="max-md:!text-[#14284B]"]) { color: var(--mo-texto) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#14284B]"]::placeholder { color: var(--mo-texto) !important; }
+  html.movil-oscuro :is([class~="text-[#1E3762]"],[class~="!text-[#1E3762]"],[class~="max-md:text-[#1E3762]"],[class~="max-md:!text-[#1E3762]"]) { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#1E3762]"]::placeholder { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro :is([class~="text-[#2B4573]"],[class~="!text-[#2B4573]"],[class~="max-md:text-[#2B4573]"],[class~="max-md:!text-[#2B4573]"]) { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#2B4573]"]::placeholder { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro :is([class~="text-[#3A4B66]"],[class~="!text-[#3A4B66]"],[class~="max-md:text-[#3A4B66]"],[class~="max-md:!text-[#3A4B66]"]) { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#3A4B66]"]::placeholder { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro :is([class~="text-[#5A6B85]"],[class~="!text-[#5A6B85]"],[class~="max-md:text-[#5A6B85]"],[class~="max-md:!text-[#5A6B85]"]) { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#5A6B85]"]::placeholder { color: var(--mo-texto-2) !important; }
+  html.movil-oscuro :is([class~="text-[#8A97AB]"],[class~="!text-[#8A97AB]"],[class~="max-md:text-[#8A97AB]"],[class~="max-md:!text-[#8A97AB]"]) { color: var(--mo-texto-3) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#8A97AB]"]::placeholder { color: var(--mo-texto-3) !important; }
+  html.movil-oscuro :is([class~="text-[#B7C1D1]"],[class~="!text-[#B7C1D1]"],[class~="max-md:text-[#B7C1D1]"],[class~="max-md:!text-[#B7C1D1]"]) { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#B7C1D1]"]::placeholder { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro :is([class~="text-[#C5CFDD]"],[class~="!text-[#C5CFDD]"],[class~="max-md:text-[#C5CFDD]"],[class~="max-md:!text-[#C5CFDD]"]) { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#C5CFDD]"]::placeholder { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro :is([class~="text-[#A9B8D0]"],[class~="!text-[#A9B8D0]"],[class~="max-md:text-[#A9B8D0]"],[class~="max-md:!text-[#A9B8D0]"]) { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#A9B8D0]"]::placeholder { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro :is([class~="text-[#0B7C77]"],[class~="!text-[#0B7C77]"],[class~="max-md:text-[#0B7C77]"],[class~="max-md:!text-[#0B7C77]"]) { color: var(--mo-acento) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#0B7C77]"]::placeholder { color: var(--mo-acento) !important; }
+  html.movil-oscuro :is([class~="text-[#C0392B]"],[class~="!text-[#C0392B]"],[class~="max-md:text-[#C0392B]"],[class~="max-md:!text-[#C0392B]"]) { color: var(--mo-rojo) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#C0392B]"]::placeholder { color: var(--mo-rojo) !important; }
+  html.movil-oscuro :is([class~="text-[#B26A00]"],[class~="!text-[#B26A00]"],[class~="max-md:text-[#B26A00]"],[class~="max-md:!text-[#B26A00]"]) { color: var(--mo-ambar) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#B26A00]"]::placeholder { color: var(--mo-ambar) !important; }
+  html.movil-oscuro :is([class~="text-[#8A5300]"],[class~="!text-[#8A5300]"],[class~="max-md:text-[#8A5300]"],[class~="max-md:!text-[#8A5300]"]) { color: var(--mo-ambar) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#8A5300]"]::placeholder { color: var(--mo-ambar) !important; }
+  html.movil-oscuro :is([class~="text-[#1F8A4C]"],[class~="!text-[#1F8A4C]"],[class~="max-md:text-[#1F8A4C]"],[class~="max-md:!text-[#1F8A4C]"]) { color: var(--mo-verde) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#1F8A4C]"]::placeholder { color: var(--mo-verde) !important; }
+  html.movil-oscuro :is([class~="text-[#6B4FBB]"],[class~="!text-[#6B4FBB]"],[class~="max-md:text-[#6B4FBB]"],[class~="max-md:!text-[#6B4FBB]"]) { color: var(--mo-violeta) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#6B4FBB]"]::placeholder { color: var(--mo-violeta) !important; }
+  html.movil-oscuro :is([class~="text-[#6B3FA0]"],[class~="!text-[#6B3FA0]"],[class~="max-md:text-[#6B3FA0]"],[class~="max-md:!text-[#6B3FA0]"]) { color: var(--mo-violeta) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#6B3FA0]"]::placeholder { color: var(--mo-violeta) !important; }
+  html.movil-oscuro :is([class~="border-[#EEF1F6]"],[class~="!border-[#EEF1F6]"],[class~="max-md:border-[#EEF1F6]"],[class~="max-md:!border-[#EEF1F6]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#EEF1F6]"],[class~="!border-b-[#EEF1F6]"],[class~="max-md:border-b-[#EEF1F6]"],[class~="max-md:!border-b-[#EEF1F6]"]) { border-bottom-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#EEF1F6]"],[class~="!divide-[#EEF1F6]"],[class~="max-md:divide-[#EEF1F6]"],[class~="max-md:!divide-[#EEF1F6]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#EEF1F6]"],[class~="!ring-[#EEF1F6]"],[class~="max-md:ring-[#EEF1F6]"],[class~="max-md:!ring-[#EEF1F6]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#E3E8F0]"],[class~="!border-[#E3E8F0]"],[class~="max-md:border-[#E3E8F0]"],[class~="max-md:!border-[#E3E8F0]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#E3E8F0]"],[class~="!border-b-[#E3E8F0]"],[class~="max-md:border-b-[#E3E8F0]"],[class~="max-md:!border-b-[#E3E8F0]"]) { border-bottom-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#E3E8F0]"],[class~="!divide-[#E3E8F0]"],[class~="max-md:divide-[#E3E8F0]"],[class~="max-md:!divide-[#E3E8F0]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#E3E8F0]"],[class~="!ring-[#E3E8F0]"],[class~="max-md:ring-[#E3E8F0]"],[class~="max-md:!ring-[#E3E8F0]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#E6EBF2]"],[class~="!border-[#E6EBF2]"],[class~="max-md:border-[#E6EBF2]"],[class~="max-md:!border-[#E6EBF2]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#E6EBF2]"],[class~="!border-b-[#E6EBF2]"],[class~="max-md:border-b-[#E6EBF2]"],[class~="max-md:!border-b-[#E6EBF2]"]) { border-bottom-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#E6EBF2]"],[class~="!divide-[#E6EBF2]"],[class~="max-md:divide-[#E6EBF2]"],[class~="max-md:!divide-[#E6EBF2]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#E6EBF2]"],[class~="!ring-[#E6EBF2]"],[class~="max-md:ring-[#E6EBF2]"],[class~="max-md:!ring-[#E6EBF2]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#DCE3EE]"],[class~="!border-[#DCE3EE]"],[class~="max-md:border-[#DCE3EE]"],[class~="max-md:!border-[#DCE3EE]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#DCE3EE]"],[class~="!border-b-[#DCE3EE]"],[class~="max-md:border-b-[#DCE3EE]"],[class~="max-md:!border-b-[#DCE3EE]"]) { border-bottom-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#DCE3EE]"],[class~="!divide-[#DCE3EE]"],[class~="max-md:divide-[#DCE3EE]"],[class~="max-md:!divide-[#DCE3EE]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#DCE3EE]"],[class~="!ring-[#DCE3EE]"],[class~="max-md:ring-[#DCE3EE]"],[class~="max-md:!ring-[#DCE3EE]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#E9EEF5]"],[class~="!border-[#E9EEF5]"],[class~="max-md:border-[#E9EEF5]"],[class~="max-md:!border-[#E9EEF5]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#E9EEF5]"],[class~="!border-b-[#E9EEF5]"],[class~="max-md:border-b-[#E9EEF5]"],[class~="max-md:!border-b-[#E9EEF5]"]) { border-bottom-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#E9EEF5]"],[class~="!divide-[#E9EEF5]"],[class~="max-md:divide-[#E9EEF5]"],[class~="max-md:!divide-[#E9EEF5]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#E9EEF5]"],[class~="!ring-[#E9EEF5]"],[class~="max-md:ring-[#E9EEF5]"],[class~="max-md:!ring-[#E9EEF5]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#D3DBE7]"],[class~="!border-[#D3DBE7]"],[class~="max-md:border-[#D3DBE7]"],[class~="max-md:!border-[#D3DBE7]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#D3DBE7]"],[class~="!border-b-[#D3DBE7]"],[class~="max-md:border-b-[#D3DBE7]"],[class~="max-md:!border-b-[#D3DBE7]"]) { border-bottom-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#D3DBE7]"],[class~="!divide-[#D3DBE7]"],[class~="max-md:divide-[#D3DBE7]"],[class~="max-md:!divide-[#D3DBE7]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#D3DBE7]"],[class~="!ring-[#D3DBE7]"],[class~="max-md:ring-[#D3DBE7]"],[class~="max-md:!ring-[#D3DBE7]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#C9D3E1]"],[class~="!border-[#C9D3E1]"],[class~="max-md:border-[#C9D3E1]"],[class~="max-md:!border-[#C9D3E1]"]) { border-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="border-b-[#C9D3E1]"],[class~="!border-b-[#C9D3E1]"],[class~="max-md:border-b-[#C9D3E1]"],[class~="max-md:!border-b-[#C9D3E1]"]) { border-bottom-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="divide-[#C9D3E1]"],[class~="!divide-[#C9D3E1]"],[class~="max-md:divide-[#C9D3E1]"],[class~="max-md:!divide-[#C9D3E1]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="ring-[#C9D3E1]"],[class~="!ring-[#C9D3E1]"],[class~="max-md:ring-[#C9D3E1]"],[class~="max-md:!ring-[#C9D3E1]"]) { --tw-ring-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="border-[#B7C1D1]"],[class~="!border-[#B7C1D1]"],[class~="max-md:border-[#B7C1D1]"],[class~="max-md:!border-[#B7C1D1]"]) { border-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="border-b-[#B7C1D1]"],[class~="!border-b-[#B7C1D1]"],[class~="max-md:border-b-[#B7C1D1]"],[class~="max-md:!border-b-[#B7C1D1]"]) { border-bottom-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="divide-[#B7C1D1]"],[class~="!divide-[#B7C1D1]"],[class~="max-md:divide-[#B7C1D1]"],[class~="max-md:!divide-[#B7C1D1]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="ring-[#B7C1D1]"],[class~="!ring-[#B7C1D1]"],[class~="max-md:ring-[#B7C1D1]"],[class~="max-md:!ring-[#B7C1D1]"]) { --tw-ring-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="border-[#2B4573]"],[class~="!border-[#2B4573]"],[class~="max-md:border-[#2B4573]"],[class~="max-md:!border-[#2B4573]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#2B4573]"],[class~="!border-b-[#2B4573]"],[class~="max-md:border-b-[#2B4573]"],[class~="max-md:!border-b-[#2B4573]"]) { border-bottom-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#2B4573]"],[class~="!divide-[#2B4573]"],[class~="max-md:divide-[#2B4573]"],[class~="max-md:!divide-[#2B4573]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#2B4573]"],[class~="!ring-[#2B4573]"],[class~="max-md:ring-[#2B4573]"],[class~="max-md:!ring-[#2B4573]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#14284B]"],[class~="!border-[#14284B]"],[class~="max-md:border-[#14284B]"],[class~="max-md:!border-[#14284B]"]) { border-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="border-b-[#14284B]"],[class~="!border-b-[#14284B]"],[class~="max-md:border-b-[#14284B]"],[class~="max-md:!border-b-[#14284B]"]) { border-bottom-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="divide-[#14284B]"],[class~="!divide-[#14284B]"],[class~="max-md:divide-[#14284B]"],[class~="max-md:!divide-[#14284B]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="ring-[#14284B]"],[class~="!ring-[#14284B]"],[class~="max-md:ring-[#14284B]"],[class~="max-md:!ring-[#14284B]"]) { --tw-ring-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="border-[#E4F4EA]"],[class~="!border-[#E4F4EA]"],[class~="max-md:border-[#E4F4EA]"],[class~="max-md:!border-[#E4F4EA]"]) { border-color: var(--mo-verde-borde) !important; }
+  html.movil-oscuro :is([class~="border-b-[#E4F4EA]"],[class~="!border-b-[#E4F4EA]"],[class~="max-md:border-b-[#E4F4EA]"],[class~="max-md:!border-b-[#E4F4EA]"]) { border-bottom-color: var(--mo-verde-borde) !important; }
+  html.movil-oscuro :is([class~="divide-[#E4F4EA]"],[class~="!divide-[#E4F4EA]"],[class~="max-md:divide-[#E4F4EA]"],[class~="max-md:!divide-[#E4F4EA]"]) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-verde-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#E4F4EA]"],[class~="!ring-[#E4F4EA]"],[class~="max-md:ring-[#E4F4EA]"],[class~="max-md:!ring-[#E4F4EA]"]) { --tw-ring-color: var(--mo-verde-borde) !important; }
+  html.movil-oscuro :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"]) { background-color: var(--mo-fondo) !important; }
+  html.movil-oscuro .hoja-movil:is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"]), html.movil-oscuro .hoja-movil :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#F4F7FB]"],[class~="!bg-[#F4F7FB]"],[class~="max-md:bg-[#F4F7FB]"],[class~="max-md:!bg-[#F4F7FB]"]) :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"]) { background-color: var(--mo-elevado) !important; }
+  html.movil-oscuro :is([class~="bg-[#F1F4F8]"],[class~="!bg-[#F1F4F8]"],[class~="max-md:bg-[#F1F4F8]"],[class~="max-md:!bg-[#F1F4F8]"]) :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"]) { background-color: var(--mo-elevado) !important; }
+  html.movil-oscuro :is([class~="bg-[#EDF1F7]"],[class~="!bg-[#EDF1F7]"],[class~="max-md:bg-[#EDF1F7]"],[class~="max-md:!bg-[#EDF1F7]"]) :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"]) { background-color: var(--mo-elevado) !important; }
+  html.movil-oscuro :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"]):is([class~="shadow-sm"],[class~="!shadow-sm"],[class~="max-md:shadow-sm"],[class~="max-md:!shadow-sm"]) { background-color: var(--mo-elevado) !important; }
+  html.movil-oscuro :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"])[class*="shadow-[0_2px"] { background-color: #fff !important; }
+  html.movil-oscuro :is([class~="bg-white/95"],[class~="!bg-white/95"],[class~="max-md:bg-white/95"],[class~="max-md:!bg-white/95"]) { background-color: var(--mo-panel-vidrio) !important; }
+  /* Avisos (toast) del teléfono. */
+  html.movil-oscuro :is([class~="max-md:!bg-white/85"]) { background-color: var(--mo-aviso) !important; }
+  html.movil-oscuro :is([class~="max-md:!text-[#14284B]"]) { color: var(--mo-texto) !important; }
+  html.movil-oscuro :is([class~="bg-[#EDF0F4]"],[class~="!bg-[#EDF0F4]"],[class~="max-md:bg-[#EDF0F4]"],[class~="max-md:!bg-[#EDF0F4]"]) { background-color: var(--mo-panel) !important; }
+  html.movil-oscuro :is([class~="bg-[#E6ECFA]"],[class~="!bg-[#E6ECFA]"],[class~="max-md:bg-[#E6ECFA]"],[class~="max-md:!bg-[#E6ECFA]"]) { background-color: var(--mo-acento-tenue) !important; }
+  html.movil-oscuro :is([class~="bg-[#E6EEFA]"],[class~="!bg-[#E6EEFA]"],[class~="max-md:bg-[#E6EEFA]"],[class~="max-md:!bg-[#E6EEFA]"]) { background-color: var(--mo-acento-tenue) !important; }
+  html.movil-oscuro :is([class~="bg-[#E3E9F4]"],[class~="!bg-[#E3E9F4]"],[class~="max-md:bg-[#E3E9F4]"],[class~="max-md:!bg-[#E3E9F4]"]) { background-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="bg-[#9AA8BD]"],[class~="!bg-[#9AA8BD]"],[class~="max-md:bg-[#9AA8BD]"],[class~="max-md:!bg-[#9AA8BD]"]) { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="bg-[#A9B8D0]"],[class~="!bg-[#A9B8D0]"],[class~="max-md:bg-[#A9B8D0]"],[class~="max-md:!bg-[#A9B8D0]"]) { background-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="text-[#C9D6EA]"],[class~="!text-[#C9D6EA]"],[class~="max-md:text-[#C9D6EA]"],[class~="max-md:!text-[#C9D6EA]"]) { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#C9D6EA]"]::placeholder { color: var(--mo-texto-4) !important; }
+  html.movil-oscuro :is([class~="text-[#3A5BA9]"],[class~="!text-[#3A5BA9]"],[class~="max-md:text-[#3A5BA9]"],[class~="max-md:!text-[#3A5BA9]"]) { color: var(--mo-acento) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#3A5BA9]"]::placeholder { color: var(--mo-acento) !important; }
+  html.movil-oscuro :is([class~="text-[#A0620A]"],[class~="!text-[#A0620A]"],[class~="max-md:text-[#A0620A]"],[class~="max-md:!text-[#A0620A]"]) { color: var(--mo-ambar) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#A0620A]"]::placeholder { color: var(--mo-ambar) !important; }
+  html.movil-oscuro :is([class~="text-[#8A5200]"],[class~="!text-[#8A5200]"],[class~="max-md:text-[#8A5200]"],[class~="max-md:!text-[#8A5200]"]) { color: var(--mo-ambar) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#8A5200]"]::placeholder { color: var(--mo-ambar) !important; }
+  html.movil-oscuro :is([class~="text-[#8A4A96]"],[class~="!text-[#8A4A96]"],[class~="max-md:text-[#8A4A96]"],[class~="max-md:!text-[#8A4A96]"]) { color: var(--mo-violeta) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#8A4A96]"]::placeholder { color: var(--mo-violeta) !important; }
+  html.movil-oscuro :is([class~="text-[#1F7A45]"],[class~="!text-[#1F7A45]"],[class~="max-md:text-[#1F7A45]"],[class~="max-md:!text-[#1F7A45]"]) { color: var(--mo-verde) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#1F7A45]"]::placeholder { color: var(--mo-verde) !important; }
+  html.movil-oscuro :is([class~="text-[#7A8AA3]"],[class~="!text-[#7A8AA3]"],[class~="max-md:text-[#7A8AA3]"],[class~="max-md:!text-[#7A8AA3]"]) { color: var(--mo-texto-3) !important; }
+  html.movil-oscuro [class~="placeholder:text-[#7A8AA3]"]::placeholder { color: var(--mo-texto-3) !important; }
+  html.movil-oscuro :is([class~="border-[#C5CFDD]"],[class~="!border-[#C5CFDD]"],[class~="max-md:border-[#C5CFDD]"],[class~="max-md:!border-[#C5CFDD]"]) { border-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="ring-[#C5CFDD]"],[class~="!ring-[#C5CFDD]"],[class~="max-md:ring-[#C5CFDD]"],[class~="max-md:!ring-[#C5CFDD]"]) { --tw-ring-color: var(--mo-borde-fuerte) !important; }
+  html.movil-oscuro :is([class~="border-[#EDF1F7]"],[class~="!border-[#EDF1F7]"],[class~="max-md:border-[#EDF1F7]"],[class~="max-md:!border-[#EDF1F7]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#EDF1F7]"],[class~="!ring-[#EDF1F7]"],[class~="max-md:ring-[#EDF1F7]"],[class~="max-md:!ring-[#EDF1F7]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="border-[#F4F7FB]"],[class~="!border-[#F4F7FB]"],[class~="max-md:border-[#F4F7FB]"],[class~="max-md:!border-[#F4F7FB]"]) { border-color: var(--mo-borde) !important; }
+  html.movil-oscuro :is([class~="ring-[#F4F7FB]"],[class~="!ring-[#F4F7FB]"],[class~="max-md:ring-[#F4F7FB]"],[class~="max-md:!ring-[#F4F7FB]"]) { --tw-ring-color: var(--mo-borde) !important; }
+  html.movil-oscuro [class~="focus-within:bg-white"]:focus-within, html.movil-oscuro [class~="active:bg-white"]:active { background-color: var(--mo-elevado) !important; }
+  /* Degradado que tapa el contenido detrás de botones pegados abajo */
+  html.movil-oscuro :is([class~="from-white"],[class~="!from-white"],[class~="max-md:from-white"],[class~="max-md:!from-white"]) { --tw-gradient-from: var(--mo-fondo) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgba(18,18,18,0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+  /* Dentro de las hojas (fondo panel) los grupos suben a superficie y lo que va encima a elevado, para que se distingan. */
+  html.movil-oscuro .hoja-movil :is(:is([class~="bg-[#F4F7FB]"],[class~="!bg-[#F4F7FB]"],[class~="max-md:bg-[#F4F7FB]"],[class~="max-md:!bg-[#F4F7FB]"]), :is([class~="bg-[#F1F4F8]"],[class~="!bg-[#F1F4F8]"],[class~="max-md:bg-[#F1F4F8]"],[class~="max-md:!bg-[#F1F4F8]"]), :is([class~="bg-[#EDF1F7]"],[class~="!bg-[#EDF1F7]"],[class~="max-md:bg-[#EDF1F7]"],[class~="max-md:!bg-[#EDF1F7]"]), :is([class~="bg-[#F7F9FC]"],[class~="!bg-[#F7F9FC]"],[class~="max-md:bg-[#F7F9FC]"],[class~="max-md:!bg-[#F7F9FC]"]), :is([class~="bg-[#E9EEF5]"],[class~="!bg-[#E9EEF5]"],[class~="max-md:bg-[#E9EEF5]"],[class~="max-md:!bg-[#E9EEF5]"])) { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro .hoja-movil :is(:is([class~="bg-[#F4F7FB]"],[class~="!bg-[#F4F7FB]"],[class~="max-md:bg-[#F4F7FB]"],[class~="max-md:!bg-[#F4F7FB]"]), :is([class~="bg-[#F1F4F8]"],[class~="!bg-[#F1F4F8]"],[class~="max-md:bg-[#F1F4F8]"],[class~="max-md:!bg-[#F1F4F8]"]), :is([class~="bg-[#EDF1F7]"],[class~="!bg-[#EDF1F7]"],[class~="max-md:bg-[#EDF1F7]"],[class~="max-md:!bg-[#EDF1F7]"])) :is(:is([class~="bg-[#F4F7FB]"],[class~="!bg-[#F4F7FB]"],[class~="max-md:bg-[#F4F7FB]"],[class~="max-md:!bg-[#F4F7FB]"]), :is([class~="bg-[#F1F4F8]"],[class~="!bg-[#F1F4F8]"],[class~="max-md:bg-[#F1F4F8]"],[class~="max-md:!bg-[#F1F4F8]"]), :is([class~="bg-[#EDF1F7]"],[class~="!bg-[#EDF1F7]"],[class~="max-md:bg-[#EDF1F7]"],[class~="max-md:!bg-[#EDF1F7]"]), :is([class~="bg-white"],[class~="!bg-white"],[class~="max-md:bg-white"],[class~="max-md:!bg-white"])) { background-color: var(--mo-elevado) !important; }
+  html.movil-oscuro .hoja-movil :is(:is([class~="divide-[#DCE3EE]"],[class~="!divide-[#DCE3EE]"],[class~="max-md:divide-[#DCE3EE]"],[class~="max-md:!divide-[#DCE3EE]"]), :is([class~="divide-[#E6EBF2]"],[class~="!divide-[#E6EBF2]"],[class~="max-md:divide-[#E6EBF2]"],[class~="max-md:!divide-[#E6EBF2]"]), :is([class~="divide-[#EEF1F6]"],[class~="!divide-[#EEF1F6]"],[class~="max-md:divide-[#EEF1F6]"],[class~="max-md:!divide-[#EEF1F6]"])) > :not([hidden]) ~ :not([hidden]) { border-color: var(--mo-borde) !important; }
+  /* Esqueletos de carga */
+  html.movil-oscuro .esqueleto { background-color: var(--mo-superficie) !important; }
+  html.movil-oscuro .hoja-movil .esqueleto { background-color: var(--mo-elevado) !important; }
+}
