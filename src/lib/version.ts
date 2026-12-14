@@ -12,9 +12,21 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 439,
+    build: 440,
     fecha: "2026-12-14",
     estado: "publicada_actual",
+    tipo: "Parche",
+    tagGit: "v2.0.0-b440",
+    descripcion: "Corrige el color del texto en el campo de Venta rápida en modo claro móvil.",
+    cambios: [
+      "El texto del campo de despacho rápido usa explícitamente #14284B en modo claro (y se traduce automáticamente a texto claro en modo oscuro móvil), evitando que quede blanco cuando el sistema está en tema oscuro.",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 439,
+    fecha: "2026-12-14",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b439",
     descripcion: "PWA standalone sin barra de direcciones, teclado sobre la barra inferior y atajos rápidos en Venta rápida.",

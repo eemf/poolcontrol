@@ -298,7 +298,10 @@ export default function QuickDispatchInput({
                 autoFocus={autoFocus}
                 autoCapitalize="none"
                 autoCorrect="off"
-                className={cn("pl-9 pr-20 h-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0", claro && "pl-11 pr-28 text-[16px] font-semibold placeholder:text-[#A9B8D0] placeholder:font-medium")}
+                className={cn(
+                    "pl-9 pr-20 h-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
+                    claro && "pl-11 pr-28 text-[16px] font-semibold text-[#14284B] caret-[#0B7C77] placeholder:text-[#8A97AB] placeholder:font-medium"
+                )}
                 disabled={loading || isLoading}
             />
             <Button
