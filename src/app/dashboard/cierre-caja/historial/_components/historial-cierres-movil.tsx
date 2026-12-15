@@ -5,7 +5,8 @@ import React, { useEffect, useState } from 'react';
 import { Vacio } from '@/components/movil/vacio';
 import { format, isToday, isYesterday } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Archive, CalendarDays, Clock, CreditCard, Search, UserRound, Wallet, X, type LucideIcon } from '@/components/movil/iconos';
+import { Archive } from '@/components/movil/iconos';
+import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { cn } from '@/lib/utils';
 import { q } from '@/components/movil/filas';
 import { HojaMovil } from '@/components/movil/hoja';
@@ -13,7 +14,7 @@ import { PaginaHoja } from '@/app/dashboard/ventas/_components/movil/comun';
 import { FilaPlana } from '@/components/movil/monto-grande';
 import type { CierreCaja } from '@/lib/tipos';
 import { toDate, useHistorialCierreCaja } from '../_hooks/use-historial-cierre-caja';
-import { BUSCADOR, NOTA } from '@/components/movil/campos';
+import { NOTA } from '@/components/movil/campos';
 
 const PASO = 10;
 const pendiente = (c: CierreCaja) => c.estadoEfectivo === 'pendiente' || (c.pagosTarjeta > 0 && c.estadoTarjeta === 'pendiente');
@@ -38,6 +39,7 @@ export function HojaHistorialCierres({ open, onOpenChange }: { open: boolean; on
 function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const h = useHistorialCierreCaja();
   const [abierto, setAbierto] = useState<CierreCaja | null>(null);
+  const [buscando, setBuscando] = useState(!!h.filtro);
   // En el teléfono no hay paginación: se muestran de 10 en 10 con «Ver más».
   useEffect(() => { h.setCurrentPage(1); h.setItemsPerPage(PASO); }, [h.mostrarTodos, h.filtro]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -48,7 +50,8 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
     <HojaMovil open={open} onOpenChange={(o) => { if (!o) setAbierto(null); onOpenChange(o); }} titulo="Historial de cierres" altoFijo="90dvh"
       pagina={abierto ? { contenido: <DetalleCierre c={abierto} onCerrar={() => setAbierto(null)} />, onAtras: () => setAbierto(null) } : undefined}>
       <div className="flex-1 flex flex-col">
-      <div className="grid grid-cols-2 p-1 rounded-full bg-[#F1F4F8]">
+      <div className="flex items-center gap-2">
+      <div className="flex-1 grid grid-cols-2 p-1 rounded-full bg-[#F1F4F8]">
         {([[false, 'Pendientes', h.totalPendientes], [true, 'Todos', h.mostrarTodos ? h.totalCargados : null]] as const).map(([todos, t, n]) => {
           const activo = h.mostrarTodos === todos;
           return (
@@ -62,13 +65,10 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
           );
         })}
       </div>
+      {!buscando && <BotonLupa onClick={() => setBuscando(true)} />}
+      </div>
 
-      <label className={cn(BUSCADOR, 'mt-3')}>
-        <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
-        <input value={h.filtro} onChange={(e) => h.setFiltro(e.target.value)} enterKeyHint="search" placeholder="Buscar # de cierre o usuario"
-          className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
-        {h.filtro && <button type="button" aria-label="Borrar búsqueda" onClick={() => h.setFiltro('')} className="h-5 w-5 rounded-full bg-[#B7C1D1] text-white grid place-items-center"><X className="h-3 w-3" strokeWidth={3} /></button>}
-      </label>
+      {buscando && <CampoLupa className="mt-3" valor={h.filtro} onCambio={h.setFiltro} placeholder="Buscar # de cierre o usuario" onCerrar={() => setBuscando(false)} />}
 
       {h.isLoading ? (
         <EsqueletoLista className="mt-1" />
@@ -87,7 +87,6 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
                   const [dt, dc] = difTexto(c.diferencia || 0);
                   return (
                     <button key={c.id} type="button" onClick={() => setAbierto(c)} className="w-full flex items-center gap-4 py-3 text-left active:opacity-60">
-                      <Archive className={cn('h-5 w-5 shrink-0', pendiente(c) ? 'text-[#B26A00]' : 'text-[#5A6B85]')} strokeWidth={1.75} />
                       <span className="flex-1 min-w-0 leading-tight">
                         <span className="block text-[16px] font-semibold">Cierre #{c.idCuadre}</span>
                         <span className="block text-[13px] text-[#8A97AB] mt-0.5 truncate">{[cuando(c.fecha), c.usuarioNombre].filter(Boolean).join(' · ')}</span>
@@ -123,27 +122,21 @@ function DetalleCierre({ c, onCerrar }: { c: CierreCaja; onCerrar: () => void })
   const [dt, dc] = difTexto(c.diferencia || 0);
   const porLiquidar = pendiente(c);
   const m = c.snapshotMonedas;
-  const fecha = (f: unknown) => format(toDate(f), "EEEE d 'de' MMMM, h:mm a", { locale: es }).replace(/^./, (x) => x.toUpperCase());
-  const dato = (I: LucideIcon, t: string, v: React.ReactNode) => (
-    <div className="flex items-start gap-4 py-3">
-      <I className="h-5 w-5 shrink-0 mt-0.5 text-[#5A6B85]" strokeWidth={1.75} />
-      <span className="flex-1 min-w-0 leading-tight">
-        <span className="block text-[12.5px] text-[#8A97AB]">{t}</span>
-        <span className="block text-[15px] font-semibold mt-0.5">{v}</span>
-      </span>
+  const fecha = (f: unknown) => format(toDate(f), "EEE d MMM, h:mm a", { locale: es }).replace(/^./, (x) => x.toUpperCase());
+  const dato = (t: string, v: React.ReactNode) => (
+    <div className="flex items-baseline justify-between gap-4 py-2.5">
+      <span className="text-[14.5px] text-[#5A6B85] shrink-0">{t}</span>
+      <span className="min-w-0 truncate text-right text-[14.5px] font-semibold">{v}</span>
     </div>
   );
   const estado = (e?: string) => <span className={e === 'pendiente' ? 'text-[#B26A00]' : 'text-[#1F8A4C]'}>{e === 'pendiente' ? 'Por liquidar' : 'Procesado'}</span>;
 
   return (
     <PaginaHoja atras="Historial" titulo={`Cierre #${c.idCuadre}`} onAtras={onCerrar}>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div className="text-center">
-          <span className="mx-auto h-14 w-14 rounded-full bg-[#F1F4F8] grid place-items-center">
-            <Archive className={cn('h-6 w-6', porLiquidar ? 'text-[#B26A00]' : 'text-[#5A6B85]')} strokeWidth={1.75} />
-          </span>
-          <p className="mt-3 text-[14px] text-[#5A6B85]">Se liquidó</p>
-          <p className="text-[40px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.03em]">{q(liquida(c))}</p>
+          <p className="text-[14px] text-[#5A6B85]">Se liquidó</p>
+          <p className="text-[36px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.03em]">{q(liquida(c))}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <span className={cn('inline-flex h-7 px-3 rounded-full items-center text-[12.5px] font-bold', Math.abs(c.diferencia || 0) < 0.005 ? 'bg-[#E4F4EA]' : (c.diferencia || 0) < 0 ? 'bg-[#FBE3E0]' : 'bg-[#FDF0D8]', dc)}>
               {dt.replace(/^./, (x) => x.toUpperCase())}
@@ -157,11 +150,10 @@ function DetalleCierre({ c, onCerrar }: { c: CierreCaja; onCerrar: () => void })
         <section>
           <h3 className="text-[13px] font-medium text-[#5A6B85]">Datos</h3>
           <div className="divide-y divide-[#EEF1F6]">
-            {dato(CalendarDays, 'Cerrado', fecha(c.fecha))}
-            {dato(Clock, 'Período desde', fecha(c.inicioDelPeriodo))}
-            {c.usuarioNombre && dato(UserRound, 'Hecho por', c.usuarioNombre)}
-            {dato(Wallet, 'Efectivo', estado(c.estadoEfectivo))}
-            {c.pagosTarjeta > 0 && dato(CreditCard, 'Tarjeta', estado(c.estadoTarjeta))}
+            {dato('Período', `${fecha(c.inicioDelPeriodo)} – ${format(toDate(c.fecha), 'd MMM, h:mm a', { locale: es })}`)}
+            {c.usuarioNombre && dato('Hecho por', c.usuarioNombre)}
+            {dato('Efectivo', estado(c.estadoEfectivo))}
+            {c.pagosTarjeta > 0 && dato('Tarjeta', estado(c.estadoTarjeta))}
           </div>
         </section>
 

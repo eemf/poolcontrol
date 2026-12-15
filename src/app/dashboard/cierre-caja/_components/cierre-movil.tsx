@@ -9,7 +9,7 @@ import { useSucursal } from '@/hooks/use-sucursal';
 import { toDate } from '@/lib/firebase/servicios/utils';
 import type { CierreCaja } from '@/lib/tipos';
 import { es } from 'date-fns/locale';
-import { Archive, Check, ChevronRight, History, TriangleAlert } from '@/components/movil/iconos';
+import { Check, ChevronRight, History, TriangleAlert } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { q } from '@/components/movil/filas';
 import { fuenteTexto, TITULO } from '@/components/movil/fuentes';
@@ -18,6 +18,7 @@ import { FilaPlana, MontoGrande } from '@/components/movil/monto-grande';
 import type { useCierreCaja } from '../_hooks/use-cierre-caja';
 import { HojaHistorialCierres } from '../historial/_components/historial-cierres-movil';
 import { CAMPO_LARGO } from '@/components/movil/campos';
+import { PEGADO } from '@/app/dashboard/administracion/inventario/_components/inventario-movil';
 
 type C = ReturnType<typeof useCierreCaja>;
 const PASOS = ['Revisar pendientes', 'Contar el efectivo', 'Fondo y liquidación'];
@@ -62,7 +63,7 @@ export function CierreMovil({ c }: { c: C }) {
 
   return (
     <div style={{ fontFamily: 'var(--font-texto)' }}
-      className={cn(fuenteTexto.variable, 'md:hidden -mx-4 -mt-4 -mb-28 sm:-mx-6 sm:-mt-6 sm:-mb-28 min-h-[100dvh] flex flex-col bg-white px-5 pt-4 pb-[9.5rem] text-[#14284B] antialiased')}>
+      className={cn(fuenteTexto.variable, 'md:hidden -mx-4 -mt-4 -mb-28 sm:-mx-6 sm:-mt-6 sm:-mb-28 min-h-[100dvh] flex flex-col bg-white px-5 pt-4 pb-[13rem] text-[#14284B] antialiased')}>
       <div className="flex items-center gap-2">
         <h1 className={cn(TITULO, 'flex-1')}>Cierre de caja</h1>
         <button type="button" onClick={() => setHistorial(true)} aria-label="Historial de cierres" className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center active:bg-[#E3E8F0]">
@@ -163,7 +164,7 @@ export function CierreMovil({ c }: { c: C }) {
         </>
       )}
 
-      <div className="mt-auto pt-6">
+      <div className={PEGADO}>
         <button type="button" disabled={!puede} onClick={() => (paso < 2 ? setPaso(paso + 1) : setConfirmando(true))}
           className="w-full h-[52px] rounded-full bg-[#0B7C77] text-white text-[16px] font-bold active:scale-[0.98] transition disabled:opacity-45 disabled:active:scale-100">
           {paso === 1 && !contado ? 'Escriba lo contado' : paso < 2 ? 'Siguiente' : c.hayOperacionesPendientes ? 'Resuelva los pendientes para cerrar' : 'Cerrar caja'}
@@ -216,7 +217,6 @@ function UltimoCierre({ onAbrir }: { onAbrir: () => void }) {
   const liquidado = (u.efectivoFinalContado || 0) - (u.cajaSiguienteTurno || 0);
   return (
     <button type="button" onClick={onAbrir} className="mt-2 w-full flex items-center gap-4 py-2 text-left active:opacity-60">
-      <Archive className="h-5 w-5 shrink-0 text-[#5A6B85]" strokeWidth={1.75} />
       <span className="flex-1 min-w-0 leading-tight">
         <span className="block text-[15px] font-semibold">Último cierre #{u.idCuadre}</span>
         <span className="block text-[13px] text-[#8A97AB] mt-0.5 truncate">

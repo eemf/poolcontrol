@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useVentaCompleta } from '@/app/dashboard/ventas/_components/movil/venta-completa-movil';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Banknote, Check, Coins, CreditCard, ExternalLink, ReceiptText, type LucideIcon } from '@/components/movil/iconos';
@@ -35,13 +36,14 @@ export function Opciones<T extends string>({ titulo, opciones, valor, onCambio }
 export function HojaPago({ pago, operador, onCerrar, onEliminar }: { pago: PagoVisual | null; operador: string; onCerrar: () => void; onEliminar?: () => Promise<void> }) {
   const [confirmar, setConfirmar] = useState(false);
   const [borrando, setBorrando] = useState(false);
+  const vc = useVentaCompleta('Pago', pago?.id);
   useEffect(() => { setConfirmar(false); setBorrando(false); }, [pago?.id]);
   const eliminar = async () => { setBorrando(true); try { await onEliminar?.(); } finally { setBorrando(false); } };
   const fila = (k: string, v: string, c?: string) => (
     <div key={k} className="flex items-start justify-between gap-4 py-2.5 text-[15px]"><span className="text-[#5A6B85] shrink-0">{k}</span><b className={cn('text-right font-semibold', c)}>{v}</b></div>
   );
   return (
-    <HojaMovil open={!!pago} onOpenChange={(o) => !o && onCerrar()} titulo={pago ? `Pago ${pago.idsPagoTexto}` : 'Pago'} sub={pago?.clienteNombre}
+    <HojaMovil open={!!pago} onOpenChange={(o) => !o && onCerrar()} pagina={vc.pagina} capa={vc.capa} bloqueada={vc.bloqueada} titulo={pago ? `Pago ${pago.idsPagoTexto}` : 'Pago'} sub={pago?.clienteNombre}
       accion={onEliminar ? (confirmar ? { texto: 'Sí, eliminar pago', tono: 'peligro', onClick: eliminar, cargando: borrando } : { texto: 'Eliminar pago', tono: 'peligro', onClick: () => setConfirmar(true) }) : undefined}>
       {pago && (
         <>
@@ -76,9 +78,9 @@ export function HojaPago({ pago, operador, onCerrar, onEliminar }: { pago: PagoV
                   </div>
                 )) : <p className="py-2 text-[13.5px] text-[#5A6B85]">Abono al saldo de la venta, sin detalle de productos.</p>}
               </div>
-              <a href={`/dashboard/historial-ventas?ventaId=${v.ventaDocId}`} className="mt-2 h-9 px-3.5 rounded-full bg-[#F1F4F8] text-[13.5px] font-semibold text-[#0B7C77] inline-flex items-center gap-1.5 active:bg-[#E3E8F0]">
+              <button type="button" onClick={() => vc.abrir(v.ventaDocId)} className="mt-2 h-9 px-3.5 rounded-full bg-[#F1F4F8] text-[13.5px] font-semibold text-[#0B7C77] inline-flex items-center gap-1.5 active:bg-[#E3E8F0]">
                 <ExternalLink className="h-4 w-4" />Ver venta
-              </a>
+              </button>
             </section>
           ))}
         </>

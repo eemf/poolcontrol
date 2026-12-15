@@ -92,8 +92,10 @@ function Formulario({ h }: { h: H }) {
   return (
     <HojaMovil open={h.isModalOpen} onOpenChange={(o) => (o ? h.setIsModalOpen(true) : h.handleCloseModal())} titulo={editando ? 'Editar máquina' : 'Nueva máquina'} sub={editando ? `#${editando.idTragamonedas}` : undefined}
       accion={{ texto: editando ? 'Guardar cambios' : 'Guardar máquina', onClick: () => h.handleSubmit({ preventDefault() {} } as React.FormEvent), cargando: h.loading, deshabilitada: !f.nombre.trim() }}>
-      <input value={f.nombre} onChange={(e) => h.handleFormChange('nombre', e.target.value)} placeholder="Nombre (ej. Máquina 01)" autoFocus={!editando}
-        className="w-full text-[22px] font-bold bg-transparent border-b-2 border-[#E3E8F0] focus:border-[#0B7C77] outline-none py-1.5 placeholder:text-[#B7C1D1] placeholder:font-semibold" />
+      <label className="block shrink-0">
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nombre</span>
+        <input value={f.nombre} onChange={(e) => h.handleFormChange('nombre', e.target.value)} placeholder="Ej. Máquina 01" autoFocus={!editando} enterKeyHint="next" className={CAMPO} />
+      </label>
 
       <Seccion titulo="Modelo" ayuda="Opcional.">
         <input value={f.modelo || ''} onChange={(e) => h.handleFormChange('modelo', e.target.value)} placeholder="Ej. Cherry Master"

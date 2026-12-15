@@ -12,6 +12,8 @@ import { PageHeader, PillTabs, SurfaceCard, Paginacion, BotonVolverArriba } from
 import { HistorialVentaItem } from './_components/historial-venta-item';
 import { HistorialDialogs } from './_components/historial-dialogs';
 import { useHistorialVentas } from './_hooks/use-historial-ventas';
+import { useRouter } from 'next/navigation';
+import { HojaHistorialVentas } from '../ventas/_components/movil/historial-ventas-movil';
 
 export default function HistorialVentasPage() {
   const {
@@ -37,17 +39,25 @@ export default function HistorialVentasPage() {
     isLoading,
     errorPagos,
   } = useHistorialVentas();
+  const router = useRouter();
+  // En el teléfono esta ruta muestra el historial móvil (también al llegar con «Ver venta completa»).
+  const movil = <div className="md:hidden"><HojaHistorialVentas open desdeUrl onOpenChange={() => (window.history.length > 1 ? router.back() : router.push('/dashboard/ventas'))} /></div>;
 
   if (errorPagos) {
     return (
-      <div className="text-center text-rose-400 p-4">
-        {errorPagos.message}
-      </div>
+      <>
+        {movil}
+        <div className="hidden md:block text-center text-rose-400 p-4">
+          {errorPagos.message}
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <>
+    {movil}
+    <div className="hidden md:block space-y-6">
       <PageHeader
         title="Historial de Ventas"
         description="Consulta y administra el registro consolidado de cobros y abonos por turno."
@@ -149,5 +159,6 @@ export default function HistorialVentasPage() {
         confirmarCambioMetodo={confirmarCambioMetodo}
       />
     </div>
+    </>
   );
 }

@@ -8,6 +8,7 @@ import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
 import { q } from '@/components/movil/filas';
 import { usePermissions } from '@/hooks/use-permissions';
 import { cn } from '@/lib/utils';
+import { CAMPO } from '@/components/movil/campos';
 import type { Venta } from '@/lib/tipos';
 import { BotonPie, cuando, fecha, PaginaHoja, type V } from './comun';
 import { format } from 'date-fns';
@@ -124,8 +125,12 @@ export function CuentaMovil({ v, venta, onCerrar, onAgregar, onTrasladar, onSucu
                   <span className="block text-[12.5px] text-[#8A97AB] mt-0.5">
                     {cuando(i.fechaAgregado)}{pagado && <span className="text-[#1F8A4C] font-semibold"> · Pagado</span>}{parcial && <span className="text-[#B26A00] font-semibold"> · Debe {q(i.saldo)}</span>}
                   </span>
+                  {i.promocionAplicada && <span className="block text-[12.5px] text-[#B26A00] font-semibold mt-0.5">Promoción: {i.promocionAplicada.nombre}</span>}
                 </span>
-                <span className={cn('text-[15.5px] font-bold tabular-nums', pagado && 'line-through text-[#8A97AB]')}>{q(i.subtotal)}</span>
+                <span className="text-right leading-tight">
+                  {i.promocionAplicada && i.precioOriginal !== undefined && <span className="block text-[11.5px] text-[#8A97AB] line-through tabular-nums">{q(i.precioOriginal * i.cantidad)}</span>}
+                  <span className={cn('block text-[15.5px] font-bold tabular-nums', pagado && 'line-through text-[#8A97AB]')}>{q(i.subtotal)}</span>
+                </span>
               </div>
             );
           })}
@@ -135,7 +140,7 @@ export function CuentaMovil({ v, venta, onCerrar, onAgregar, onTrasladar, onSucu
   );
 }
 
-/** Una parte de la cuenta: un anillo con lo ya pagado (lleno en verde = todo pagado) y cuánto queda pendiente. */
+/** Una parte de la cuenta: su nombre y un anillo con lo ya pagado (lleno en verde = todo pagado). Debajo del nombre, lo que falta (ámbar) o el total ya pagado (verde), sin palabras. */
 function Parte({ nombre, total, falta }: { nombre: string; total: number; falta: number }) {
   const listo = falta <= 0.001;
   const pagado = Math.min(1, Math.max(0, (total - falta) / total));
@@ -144,9 +149,7 @@ function Parte({ nombre, total, falta }: { nombre: string; total: number; falta:
     <div className="flex items-center justify-end gap-2.5">
       <div className="leading-tight text-right">
         <p className="text-[12px] text-[#8A97AB]">{nombre}</p>
-        <p className="text-[14px] tabular-nums">
-          {listo ? <span className="font-semibold text-[#1F8A4C]">Pagado</span> : <span className="font-bold text-[#B26A00]">Pendiente {q(falta)}</span>}
-        </p>
+        <p className={cn('text-[14px] font-bold tabular-nums', listo ? 'text-[#1F8A4C]' : 'text-[#B26A00]')}>{q(listo ? total : falta)}</p>
       </div>
       <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0 -rotate-90" aria-label={listo ? `${nombre} pagado` : `${nombre}: pagado ${Math.round(pagado * 100)}%`}>
         <circle cx="14" cy="14" r={r} fill="none" stroke={listo ? '#1F8A4C' : '#FDF0D8'} strokeWidth="4" />
@@ -247,7 +250,7 @@ function Cortesia({ v, venta }: { v: V; venta: Venta }) {
         <input type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={4} autoFocus value={d.pinConsumo}
           onChange={(e) => da.setPinConsumo(e.target.value.replace(/\D/g, '').slice(0, 4))} onKeyDown={(e) => { if (e.key === 'Enter') confirmar(); }}
           aria-label="PIN de autorización" placeholder="••••"
-          className="mt-5 mx-auto block w-44 h-14 rounded-2xl bg-[#F4F7FB] ring-inset focus:ring-2 focus:ring-[#6B4FBB] text-center text-[26px] font-bold tracking-[0.5em] outline-none placeholder:text-[#C5CFDD]" />
+          className={cn(CAMPO, 'mt-5 mx-auto block w-44 text-center text-[24px] font-bold tracking-[0.5em]')} />
       </div>
       <div className="shrink-0 px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-[#EDF1F7] grid grid-cols-[auto_1fr] gap-2">
         <button type="button" disabled={enviando} onClick={() => da.setDialogoConsumoInternoAbierto(false)} className="h-[52px] px-5 rounded-full bg-[#EDF1F7] text-[15px] font-bold disabled:opacity-45">Cancelar</button>

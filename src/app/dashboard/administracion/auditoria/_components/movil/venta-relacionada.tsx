@@ -26,8 +26,8 @@ const ESTADO: Record<string, [string, string]> = {
 };
 
 /** Cómo está la venta ahora y todo lo que se le hizo en el período cargado (toca un paso para verlo). */
-export function VentaRelacionada({ id, actual, registros, nombreDe, onAbrir }: {
-  id: string; actual: RegistroAuditoria; registros: RegistroAuditoria[]; nombreDe: (r: RegistroAuditoria) => string; onAbrir: (r: RegistroAuditoria) => void;
+export function VentaRelacionada({ id, actual, registros, nombreDe, onAbrir, onVerVenta }: {
+  id: string; actual: RegistroAuditoria; registros: RegistroAuditoria[]; nombreDe: (r: RegistroAuditoria) => string; onAbrir: (r: RegistroAuditoria) => void; onVerVenta: (id: string) => void;
 }) {
   const { firestore } = useFirebase();
   const { sucursalId } = useSucursal();
@@ -91,9 +91,9 @@ export function VentaRelacionada({ id, actual, registros, nombreDe, onAbrir }: {
       )}
 
       {venta && (
-        <a href={`/dashboard/historial-ventas?ventaId=${venta.id}`} className="mt-1 h-9 px-3.5 rounded-full bg-white text-[13.5px] font-semibold text-[#0B7C77] inline-flex items-center gap-1.5 active:bg-[#E3E8F0]">
+        <button type="button" onClick={() => onVerVenta(venta.id)} className="mt-1 h-9 px-3.5 rounded-full bg-white text-[13.5px] font-semibold text-[#0B7C77] inline-flex items-center gap-1.5 active:bg-[#E3E8F0]">
           <ExternalLink className="h-4 w-4" />Ver venta completa
-        </a>
+        </button>
       )}
     </section>
   );

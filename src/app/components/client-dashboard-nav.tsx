@@ -9,9 +9,9 @@ import {
   Boxes, Dices, LayoutGrid, ShoppingCart, Home, Settings, ChevronDown, 
   Palette, Contact, UserCheck, ShieldCheck, Package, DollarSign, 
   TableProperties,
-  Truck, Scale, History, HandCoins, Landmark, BookUser, CalendarDays, 
-  Calendar, FlaskConical, PiggyBank, FileClock, MonitorCheck, Ghost, Layers, Moon, Wrench, Bell, Eraser, Layout, ChevronUp, Building2, Info,
-  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type, Smartphone
+  Truck, Scale, HandCoins, Landmark, BookUser, CalendarDays, 
+  Calendar, PiggyBank, FileClock, MonitorCheck, Ghost, Layers, Moon, Wrench, Bell, Eraser, Layout, ChevronUp, Building2, Info,
+  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -116,17 +116,7 @@ export const navItems: NavItemType[] = [
       { href: '/dashboard/configuraciones/acerca-de', label: 'Acerca del Sistema', icon: Info, iconColor: 'text-cyan-400', permission: 'dashboard.ver' },
     ]
   },
-  {
-    label: 'Pruebas',
-    icon: FlaskConical,
-    iconColor: 'text-violet-400',
-    items: [
-      { href: '/dashboard/pruebas/barra-caja-movil', label: 'Barra Caja Móvil', icon: Smartphone, iconColor: 'text-sky-400' },
-      { href: '/dashboard/pruebas/cuentas-ventas-movil', label: 'Cuentas Ventas Móvil', icon: ShoppingCart, iconColor: 'text-cyan-400' },
-      { href: '/dashboard/pruebas/cuentas-cliente-movil', label: 'Cuentas y Cliente Móvil', icon: Contact, iconColor: 'text-amber-400' },
-      { href: '/dashboard/pruebas/movimientos-movil', label: 'Movimientos Móvil', icon: History, iconColor: 'text-violet-400' },
-    ]
-  },
+
 ];
 
 const NavItem = React.memo(function NavItem({ 

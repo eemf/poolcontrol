@@ -9,6 +9,7 @@ import type { GeneralesTragamonedas } from '@/lib/tipos';
 import { HojaMovil } from '@/components/movil/hoja';
 import { FilaPlana, MontoGrande } from '@/components/movil/monto-grande';
 import { Segmentado } from '@/components/movil/kit-movil';
+import { CampoMonto } from '@/components/movil/campo-monto';
 import type { TragamonedasConDocId } from '../_hooks/use-gestion-tragamonedas';
 import { q } from '@/components/movil/filas';
 
@@ -94,20 +95,14 @@ export function PremioMovil({ abierto, onCerrar, maquinas, generales, sucursalId
 
         <Segmentado opciones={['Total', 'Parcial']} valor={tipo} onChange={(v) => setTipo(v as 'Total' | 'Parcial')} />
 
-        <MontoGrande etiqueta={parcial ? 'Premio ganado' : 'Premio a pagar'} valor={total} onCambio={setTotal} onListo={parcial ? undefined : registrar} tono="#B26A00" />
+        <MontoGrande etiqueta={parcial ? 'Premio ganado' : 'Premio a pagar'} valor={total} onCambio={setTotal} onListo={parcial ? undefined : registrar}/>
 
         {parcial && (
           <section className="space-y-3">
-            <label className="flex items-center justify-between gap-3 h-12 rounded-full bg-[#F1F4F8] pl-5 pr-2">
-              <span className="text-[15px] text-[#5A6B85]">Se paga ahora</span>
-              <span className="flex items-baseline gap-0.5 text-[17px] font-extrabold">
-                <span className="text-[#8A97AB]">Q</span>
-                <input inputMode="decimal" value={pagado} placeholder="0.00" aria-label="Se paga ahora"
-                  onChange={(e) => { const t = e.target.value.replace(',', '.').replace(/[^\d.]/g, ''); if (/^\d*\.?\d{0,2}$/.test(t)) setPagado(t); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') registrar(); }}
-                  className="w-24 bg-transparent outline-none text-right tabular-nums placeholder:text-[#C5CFDD] pr-3" />
-              </span>
-            </label>
+            <div>
+              <p className="pb-1.5 text-[13px] font-medium text-[#5A6B85]">Se paga ahora</p>
+              <CampoMonto texto={pagado} onTexto={setPagado} onEnter={registrar} etiqueta="Se paga ahora" />
+            </div>
             <div>
               <div className="h-2.5 rounded-full bg-[#EEF1F6] overflow-hidden">
                 <div className={cn('h-full rounded-full transition-[width] duration-300', error ? 'bg-[#C0392B]' : 'bg-[#B26A00]')} style={{ width: `${pct}%` }} />

@@ -81,7 +81,6 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-5 flex flex-col">{children}</div>
         {pie && <div className="px-5 pt-3 border-t border-[#EDF1F7]">{pie}</div>}
-        {capa}
         {accion && (
           <div className="px-5 pt-3 border-t border-[#EDF1F7]">
             <button
@@ -100,6 +99,7 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
         )}
         </div>
         )}
+        {capa}
       </DialogContent>
     </Dialog>
   );
@@ -109,7 +109,7 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
 export function Seccion({ titulo, ayuda, children }: { titulo: string; ayuda?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-[13px] font-semibold text-[#5A6B85]">{titulo}</h3>
+      <h3 className="text-[13px] font-medium text-[#5A6B85]">{titulo}</h3>
       {children}
       {ayuda && <p className="text-[12.5px] text-[#5A6B85] leading-snug">{ayuda}</p>}
     </section>

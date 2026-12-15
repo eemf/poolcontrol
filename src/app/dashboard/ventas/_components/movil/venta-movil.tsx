@@ -152,8 +152,8 @@ function Lista({ titulo, items, filtro, onQuitar }: { titulo: string; items: Det
                   {q(x.precioUnitario ?? 0)} c/u · {cuando(x.fechaAgregado)}
                   {pagado && <span className="text-[#1F8A4C] font-semibold"> · Pagado</span>}
                   {parcial && <span className="text-[#B26A00] font-semibold"> · Debe {q(x.saldo)}</span>}
-                  {x.promocionAplicada && <span className="text-[#B26A00] font-semibold"> · {x.promocionAplicada.nombre}</span>}
                 </span>
+                {x.promocionAplicada && <span className="block text-[12.5px] text-[#B26A00] font-semibold mt-0.5">Promoción: {x.promocionAplicada.nombre}</span>}
               </span>
               <span className="text-right leading-tight">
                 {x.promocionAplicada && x.precioOriginal !== undefined && <span className="block text-[11.5px] text-[#8A97AB] line-through tabular-nums">{q(x.precioOriginal * x.cantidad)}</span>}

@@ -6,9 +6,10 @@ import { es } from 'date-fns/locale';
 import { DialogTitle } from '@/components/ui/dialog';
 import { ChevronLeft, Minus, Plus, Search, Trash2, X } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
-import { q, FilaMonto } from '@/components/movil/filas';
+import { q } from '@/components/movil/filas';
 import type { Compra, ItemCompra, Producto } from '@/lib/tipos';
-import { BUSCADOR, GRUPO, LISTA } from '@/components/movil/campos';
+import { BUSCADOR, CAMPO, LISTA } from '@/components/movil/campos';
+import { MontoGrande } from '@/components/movil/monto-grande';
 
 const toDate = (f: any): Date => (typeof f?.toDate === 'function' ? f.toDate() : new Date(f));
 
@@ -26,16 +27,36 @@ export function Cabecera({ titulo, sub, derecha, onAtras }: { titulo: string; su
   );
 }
 
-export function CampoBuscar({ valor, onCambio, placeholder }: { valor: string; onCambio: (v: string) => void; placeholder: string }) {
+export function CampoBuscar({ valor, onCambio, placeholder, autoFocus }: { valor: string; onCambio: (v: string) => void; placeholder: string; autoFocus?: boolean }) {
   return (
     <label className={cn(BUSCADOR, 'mx-5 mb-2 shrink-0')}>
       <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
-      <input value={valor} onChange={(e) => onCambio(e.target.value)} placeholder={placeholder} enterKeyHint="search"
+      <input value={valor} onChange={(e) => onCambio(e.target.value)} placeholder={placeholder} enterKeyHint="search" autoFocus={autoFocus}
         className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
       {valor && <button type="button" aria-label="Borrar" onClick={() => onCambio('')} className="h-5 w-5 rounded-full bg-[#B7C1D1] text-white grid place-items-center"><X className="h-3 w-3" strokeWidth={3} /></button>}
     </label>
   );
 }
+
+/** Cantidad con − y + en una píldora (estilo de los campos); `max` limita y avisa cuando se pasa. */
+export function CampoCantidad({ valor, onCambio, max }: { valor: number; onCambio: (n: number) => void; max?: number }) {
+  const pasa = max !== undefined && valor > max;
+  return (
+    <div>
+      <p className="pb-1.5 text-[13px] font-medium text-[#5A6B85]">Cantidad</p>
+      <div className="h-12 rounded-full bg-[#F4F7FB] flex items-center px-1">
+        <button type="button" aria-label="Menos" disabled={valor <= 1} onClick={() => onCambio(valor - 1)} className="h-10 w-10 rounded-full bg-white grid place-items-center disabled:opacity-40 active:bg-[#E3E8F0]"><Minus className="h-4 w-4" /></button>
+        <input inputMode="numeric" value={valor} aria-label="Cantidad" onFocus={(e) => e.target.select()} onChange={(e) => onCambio(Math.max(0, parseInt(e.target.value.replace(/\D/g, '') || '0', 10)))}
+          className={cn('flex-1 min-w-0 text-center bg-transparent text-[18px] font-bold tabular-nums outline-none', pasa && 'text-[#C0392B]')} />
+        <button type="button" aria-label="Más" disabled={max !== undefined && valor >= max} onClick={() => onCambio(valor + 1)} className="h-10 w-10 rounded-full bg-white grid place-items-center disabled:opacity-40 active:bg-[#E3E8F0]"><Plus className="h-4 w-4" /></button>
+      </div>
+      {max !== undefined && <p className={cn('mt-1.5 text-[12.5px]', pasa ? 'text-[#C0392B] font-semibold' : 'text-[#8A97AB]')}>{pasa ? `Solo hay ${max} disponibles` : `${max} disponibles`}</p>}
+    </div>
+  );
+}
+
+/** Costo con dos decimales (lo que se ve y se cobra). */
+export const dos = (n: number) => Math.round(n * 100) / 100;
 
 export const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -137,17 +158,17 @@ export function AgregarItem({ productos, compras, proveedorId, editandoId, onAgr
       )}
 
       {gasto ? (
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-3">
-          <label className="block rounded-2xl bg-[#F4F7FB] px-4 py-3">
-            <span className="block text-[12.5px] text-[#8A97AB]">Concepto</span>
-            <input autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. flete, hielo, reparación"
-              className="w-full bg-transparent text-[16px] font-semibold outline-none placeholder:text-[#C5CFDD] placeholder:font-normal" />
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-4">
+          <label className="block">
+            <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Concepto</span>
+            <input autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. flete, hielo, reparación" enterKeyHint="next"
+              className={CAMPO} />
           </label>
-          <div className={GRUPO}><FilaMonto etiqueta="Monto" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
+          <MontoGrande etiqueta="Monto" valor={costo} onCambio={setCosto} onListo={agregar} autoFocus={false} />
         </div>
       ) : !prod ? (
         <>
-          <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar producto…" />
+          <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar producto…" autoFocus />
           <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
             <div className={LISTA}>
               {lista.map((p) => (
@@ -161,22 +182,16 @@ export function AgregarItem({ productos, compras, proveedorId, editandoId, onAgr
           </div>
         </>
       ) : (
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-3">
-          <div className="rounded-2xl bg-[#F4F7FB] px-4 py-3 flex items-center gap-3">
-            <span className="flex-1 font-semibold">Cantidad</span>
-            <button type="button" aria-label="Menos" disabled={cantidad <= 1} onClick={() => setCantidad(cantidad - 1)} className="h-10 w-10 rounded-full bg-white grid place-items-center disabled:opacity-40"><Minus className="h-4 w-4" /></button>
-            <input inputMode="numeric" value={cantidad} onFocus={(e) => e.target.select()} onChange={(e) => setCantidad(Math.max(0, parseInt(e.target.value.replace(/\D/g, '') || '0', 10)))}
-              className="w-14 text-center bg-transparent text-[20px] font-bold tabular-nums outline-none" />
-            <button type="button" aria-label="Más" onClick={() => setCantidad(cantidad + 1)} className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center"><Plus className="h-4 w-4" /></button>
-          </div>
-          <div className={GRUPO}><FilaMonto key={prod.docId} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-4">
+          <CampoCantidad valor={cantidad} onCambio={setCantidad} />
+          <MontoGrande key={prod.docId} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} autoFocus={false} />
           {historial.length > 0 && (
             <div>
               <p className="text-[13px] font-semibold text-[#5A6B85] mb-1.5 px-1">Precios anteriores con este proveedor</p>
               <div className="flex flex-wrap gap-1.5">
                 {historial.map((h, i) => (
                   <button key={i} type="button" onClick={() => setCosto(h.costo)}
-                    className={cn('h-9 px-3 rounded-full text-[13.5px] font-semibold tabular-nums', costo === h.costo ? 'bg-[#0B7C77] text-white' : 'bg-white')}>
+                    className={cn('h-9 px-3 rounded-full text-[13.5px] font-semibold tabular-nums', costo === h.costo ? 'bg-[#0B7C77] text-white' : 'bg-[#F1F4F8]')}>
                     {q(h.costo)} <span className="font-normal opacity-70">· {format(h.fecha, 'd MMM', { locale: es })}</span>
                   </button>
                 ))}

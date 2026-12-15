@@ -9,7 +9,7 @@
  *   van agrupados en una caja gris (GRUPO), igual que los campos (CAMPO).
  * - Los avisos usan una caja de color tenue (AVISO + tono).
  */
-export const CAMPO = 'w-full h-12 rounded-2xl bg-[#F4F7FB] ring-inset px-4 text-[16px] outline-none focus:ring-2 focus:ring-[#0B7C77] placeholder:text-[#8A97AB] disabled:opacity-60';
+export const CAMPO = 'w-full h-12 rounded-full bg-[#F4F7FB] ring-inset px-4 text-[16px] outline-none focus:ring-2 focus:ring-[#0B7C77] placeholder:text-[#8A97AB] disabled:opacity-60';
 export const CAMPO_LARGO = 'w-full rounded-2xl bg-[#F4F7FB] ring-inset px-4 py-3 text-[16px] outline-none resize-none focus:ring-2 focus:ring-[#0B7C77] placeholder:text-[#8A97AB]';
 export const BUSCADOR = 'h-11 rounded-full bg-[#F4F7FB] ring-inset focus-within:ring-2 focus-within:ring-[#0B7C77] flex items-center gap-2 px-4';
 

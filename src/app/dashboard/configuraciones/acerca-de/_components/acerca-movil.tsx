@@ -39,7 +39,7 @@ export function AcercaMovil() {
 
       {actual.cambios?.length ? (
         <section className="mt-5 space-y-2">
-          <h3 className="text-[13px] font-semibold text-[#5A6B85]">Novedades</h3>
+          <h3 className="text-[13px] font-medium text-[#5A6B85]">Novedades</h3>
           <p className="text-[15px] font-semibold">{actual.descripcion}</p>
           <ul className="space-y-1.5">
             {actual.cambios.map((c, i) => (
@@ -49,7 +49,7 @@ export function AcercaMovil() {
         </section>
       ) : null}
 
-      <h3 className="mt-6 text-[13px] font-semibold text-[#5A6B85]">Historial · {releaseHistory.length}</h3>
+      <h3 className="mt-6 text-[13px] font-medium text-[#5A6B85]">Historial · {releaseHistory.length}</h3>
       <div className="mt-1 divide-y divide-[#EEF1F6]">
         {releaseHistory.slice(0, cuantos).map((r) => (
           <button key={`${r.version}-${r.build}`} type="button" onClick={() => setAbierta(r)} className="w-full py-2.5 text-left leading-tight active:bg-[#F6F8FB]">

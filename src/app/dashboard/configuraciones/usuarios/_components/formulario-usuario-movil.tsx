@@ -39,8 +39,10 @@ export function FormularioUsuarioMovil({ h }: { h: H }) {
   return (
     <HojaMovil open={h.isModalOpen || !!editando} onOpenChange={(o) => !o && cerrar()} titulo={editando ? 'Editar usuario' : 'Nuevo usuario'}
       accion={{ texto: editando ? 'Guardar cambios' : 'Crear usuario', onClick: () => h.handleSubmit({ preventDefault() {} } as React.FormEvent), cargando: h.loading, deshabilitada: !listo }}>
-      <input value={f.nombre} onChange={(e) => f.setNombre(e.target.value)} placeholder="Nombre (ej. Samuel López)" autoFocus={!editando}
-        className="w-full text-[22px] font-bold bg-transparent border-b-2 border-[#E3E8F0] focus:border-[#0B7C77] outline-none py-1.5 placeholder:text-[#B7C1D1] placeholder:font-semibold" />
+      <label className="block shrink-0">
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nombre</span>
+        <input value={f.nombre} onChange={(e) => f.setNombre(e.target.value)} placeholder="Ej. Samuel López" autoFocus={!editando} enterKeyHint="next" className={CAMPO} />
+      </label>
 
       <Seccion titulo="Correo" ayuda={editando ? 'El correo no se puede cambiar.' : 'Con este correo entrará a la app.'}>
         <input type="email" inputMode="email" autoCapitalize="none" value={f.email} onChange={(e) => f.setEmail(e.target.value)} disabled={!!editando}

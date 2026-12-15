@@ -82,7 +82,7 @@ export function ListaKardex({ m, inicial = 'todos', onDetalle }: { m: M; inicial
         </div>
       )}
       <div className="flex-1 flex flex-col divide-y divide-[#EEF1F6]">
-        {asc && bloqueAperturas}
+        {(asc || lista.length === 0) && bloqueAperturas}
         {m.isLoadingInventario ? <Vacio titulo="Cargando movimientos…" /> : lista.length === 0 && !verAperturas ? (
           <Vacio icono={PackageSearch} titulo={t ? 'Ningún movimiento coincide' : 'Sin movimientos de inventario en este turno'} texto="Los movimientos del kardex aparecerán aquí." />
         ) : lista.length === 0 ? (
@@ -109,7 +109,7 @@ export function ListaKardex({ m, inicial = 'todos', onDetalle }: { m: M; inicial
           );
         })}
         <VerMas resto={lista.length - visibles.length} onClick={() => setLimite(limite + PASO)} />
-        {!asc && bloqueAperturas}
+        {!asc && lista.length > 0 && bloqueAperturas}
       </div>
     </>
   );

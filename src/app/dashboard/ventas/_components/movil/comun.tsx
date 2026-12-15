@@ -71,7 +71,7 @@ export function PaginaHoja({ atras, titulo, onAtras, ocupado, children, pie }: {
           <button type="button" disabled={ocupado} onClick={onAtras} className="absolute left-0 -ml-1 flex items-center text-[16px] text-[#0B7C77] disabled:opacity-40">
             <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />{atras}
           </button>
-          <DialogTitle className="text-[16px] font-semibold text-[#14284B] max-w-[55%] truncate">{titulo}</DialogTitle>
+          <DialogTitle className="text-[16px] font-semibold text-[#14284B] max-w-[48%] truncate">{titulo}</DialogTitle>
           <DialogDescription className="sr-only">{titulo}</DialogDescription>
         </div>
       </div>

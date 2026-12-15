@@ -6,12 +6,23 @@ import { useEliminacionVentas } from './_hooks/use-eliminacion-ventas'
 import { PanelConfiguracionRango } from './_components/panel-configuracion-rango'
 import { PanelAdvertenciasVentas } from './_components/panel-advertencias-ventas'
 import { DialogoConfirmarPurga } from './_components/dialogo-confirmar-purga'
+import { EliminacionMovil } from './_components/eliminacion-movil'
 
 /**
  * Página de mantenimiento y depuración de registros de ventas por rango de identificación.
  * Requiere permiso explícito (`reportes.eliminar_rango` o `ventas.eliminar_rango`).
  */
 export default function PaginaMantenimientoVentas() {
+  const e = useEliminacionVentas()
+  return (
+    <>
+      <EliminacionMovil e={e} />
+      <div className="hidden md:block"><Escritorio e={e} /></div>
+    </>
+  )
+}
+
+function Escritorio({ e }: { e: ReturnType<typeof useEliminacionVentas> }) {
   const {
     cargandoPermisos,
     tienePermiso,
@@ -30,7 +41,7 @@ export default function PaginaMantenimientoVentas() {
     resultado,
     puedeEjecutar,
     manejarEliminacion,
-  } = useEliminacionVentas()
+  } = e
 
   if (cargandoPermisos) {
     return (

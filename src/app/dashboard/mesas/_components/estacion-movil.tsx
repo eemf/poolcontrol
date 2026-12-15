@@ -58,7 +58,7 @@ export function CirculoLibre({ mesa, onIniciar }: { mesa: Mesa; onIniciar: () =>
   const mant = mesa.estado === 'mantenimiento';
   return (
     <button type="button" disabled={mant} onClick={onIniciar} aria-label={`Iniciar ${nombreEstacion(mesa)}`}
-      className="h-[60px] w-[60px] rounded-full border-[1.5px] border-[#D3DBE7] flex flex-col items-center justify-center leading-none active:bg-[#E1F3F2] active:border-[#0B7C77] disabled:opacity-40">
+      className="w-full aspect-square rounded-full border-[1.5px] border-[#D3DBE7] flex flex-col items-center justify-center leading-none active:bg-[#E1F3F2] active:border-[#0B7C77] disabled:opacity-40">
       <span className="text-[18px] font-extrabold tabular-nums">{mesa.numeroMesa}</span>
       <span className="mt-1 text-[10px] font-semibold text-[#8A97AB]">{mant ? 'Mant.' : mesa.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'}</span>
     </button>

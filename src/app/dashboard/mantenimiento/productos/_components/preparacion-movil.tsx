@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import { Minus, Plus, Trash2, X } from '@/components/movil/iconos';
-import { FilaMonto } from '@/components/movil/filas';
+import { MontoGrande } from '@/components/movil/monto-grande';
 import { Cabecera, CampoBuscar, norm } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import type { Preparacion } from '@/lib/tipos';
 import type { ProductoConDocId } from '../_hooks/use-catalogo-productos';
-import { GRUPO, LISTA } from '@/components/movil/campos';
+import { CAMPO, LISTA } from '@/components/movil/campos';
 
 type Ing = Preparacion['ingredientes'][number] & { nombreProducto?: string };
 
@@ -55,29 +55,30 @@ export function EditarPreparacion({ inicial, productos, onListo, onQuitar, onAtr
   return (
     <>
       <Cabecera titulo={inicial ? 'Editar preparación' : 'Nueva preparación'} onAtras={onAtras} />
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-5">
-        <div className={GRUPO}>
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre (ej. Con clamato)" autoFocus={!inicial}
-            className="w-full h-[52px] px-4 bg-transparent text-[16px] font-semibold outline-none placeholder:text-[#8A97AB] placeholder:font-normal" />
-          <FilaMonto etiqueta="Precio de venta" valor={precio} onCambio={setPrecio} />
-        </div>
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-4">
+        <label className="block">
+          <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nombre</span>
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Con clamato" autoFocus={!inicial} enterKeyHint="next" className={CAMPO} />
+        </label>
+        <MontoGrande etiqueta="Precio de venta" valor={precio} onCambio={setPrecio} autoFocus={false} />
 
         <div>
-          <p className="text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5">Descuenta del inventario</p>
-          <div className="rounded-2xl bg-[#F4F7FB] divide-y divide-white">
+          <p className="pb-1.5 text-[13px] font-medium text-[#5A6B85]">Descuenta del inventario</p>
+          {ings.length > 0 && <div className="mb-2 rounded-2xl bg-[#F4F7FB] divide-y divide-white">
             {ings.map((i, k) => (
               <div key={`${i.productoId}-${k}`} className="flex items-center gap-2 pl-4 pr-2 py-2">
                 <span className="flex-1 min-w-0 text-[15px] font-semibold truncate">{nombreDe(i)}</span>
-                <button type="button" aria-label="Menos" onClick={() => cambiar(k, -1)} className="h-8 w-8 rounded-full bg-[#F1F4F8] grid place-items-center"><Minus className="h-4 w-4" /></button>
+                <button type="button" aria-label="Menos" onClick={() => cambiar(k, -1)} className="h-8 w-8 rounded-full bg-white grid place-items-center active:bg-[#E3E8F0]"><Minus className="h-4 w-4" /></button>
                 <span className="w-7 text-center text-[16px] font-bold tabular-nums">{i.cantidad}</span>
-                <button type="button" aria-label="Más" onClick={() => cambiar(k, 1)} className="h-8 w-8 rounded-full bg-[#F1F4F8] grid place-items-center"><Plus className="h-4 w-4" /></button>
+                <button type="button" aria-label="Más" onClick={() => cambiar(k, 1)} className="h-8 w-8 rounded-full bg-white grid place-items-center active:bg-[#E3E8F0]"><Plus className="h-4 w-4" /></button>
                 <button type="button" aria-label={`Quitar ${nombreDe(i)}`} onClick={() => setIngs(ings.filter((_, j) => j !== k))} className="h-8 w-8 rounded-full grid place-items-center text-[#B7C1D1] active:text-[#C0392B]"><X className="h-4 w-4" /></button>
               </div>
             ))}
-            <button type="button" onClick={() => setEligiendo(true)} className="w-full px-4 py-3.5 flex items-center gap-2 text-[15px] font-semibold text-[#0B7C77] active:bg-[#F4F7FB]">
-              <Plus className="h-5 w-5" />Agregar producto
-            </button>
-          </div>
+          </div>}
+          <button type="button" onClick={() => setEligiendo(true)}
+            className="w-full h-12 rounded-full border-2 border-dashed border-[#C9D3E1] text-[#0B7C77] text-[15px] font-semibold inline-flex items-center justify-center gap-2 active:bg-[#F2FAF9]">
+            <Plus className="h-5 w-5" />Agregar producto
+          </button>
           <p className="mt-1.5 px-1 text-[12.5px] text-[#8A97AB]">Al vender esta preparación se restan estas cantidades.</p>
         </div>
 

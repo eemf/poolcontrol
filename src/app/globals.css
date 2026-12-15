@@ -179,6 +179,9 @@
 @media (max-width: 767px) {
   /* Teléfono: cuando el teclado virtual está abierto, la barra inferior no sube encima del teclado. */
   html.teclado-abierto .barra-inferior-movil { visibility: hidden !important; pointer-events: none !important; }
+  /* El teclado va encima (resizes-visual): el área que se desplaza gana el alto del teclado abajo,
+     para que cualquier campo, aunque esté al final de la página, pueda subir por encima de él. */
+  html.teclado-abierto main.overflow-y-auto { padding-bottom: calc(100dvh - var(--app-vv-height, 100dvh) + 1.5rem); }
   /* 'backwards' (no 'both') y sin will-change: al terminar no queda ninguna transformación aplicada
      y el texto se dibuja nítido (misma corrección que la compilación 247 para los modales centrados). */
   .hoja-movil.hoja-movil[data-state='open'] { animation: hoja-sube 0.5s cubic-bezier(0.32, 0.72, 0, 1) backwards; }

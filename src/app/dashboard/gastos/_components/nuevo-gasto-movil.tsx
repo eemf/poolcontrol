@@ -27,7 +27,7 @@ export function NuevoGastoMovil({ g }: { g: G }) {
       titulo={g.editingGasto ? `Editar gasto #${g.editingGasto.idGasto}` : 'Nuevo gasto'}
       accion={{ texto: g.editingGasto ? 'Guardar cambios' : listo ? `Guardar gasto · ${q(Number(g.monto))}` : 'Guardar gasto', onClick: guardar, cargando: g.loading, deshabilitada: !listo }}>
       <div className="pt-2 pb-1">
-        <MontoGrande etiqueta="¿Cuánto se gastó?" valor={g.monto} onCambio={g.setMonto} tono="#C0392B" autoFocus={!g.editingGasto} />
+        <MontoGrande etiqueta="¿Cuánto se gastó?" valor={g.monto} onCambio={g.setMonto} autoFocus={!g.editingGasto} />
       </div>
 
       <div>

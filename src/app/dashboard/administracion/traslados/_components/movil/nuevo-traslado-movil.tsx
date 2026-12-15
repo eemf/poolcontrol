@@ -3,16 +3,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ArrowLeftRight, ChevronRight, Minus, Plus, X } from '@/components/movil/iconos';
+import { ArrowLeftRight, ChevronRight, Plus, X } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { HojaMovil } from '@/components/movil/hoja';
-import { FilaMonto, q } from '@/components/movil/filas';
-import { Cabecera, CampoBuscar, norm } from '@/app/dashboard/compras/_components/movil/paginas-compra';
+import { q } from '@/components/movil/filas';
+import { MontoGrande } from '@/components/movil/monto-grande';
+import { abrirTeclado } from '@/app/dashboard/mesas/_components/buscador-cliente-movil';
+import { Cabecera, CampoBuscar, CampoCantidad, dos, norm } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import { useFirebase, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { crearTrasladoInterSucursal, type InputItemTraslado } from '@/lib/firebase/servicios/traslados';
 import type { Compra, Producto, Sucursal } from '@/lib/tipos';
-import { CAMPO_LARGO, GRUPO, LISTA } from '@/components/movil/campos';
+import { CAMPO_LARGO, LISTA } from '@/components/movil/campos';
 
 const toDate = (f: any): Date => (typeof f?.toDate === 'function' ? f.toDate() : new Date(f));
 
@@ -63,7 +65,7 @@ export function NuevoTrasladoMovil({ open, onOpenChange, origenId, origenNombre,
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
         <div className={LISTA}>
           {destinos.map((s) => (
-            <button key={s.id} type="button" onClick={() => { setDestino(s.id); setPagina(items.length ? null : 'producto'); }}
+            <button key={s.id} type="button" onClick={(e) => { if (!items.length) abrirTeclado(e.currentTarget); setDestino(s.id); setPagina(items.length ? null : 'producto'); }}
               className={cn('w-full px-4 py-3.5 text-left text-[15.5px] font-semibold active:bg-[#F4F7FB]', s.id === destino && 'text-[#0B7C77]')}>{s.nombre}</button>
           ))}
           {!destinos.length && <p className="px-4 py-6 text-center text-[14px] text-[#8A97AB]">No hay otras sucursales.</p>}
@@ -83,7 +85,7 @@ export function NuevoTrasladoMovil({ open, onOpenChange, origenId, origenNombre,
     <HojaMovil open={open} onOpenChange={(o) => !enviando && onOpenChange(o)} icono={ArrowLeftRight} altoFijo="85dvh" titulo="Nuevo traslado" sub={`Sale de ${origenNombre}`}
       pagina={contenido ? { contenido, onAtras: () => (pagina === 'destino' && !destino ? onOpenChange(false) : setPagina(null)) } : undefined}
       accion={{ texto: items.length ? `Enviar ${unidades} ${unidades === 1 ? 'unidad' : 'unidades'} · ${q(total)}` : 'Agrega productos para enviar', onClick: enviar, cargando: enviando, deshabilitada: !destino || !items.length }}>
-      <button type="button" onClick={() => setPagina('destino')} className="w-full h-14 px-4 rounded-2xl bg-[#F4F7FB] flex items-center gap-3 text-left active:bg-[#E9EEF5]">
+      <button type="button" onClick={() => setPagina('destino')} className="w-full h-12 pl-5 pr-3 rounded-full bg-[#F4F7FB] flex items-center gap-3 text-left active:bg-[#E9EEF5]">
         <span className="text-[13.5px] text-[#5A6B85]">Enviar a</span>
         <span className={cn('flex-1 min-w-0 text-right text-[15.5px] font-semibold truncate', !nombreDestino && 'text-[#0B7C77]')}>{nombreDestino || 'Elegir'}</span>
         <ChevronRight className="h-5 w-5 text-[#B7C1D1] shrink-0" />
@@ -104,7 +106,7 @@ export function NuevoTrasladoMovil({ open, onOpenChange, origenId, origenNombre,
             </div>
           ))}
         </div>
-        <button type="button" disabled={!destino} onClick={() => setPagina('producto')}
+        <button type="button" disabled={!destino} onClick={(e) => { abrirTeclado(e.currentTarget); setPagina('producto'); }}
           className="mt-2 w-full h-12 rounded-full border-2 border-dashed border-[#C9D3E1] text-[#0B7C77] text-[15px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40 active:bg-[#F2FAF9]">
           <Plus className="h-5 w-5" />Agregar producto
         </button>
@@ -140,7 +142,7 @@ function ElegirProducto({ productos, compras, items, onAgregar, onAtras }: {
     return r.slice(0, 4);
   };
   const historial = useMemo(() => (prod ? historialDe(prod) : []), [prod]); // eslint-disable-line react-hooks/exhaustive-deps
-  const elegir = (p: Producto) => { setProd(p); setCantidad(1); setCosto(historialDe(p)[0]?.costo ?? p.precioCompra ?? ''); };
+  const elegir = (p: Producto) => { setProd(p); setCantidad(1); const c = historialDe(p)[0]?.costo ?? p.precioCompra; setCosto(c === undefined ? '' : dos(c)); };
 
   const lista = productos.filter((p) => libre(p) > 0 && norm(p.nombre).includes(norm(texto))).slice(0, 60);
   const max = prod ? libre(prod) : 0;
@@ -150,7 +152,7 @@ function ElegirProducto({ productos, compras, items, onAgregar, onAtras }: {
   if (!prod) return (
     <>
       <Cabecera titulo="Agregar producto" onAtras={onAtras} />
-      <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar producto…" />
+      <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar producto…" autoFocus />
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
         <div className={LISTA}>
           {lista.map((p) => (
@@ -168,27 +170,16 @@ function ElegirProducto({ productos, compras, items, onAgregar, onAtras }: {
   return (
     <>
       <Cabecera titulo={prod.nombre} onAtras={() => setProd(null)} />
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-3">
-        <div className="rounded-2xl bg-[#F4F7FB] px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="flex-1 font-semibold">Cantidad</span>
-            <button type="button" aria-label="Menos" disabled={cantidad <= 1} onClick={() => setCantidad(cantidad - 1)} className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center disabled:opacity-40"><Minus className="h-4 w-4" /></button>
-            <input inputMode="numeric" value={cantidad} onFocus={(e) => e.target.select()} onChange={(e) => setCantidad(parseInt(e.target.value.replace(/\D/g, '') || '0', 10))}
-              className={cn('w-14 text-center bg-transparent text-[20px] font-bold tabular-nums outline-none', cantidad > max && 'text-[#C0392B]')} />
-            <button type="button" aria-label="Más" disabled={cantidad >= max} onClick={() => setCantidad(cantidad + 1)} className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center disabled:opacity-40"><Plus className="h-4 w-4" /></button>
-          </div>
-          <p className={cn('text-[12.5px] mt-1', cantidad > max ? 'text-[#C0392B]' : 'text-[#8A97AB]')}>
-            {cantidad > max ? `Solo hay ${max} disponibles` : `${max} disponibles`}
-          </p>
-        </div>
-        <div className={GRUPO}><FilaMonto key={prod.id} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-4">
+        <CampoCantidad valor={cantidad} onCambio={setCantidad} max={max} />
+        <MontoGrande key={prod.id} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} autoFocus={false} />
         {historial.length > 0 && (
           <div>
             <p className="text-[13px] font-semibold text-[#5A6B85] mb-1.5 px-1">Costos de compras recientes</p>
             <div className="flex flex-wrap gap-1.5">
               {historial.map((h, i) => (
-                <button key={i} type="button" onClick={() => setCosto(h.costo)}
-                  className={cn('h-9 px-3 rounded-full text-[13.5px] font-semibold tabular-nums', costo === h.costo ? 'bg-[#0B7C77] text-white' : 'bg-white')}>
+                <button key={i} type="button" onClick={() => setCosto(dos(h.costo))}
+                  className={cn('h-9 px-3 rounded-full text-[13.5px] font-semibold tabular-nums', costo === dos(h.costo) ? 'bg-[#0B7C77] text-white' : 'bg-[#F1F4F8]')}>
                   {q(h.costo)} <span className="font-normal opacity-70">· {format(h.fecha, 'd MMM', { locale: es })}</span>
                 </button>
               ))}

@@ -23,7 +23,7 @@ export function CampoLupa({ valor, onCambio, placeholder, onCerrar, className }:
   valor: string; onCambio: (v: string) => void; placeholder: string; onCerrar: () => void; className?: string;
 }) {
   return (
-    <div className={cn('h-10 flex items-center gap-2 shrink-0', className)}>
+    <div className={cn('h-11 flex items-center gap-2 shrink-0', className)}>
       <label className={cn(BUSCADOR, 'flex-1 min-w-0')}>
         <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
         <input autoFocus value={valor} onChange={(e) => onCambio(e.target.value)} enterKeyHint="search" placeholder={placeholder}

@@ -7,10 +7,11 @@ import { cn } from '@/lib/utils';
 import { fuenteTexto, TITULO } from '@/components/movil/fuentes';
 import { Vacio } from '@/components/movil/vacio';
 import { HojaMovil, Interruptor, Opciones, Seccion } from '@/components/movil/hoja';
-import { FilaMonto, q } from '@/components/movil/filas';
+import { q } from '@/components/movil/filas';
+import { MontoGrande } from '@/components/movil/monto-grande';
 import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
-import { Contador } from '@/app/dashboard/mantenimiento/productos/_components/formulario-producto-movil';
+import { CampoNumero } from '@/app/dashboard/mantenimiento/productos/_components/formulario-producto-movil';
 import type { useProductosVirtuales, ProductoVirtualConDocId } from '../_hooks/use-productos-virtuales';
 import { CAMPO } from '@/components/movil/campos';
 
@@ -83,12 +84,14 @@ function Formulario({ h }: { h: H }) {
   return (
     <HojaMovil open={abierto} onOpenChange={(o) => !o && cerrar()} titulo={editando ? 'Editar producto virtual' : 'Nuevo producto virtual'} sub={editando ? `#${editando.idProductoVirtual}` : undefined}
       accion={{ texto: editando ? 'Guardar cambios' : 'Guardar producto', onClick: () => h.handleSubmit({ preventDefault() {} } as React.FormEvent), cargando: h.loading, deshabilitada: !f.nombre.trim() || f.precioVenta === '' }}>
-      <input value={f.nombre} onChange={(e) => f.setNombre(e.target.value)} placeholder="Nombre (ej. Hora de mesa)" autoFocus={!editando}
-        className="w-full text-[22px] font-bold bg-transparent border-b-2 border-[#E3E8F0] focus:border-[#0B7C77] outline-none py-1.5 placeholder:text-[#B7C1D1] placeholder:font-semibold" />
+      <label className="block shrink-0">
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nombre</span>
+        <input value={f.nombre} onChange={(e) => f.setNombre(e.target.value)} placeholder="Ej. Hora de mesa" autoFocus={!editando} enterKeyHint="next" className={CAMPO} />
+      </label>
 
-      <div className="shrink-0 rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden">
-        <FilaMonto etiqueta="Precio de venta" valor={f.precioVenta} onCambio={f.setPrecioVenta} />
-        <Contador etiqueta="Existencia" valor={f.existencia} onCambio={f.setExistencia} />
+      <div className="shrink-0 grid grid-cols-2 gap-3">
+        <MontoGrande etiqueta="Precio de venta" valor={f.precioVenta} onCambio={f.setPrecioVenta} autoFocus={false} />
+        <CampoNumero etiqueta="Existencia" valor={f.existencia} onCambio={f.setExistencia} />
       </div>
 
       <Seccion titulo="Aparece en">

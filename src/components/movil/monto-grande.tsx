@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { CampoMonto } from './campo-monto';
 
 /**
- * Cifra grande centrada que se escribe ahí mismo (como el abono): etiqueta arriba, «Q» y el monto en el color del tono.
+ * Monto con el estilo común (igual que el abono): etiqueta arriba y campo en píldora con «Q».
  * Guarda su propio texto para poder escribir "5." sin que el número lo borre; entrega número o ''.
  */
-export function MontoGrande({ etiqueta, valor, onCambio, onListo, tono = '#14284B', autoFocus = true }: {
-  etiqueta: string; valor: number | ''; onCambio: (v: number | '') => void; onListo?: () => void; tono?: string; autoFocus?: boolean;
+export function MontoGrande({ etiqueta, valor, onCambio, onListo, autoFocus = true }: {
+  etiqueta: string; valor: number | ''; onCambio: (v: number | '') => void; onListo?: () => void; autoFocus?: boolean;
 }) {
   const [texto, setTexto] = useState(valor === '' ? '' : String(valor));
   const [previo, setPrevio] = useState(valor);
@@ -16,15 +17,11 @@ export function MontoGrande({ etiqueta, valor, onCambio, onListo, tono = '#14284
   if (valor !== previo) { setPrevio(valor); if ((Number(texto) || '') !== valor) setTexto(valor === '' ? '' : String(valor)); }
   const hay = (Number(valor) || 0) > 0;
   return (
-    <div className="text-center">
-      <p className="text-[14px] text-[#5A6B85]">{etiqueta}</p>
-      <label className="flex items-baseline justify-center" style={{ color: tono }}>
-        <span className={cn('text-[48px] leading-[1.05] font-extrabold tracking-[-0.035em]', !hay && 'text-[#C5CFDD]')}>Q</span>
-        <input inputMode="decimal" autoFocus={autoFocus} value={texto} placeholder="0.00" aria-label={etiqueta} size={Math.max(4, texto.length)}
-          onChange={(e) => { const t = e.target.value.replace(',', '.').replace(/[^\d.]/g, ''); if (/^\d*\.?\d{0,2}$/.test(t)) { setTexto(t); onCambio(t === '' || t === '.' ? '' : Number(t)); } }}
-          onKeyDown={(e) => { if (e.key === 'Enter' && hay) onListo?.(); }}
-          className="min-w-0 bg-transparent outline-none text-[48px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.035em] placeholder:text-[#C5CFDD] caret-[#0B7C77]" />
-      </label>
+    <div>
+      <p className="pb-1.5 text-[13px] font-medium text-[#5A6B85]">{etiqueta}</p>
+      <CampoMonto texto={texto} etiqueta={etiqueta} autoFocus={autoFocus}
+        onTexto={(t) => { setTexto(t); onCambio(t === '' || t === '.' ? '' : Number(t)); }}
+        onEnter={() => { if (hay) onListo?.(); }} />
     </div>
   );
 }

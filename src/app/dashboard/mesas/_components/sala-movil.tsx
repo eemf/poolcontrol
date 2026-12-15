@@ -58,6 +58,15 @@ export function SalaMovil({ mesas }: { mesas: UseMesasReturn }) {
         <p className="py-16 text-center text-[15px] font-bold">Esta sucursal no tiene estaciones</p>
       ) : (
         <>
+          {libres.length > 0 && (
+            <>
+              <h3 className="mt-6 text-[13px] font-medium text-[#5A6B85]">Libres · toque para iniciar</h3>
+              <div className="mt-2.5 grid grid-cols-5 gap-2.5">
+                {libres.map((m) => <CirculoLibre key={m.id} mesa={m} onIniciar={() => mesas.handleOpenModal(m, 'iniciar')} />)}
+              </div>
+            </>
+          )}
+
           <h3 className="mt-6 text-[13px] font-medium text-[#5A6B85]">En juego</h3>
           {enJuego.length === 0 ? (
             <p className="mt-2 rounded-[22px] border-[1.5px] border-dashed border-[#D3DBE7] py-6 text-center text-[14px] text-[#8A97AB]">Ninguna estación en juego</p>
@@ -68,15 +77,6 @@ export function SalaMovil({ mesas }: { mesas: UseMesasReturn }) {
                   onAbrir={() => setAbiertaId(m.id)} onCobrar={() => mesas.handleOpenModal(m, 'cobrar')} />
               ))}
             </div>
-          )}
-
-          {libres.length > 0 && (
-            <>
-              <h3 className="mt-6 text-[13px] font-medium text-[#5A6B85]">Libres · toque para iniciar</h3>
-              <div className="mt-2.5 flex flex-wrap gap-2.5">
-                {libres.map((m) => <CirculoLibre key={m.id} mesa={m} onIniciar={() => mesas.handleOpenModal(m, 'iniciar')} />)}
-              </div>
-            </>
           )}
         </>
       )}

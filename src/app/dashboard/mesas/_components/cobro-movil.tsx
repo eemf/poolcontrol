@@ -8,7 +8,7 @@ import { CampoCliente, PaginaClientes } from './buscador-cliente-movil';
 import { DivisionMovil, PaginaRevision, PieDivision, useDivision } from './division-movil';
 import { HojaMovil, Opciones, PaginaConfirmar, Seccion } from '@/components/movil/hoja';
 import type { BillingDialogProps } from './billing-dialog';
-import { AVISO, AVISO_VERDE, GRUPO } from '@/components/movil/campos';
+import { AVISO, AVISO_VERDE, LISTA } from '@/components/movil/campos';
 
 const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 type Forma = 'rapido' | 'cuenta' | 'dividir' | 'anticipado';
@@ -209,12 +209,12 @@ export function CobroMovil(p: BillingDialogProps) {
       ) : (
         <>
           <Seccion titulo="¿Cómo va a pagar?">
-            <div className={GRUPO}>
+            <div className={LISTA}>
               {formas.map(([id, titulo, sub, Icono]) => {
                 const activo = forma === id;
                 return (
-                  <button key={id} type="button" aria-pressed={activo} onClick={() => elegirForma(id)} className={cn('w-full flex items-center gap-3 px-3.5 py-2.5 text-left transition-colors', activo ? 'bg-[#E1F3F2]' : 'active:bg-[#F4F7FB]')}>
-                    <span className={cn('h-9 w-9 shrink-0 rounded-full flex items-center justify-center', activo ? 'bg-[#0B7C77] text-white' : 'bg-white text-[#0B7C77]')}>
+                  <button key={id} type="button" aria-pressed={activo} onClick={() => elegirForma(id)} className={cn('w-full flex items-center gap-3 px-3.5 py-2.5 text-left transition-colors', !activo && 'active:bg-[#F4F7FB]')}>
+                    <span className={cn('h-9 w-9 shrink-0 rounded-full flex items-center justify-center', activo ? 'bg-[#0B7C77] text-white' : 'bg-[#EDF1F7] text-[#0B7C77]')}>
                       <Icono className="h-[18px] w-[18px]" />
                     </span>
                     <span className="flex-1 min-w-0 leading-tight">

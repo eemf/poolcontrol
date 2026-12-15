@@ -41,14 +41,14 @@ export function ListaGaveta({ m, onDetalle }: { m: M; onDetalle: (d: Detalle) =>
       <Buscador valor={texto} onCambio={setTexto} placeholder="Cliente, # pago o # venta" asc={asc} onOrden={setAsc} filtrado={tipo !== 'todos'}
         filtros={<Chips<Tipo> valor={tipo} onCambio={setTipo} opciones={[['todos', 'Todos', flujo.length], ['consumo', 'Productos', flujo.length - mesas], ['alquiler', 'Mesas', mesas]]} />} />
       <div className="flex-1 flex flex-col divide-y divide-[#EEF1F6]">
-        {asc && apertura}
+        {(asc || lista.length === 0) && apertura}
         {m.isLoadingPagos ? <Vacio titulo="Cargando cobros…" /> : lista.length === 0 ? (
           <Vacio icono={ReceiptText} titulo={texto ? 'Ningún cobro coincide' : 'Sin cobros en este turno'} texto="Los cobros registrados en el punto de venta aparecerán aquí." />
         ) : (
           visibles.map((p) => <Cobro key={p.id || p.idPago} p={p} largo={largo} onDetalle={onDetalle} />)
         )}
         <VerMas resto={lista.length - visibles.length} onClick={() => setLimite(limite + PASO)} />
-        {!asc && apertura}
+        {!asc && lista.length > 0 && apertura}
       </div>
     </>
   );

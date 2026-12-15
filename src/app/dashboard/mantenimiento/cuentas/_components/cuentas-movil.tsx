@@ -6,8 +6,10 @@ import { BookUser, Plus, Trash2 } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { fuenteTexto, TITULO } from '@/components/movil/fuentes';
 import { Vacio } from '@/components/movil/vacio';
+import { CAMPO } from '@/components/movil/campos';
+import { MontoGrande } from '@/components/movil/monto-grande';
 import { HojaMovil, Opciones, Seccion } from '@/components/movil/hoja';
-import { FilaMonto, q } from '@/components/movil/filas';
+import { q } from '@/components/movil/filas';
 import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import type { useMantenimientoCuentas } from '../_hooks/use-mantenimiento-cuentas';
 
@@ -81,18 +83,20 @@ function Formulario({ h }: { h: H }) {
   return (
     <HojaMovil open={h.isModalOpen} onOpenChange={h.setIsModalOpen} titulo={editando ? 'Editar cuenta' : 'Nueva cuenta'}
       accion={{ texto: editando ? 'Guardar cambios' : 'Guardar cuenta', onClick: () => h.handleSubmit({ preventDefault() {} } as React.FormEvent), cargando: h.loading, deshabilitada: !f.nombre.trim() || f.saldo === '' }}>
-      <input value={f.nombre} onChange={(e) => h.setFormState((p) => ({ ...p, nombre: e.target.value }))} placeholder="Nombre (ej. Caja chica)" autoFocus={!editando}
-        className="w-full text-[22px] font-bold bg-transparent border-b-2 border-[#E3E8F0] focus:border-[#0B7C77] outline-none py-1.5 placeholder:text-[#B7C1D1] placeholder:font-semibold" />
+      <label className="block shrink-0">
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nombre</span>
+        <input value={f.nombre} onChange={(e) => h.setFormState((p) => ({ ...p, nombre: e.target.value }))} placeholder="Ej. Caja chica" autoFocus={!editando} enterKeyHint="next" className={CAMPO} />
+      </label>
 
       <Seccion titulo="Tipo">
         <Opciones columnas={2} opciones={[{ valor: 'Efectivo', texto: 'Efectivo' }, { valor: 'Bancaria', texto: 'Bancaria' }]} valor={f.tipo}
           onChange={(v) => h.setFormState((p) => ({ ...p, tipo: v as 'Efectivo' | 'Bancaria' }))} />
       </Seccion>
 
-      <div className="shrink-0 rounded-2xl bg-[#F4F7FB] overflow-hidden">
-        <FilaMonto etiqueta={editando ? 'Saldo' : 'Saldo inicial'} valor={f.saldo} onCambio={(v) => h.setFormState((p) => ({ ...p, saldo: v }))} />
+      <div className="shrink-0">
+        <MontoGrande etiqueta={editando ? 'Saldo' : 'Saldo inicial'} valor={f.saldo} onCambio={(v) => h.setFormState((p) => ({ ...p, saldo: v }))} autoFocus={false} />
+        {editando && <p className="mt-1.5 text-[12.5px] text-[#8A97AB]">Cambiar el saldo aquí no registra ningún movimiento.</p>}
       </div>
-      {editando && <p className="-mt-2 text-[12.5px] text-[#8A97AB]">Cambiar el saldo aquí no registra ningún movimiento.</p>}
 
       {editando && (
         <button type="button" onClick={() => { h.setCuentaToDelete(editando); h.setIsModalOpen(false); }}

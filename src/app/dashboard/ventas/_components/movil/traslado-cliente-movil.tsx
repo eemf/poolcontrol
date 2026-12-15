@@ -5,12 +5,12 @@ import { Vacio } from '@/components/movil/vacio';
 import { AlertTriangle, ArrowRightLeft, Check, ChevronRight } from '@/components/movil/iconos';
 import { HojaMovil } from '@/components/movil/hoja';
 import { Segmentado } from '@/components/movil/kit-movil';
-import { GRUPO, q } from '@/components/movil/filas';
+import { q } from '@/components/movil/filas';
 import { cn } from '@/lib/utils';
 import type { Cliente, Venta } from '@/lib/tipos';
 import type { DestinoTraslado, ItemATrasladar } from '@/lib/firebase/servicios/ventas';
 import { Avatar, CampoBuscar, PaginaHoja } from './comun';
-import { AVISO, AVISO_AMBAR } from '@/components/movil/campos';
+import { AVISO, AVISO_AMBAR, LISTA } from '@/components/movil/campos';
 
 type Destino = { tipo: 'existente'; venta: Venta } | { tipo: 'nueva'; cliente: Cliente } | null;
 
@@ -25,8 +25,8 @@ export function Ruta({ de, a, onA }: {
   );
   const Lado = onA ? 'button' : 'div';
   return (
-    <div className="relative rounded-2xl bg-[#F4F7FB] divide-y divide-white">
-      <div className="flex items-center gap-3 px-3.5 py-3">
+    <div className="relative divide-y divide-[#EEF1F6] border-y border-[#EEF1F6]">
+      <div className="flex items-center gap-3 py-3">
         <Avatar nombre={de.nombre} />
         <span className="flex-1 min-w-0 leading-tight">
           <span className="block text-[12px] text-[#5A6B85]">Sale de</span>
@@ -35,10 +35,10 @@ export function Ruta({ de, a, onA }: {
         </span>
         {saldo(de)}
       </div>
-      <span className="absolute left-[30px] top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-[#0B7C77] text-white flex items-center justify-center ring-4 ring-[#F4F7FB]">
+      <span className="absolute left-[6px] top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-[#0B7C77] text-white flex items-center justify-center ring-4 ring-[var(--mo-panel,#fff)]">
         <ArrowRightLeft className="h-3.5 w-3.5 rotate-90" strokeWidth={2.4} />
       </span>
-      <Lado type="button" onClick={onA} className="w-full flex items-center gap-3 px-3.5 py-3 text-left active:bg-[#EDF1F7] rounded-b-[16px]">
+      <Lado type="button" onClick={onA} className="w-full flex items-center gap-3 py-3 text-left active:bg-[#F4F7FB]">
         {a ? <Avatar nombre={a.nombre} /> : <span className="h-10 w-10 shrink-0 rounded-full border-2 border-dashed border-[#B7C1D1]" />}
         <span className="flex-1 min-w-0 leading-tight">
           <span className="block text-[12px] text-[#5A6B85]">Pasa a</span>
@@ -118,7 +118,7 @@ export function TrasladoClienteMovil({ open, onOpenChange, ventaOrigen, ventasPe
       <section className="space-y-2">
         <h3 className="text-[13px] font-semibold text-[#5A6B85]">Qué se traslada</h3>
         <Segmentado opciones={['Toda la cuenta', 'Elegir productos']} valor={modo} onChange={setModo} />
-        <div className={GRUPO}>
+        <div className={LISTA}>
           {elegibles.map((d) => {
             const n = todo ? d.cantidad : cant[d.idDetalle] || 0;
             const activo = n > 0;
@@ -169,7 +169,7 @@ function ElegirDestino({ origen, ventas, clientes, onElegir, onAtras }: {
       {abiertas.length > 0 && (
         <section className="space-y-2">
           <h3 className="px-1 text-[13px] font-semibold text-[#5A6B85]">Cuentas abiertas · se suma ahí</h3>
-          <div className={GRUPO}>
+          <div className={LISTA}>
             {abiertas.map((v) => (
               <button key={v.id} type="button" onClick={() => onElegir({ tipo: 'existente', venta: v })} className={fila}>
                 <Avatar nombre={v.nombreCliente} />
@@ -186,7 +186,7 @@ function ElegirDestino({ origen, ventas, clientes, onElegir, onAtras }: {
       {otros.length > 0 && (
         <section className="space-y-2">
           <h3 className="px-1 text-[13px] font-semibold text-[#5A6B85]">Otros clientes · cuenta nueva</h3>
-          <div className={GRUPO}>
+          <div className={LISTA}>
             {otros.map((c) => (
               <button key={c.id} type="button" onClick={() => onElegir({ tipo: 'nueva', cliente: c })} className={fila}>
                 <Avatar nombre={c.nombre} />

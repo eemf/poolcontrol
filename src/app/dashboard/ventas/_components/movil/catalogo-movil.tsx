@@ -7,6 +7,8 @@ import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { q } from '@/components/movil/filas';
 
 import { cn } from '@/lib/utils';
+import { CAMPO } from '@/components/movil/campos';
+import { CampoMonto } from '@/components/movil/campo-monto';
 import { Minus, Plus } from '@/components/movil/iconos';
 import type { Preparacion, Producto, Venta } from '@/lib/tipos';
 import { BotonPie, CampoBuscar, Contador, PaginaHoja, type V } from './comun';
@@ -213,20 +215,17 @@ export function CargoManual({ v, onAtras, onListo }: { v: V; onAtras: () => void
   return (
     <PaginaHoja atras="Venta" titulo="Cargo manual" onAtras={onAtras}
       pie={<BotonPie texto={!Number(precio) ? 'Escriba el precio' : !desc.trim() ? 'Escriba qué es' : `Agregar ${n > 1 ? `${n} · ` : ''}${q(n * Number(precio))}`} deshabilitado={!listo} onClick={agregar} />}>
-      {/* Como el abono: el precio es la cifra grande y se escribe ahí; debajo, qué es, en una sola línea. */}
-      <label className="block pt-2">
-        <span className="block text-[13px] text-[#8A97AB]">Precio</span>
-        <span className="flex items-baseline gap-1">
-          <span className={cn('text-[44px] leading-none font-extrabold tracking-[-0.035em]', Number(precio) > 0 ? 'text-[#14284B]' : 'text-[#C5CFDD]')}>Q</span>
-          <input inputMode="decimal" autoFocus value={texto} placeholder="0.00" aria-label="Precio" enterKeyHint="next"
-            onChange={(e) => { const t = e.target.value.replace(',', '.').replace(/[^\d.]/g, ''); if (/^\d*\.?\d{0,2}$/.test(t)) { setTexto(t); a.setPrecioUnitarioItemManual(t === '' || t === '.' ? '' : Number(t)); } }}
-            className="min-w-0 flex-1 bg-transparent outline-none text-[44px] leading-none font-extrabold tabular-nums tracking-[-0.035em] text-[#14284B] placeholder:text-[#C5CFDD] caret-[#0B7C77]" />
-        </span>
-      </label>
+      <div>
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Precio</span>
+        <CampoMonto etiqueta="Precio" autoFocus enterKeyHint="next" texto={texto}
+          onTexto={(t) => { setTexto(t); a.setPrecioUnitarioItemManual(t === '' || t === '.' ? '' : Number(t)); }} />
+      </div>
 
-      <input value={desc} onChange={(e) => a.setDescripcionItemManual(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') agregar(); }}
-        placeholder="¿Qué es? Ej. Bolsa de hielo" aria-label="Descripción" enterKeyHint="done"
-        className="w-full py-3 bg-transparent border-b border-[#EEF1F6] focus:border-[#0B7C77] text-[17px] font-semibold outline-none placeholder:font-normal placeholder:text-[#B7C1D1] transition-colors" />
+      <label className="block">
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Qué es</span>
+        <input value={desc} onChange={(e) => a.setDescripcionItemManual(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') agregar(); }}
+          placeholder="Ej. Bolsa de hielo" enterKeyHint="done" className={CAMPO} />
+      </label>
 
       <div className="flex items-center justify-between gap-3">
         <span className="text-[15px] text-[#5A6B85]">Cantidad</span>

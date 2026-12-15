@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Vacio } from '@/components/movil/vacio';
 import { Check, ChevronLeft, ChevronRight, Loader2, Plus, Search, User, X } from '@/components/movil/iconos';
 import type { AutocompleteOption } from '@/components/ui/autocomplete-input';
@@ -17,6 +17,21 @@ import { BUSCADOR } from '@/components/movil/campos';
  * cambia a la página de clientes (PaginaClientes, vía la prop `pagina` de HojaMovil): búsqueda arriba y lista abajo,
  * con "‹ Atrás" para volver. No se abre una segunda hoja encima.
  */
+/**
+ * El teléfono solo abre el teclado si el foco ocurre dentro del mismo toque. Como el buscador aparece después
+ * (cambia la página de la hoja), se enfoca al instante un campo invisible dentro de la hoja; cuando el buscador
+ * aparece toma el foco y el teclado sigue abierto. El campo invisible se quita enseguida.
+ */
+export function abrirTeclado(desde?: Element | null) {
+  const t = document.createElement('input');
+  t.setAttribute('aria-hidden', 'true');
+  t.tabIndex = -1;
+  t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';
+  (desde?.closest('[role="dialog"]') ?? document.body).appendChild(t);
+  t.focus();
+  setTimeout(() => t.remove(), 1500);
+}
+
 export function CampoCliente({ opciones, valor, onAbrir, deshabilitado }: {
   opciones: AutocompleteOption[];
   valor: string;
@@ -28,7 +43,7 @@ export function CampoCliente({ opciones, valor, onAbrir, deshabilitado }: {
     <button
       type="button"
       disabled={deshabilitado}
-      onClick={onAbrir}
+      onClick={(e) => { abrirTeclado(e.currentTarget); onAbrir(); }}
       className={cn('w-full h-11 flex items-center gap-2.5 rounded-full px-4 text-left', elegido ? 'bg-[#E1F3F2]' : 'bg-[#EDF1F7]')}
     >
       {elegido ? <User className="h-[18px] w-[18px] text-[#0B7C77] shrink-0" /> : <Search className="h-[18px] w-[18px] text-[#5A6B85] shrink-0" />}
@@ -52,6 +67,10 @@ export function PaginaClientes({ onAtras, atras = 'Atrás', opciones, valor, onE
 }) {
   const [texto, setTexto] = useState('');
   const [creando, setCreando] = useState(false);
+  // El buscador toma el foco al aparecer (el teclado ya viene abierto por abrirTeclado).
+  const campoRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(inputRef, () => campoRef.current as HTMLInputElement);
+  useEffect(() => { campoRef.current?.focus(); }, []);
   const buscado = texto.trim().toLowerCase();
 
   // Datos extra de cada cliente (código, crédito, consumo interno) y su saldo pendiente: solo mientras esta página se ve.
@@ -112,7 +131,7 @@ export function PaginaClientes({ onAtras, atras = 'Atrás', opciones, valor, onE
         <label className={BUSCADOR}>
           <Search className="h-[17px] w-[17px] text-[#5A6B85] shrink-0" />
           <input
-            ref={inputRef}
+            ref={campoRef}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             placeholder="Buscar"
@@ -147,7 +166,7 @@ export function PaginaClientes({ onAtras, atras = 'Atrás', opciones, valor, onE
             <Grupo>
               {secciones.map(([letra, lista]) => (
                 <section key={letra || 'resultados'}>
-                  {letra && <h3 className="sticky top-0 z-[1] px-4 py-1 bg-[#F7F9FC] border-y border-[#EEF1F6] first:border-t-0 text-[12.5px] font-semibold text-[#5A6B85]">{letra}</h3>}
+                  {letra && <h3 className="px-4 pt-3 pb-1 text-[13px] font-semibold text-[#5A6B85]">{letra}</h3>}
                   {lista.map((o, i) => (
                     <FilaCliente
                       key={o.value}

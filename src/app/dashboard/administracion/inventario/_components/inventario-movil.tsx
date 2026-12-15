@@ -2,7 +2,7 @@
 
 import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useState } from 'react';
-import { ClipboardCheck, History, Package, Search, X } from '@/components/movil/iconos';
+import { ClipboardCheck, History, Package, Search } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { fuenteTexto, TITULO } from '@/components/movil/fuentes';
 import { Vacio } from '@/components/movil/vacio';
@@ -10,7 +10,7 @@ import { PermissionGuard } from '@/components/permission-guard';
 import type { ProductoConAjuste, useInventario } from '../_hooks/use-inventario';
 import { HojaRevision } from './revision-movil';
 import { HojaHistorialInventario } from '../historial/_components/historial-inventario-movil';
-import { BUSCADOR } from '@/components/movil/campos';
+import { CampoLupa } from '@/components/movil/lupa';
 
 type I = ReturnType<typeof useInventario>;
 const PASO = 20;
@@ -25,6 +25,7 @@ export const PEGADO = 'fixed z-20 inset-x-0 px-5 pt-6 pb-1 bg-gradient-to-t from
  */
 export function InventarioMovil({ inv }: { inv: I }) {
   const [historial, setHistorial] = useState(false);
+  const [buscando, setBuscando] = useState(!!inv.filtro);
   useEffect(() => {
     const clases = ['dialogos-claros', fuenteTexto.variable];
     document.body.classList.add(...clases);
@@ -42,6 +43,9 @@ export function InventarioMovil({ inv }: { inv: I }) {
       className={cn(fuenteTexto.variable, 'md:hidden -mx-4 -mt-4 -mb-28 sm:-mx-6 sm:-mt-6 sm:-mb-28 min-h-[100dvh] flex flex-col bg-white px-5 pt-4 pb-[13rem] text-[#14284B] antialiased')}>
       <div className="flex items-center gap-3">
         <h1 className={cn(TITULO, 'flex-1')}>Inventario</h1>
+        <button type="button" onClick={() => setBuscando(true)} aria-label="Buscar producto" className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center active:bg-[#E3E8F0]">
+          <Search className="h-[19px] w-[19px]" strokeWidth={1.9} />
+        </button>
         <button type="button" onClick={() => setHistorial(true)} aria-label="Historial de revisiones" className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center active:bg-[#E3E8F0]">
           <History className="h-[19px] w-[19px]" strokeWidth={1.9} />
         </button>
@@ -52,12 +56,7 @@ export function InventarioMovil({ inv }: { inv: I }) {
         {bajos > 0 && <span className="text-[#B26A00]"><b>{bajos}</b> bajo el mínimo</span>}
       </p>
 
-      <label className={cn(BUSCADOR, 'mt-3')}>
-        <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
-        <input value={inv.filtro} onChange={(e) => inv.setFiltro(e.target.value)} enterKeyHint="search" placeholder="Buscar producto"
-          className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
-        {inv.filtro && <button type="button" aria-label="Borrar búsqueda" onClick={() => inv.setFiltro('')} className="h-5 w-5 rounded-full bg-[#B7C1D1] text-white grid place-items-center"><X className="h-3 w-3" strokeWidth={3} /></button>}
-      </label>
+      {buscando && <CampoLupa className="mt-3" valor={inv.filtro} onCambio={inv.setFiltro} placeholder="Buscar producto" onCerrar={() => setBuscando(false)} />}
 
       <div className="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {ubic.map(([v, t]) => (

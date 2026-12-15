@@ -148,7 +148,7 @@ function OperacionMovil({ operacion, gen, procesando, onCerrar, onConfirmar }: {
     >
       <div className="space-y-5">
         {op && <MontoGrande key={String(!!operacion) + op.tipo + op.maquina.docId} etiqueta={base ? 'Monto de la base' : 'Monedas que se sacan'}
-          valor={monto} onCambio={setMonto} onListo={confirmar} tono={base ? '#14284B' : '#1F8A4C'} />}
+          valor={monto} onCambio={setMonto} onListo={confirmar}/>}
         <section>
           <h3 className="pb-0.5 text-[13px] font-medium text-[#5A6B85]">Lo que tiene la máquina</h3>
           <div className="divide-y divide-[#EEF1F6]">

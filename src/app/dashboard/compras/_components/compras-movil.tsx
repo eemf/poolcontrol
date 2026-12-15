@@ -80,11 +80,11 @@ export function ComprasMovil({ c }: { c: C }) {
       <HojaMovil open={!!abierta} onOpenChange={(o) => !o && setAbierta(null)} titulo={abierta ? `Compra #${abierta.idCompra}` : ''}
         sub={abierta ? fecha(abierta) : ''}
         pie={abierta && (
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => { const x = abierta; setAbierta(null); c.setCompraToDelete(x); }}
-              className="h-12 px-5 rounded-full bg-[#FBE3E0] text-[#C0392B] text-[15px] font-semibold inline-flex items-center gap-2"><Trash2 className="h-4 w-4" />Eliminar</button>
+              className="h-12 rounded-full bg-[#FBE3E0] text-[#C0392B] text-[15px] font-semibold inline-flex items-center justify-center gap-2"><Trash2 className="h-4 w-4" />Eliminar</button>
             <button type="button" onClick={() => { const x = abierta; setAbierta(null); c.handleEdit(x); }}
-              className="flex-1 h-12 rounded-full bg-[#14284B] text-white text-[15px] font-semibold inline-flex items-center justify-center gap-2"><Pencil className="h-4 w-4" />Editar</button>
+              className="h-12 rounded-full bg-[#0B7C77] text-white text-[15px] font-semibold inline-flex items-center justify-center gap-2"><Pencil className="h-4 w-4" />Editar</button>
           </div>
         )}>
         {abierta && (

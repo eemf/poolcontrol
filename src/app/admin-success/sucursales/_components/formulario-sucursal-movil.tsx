@@ -44,8 +44,10 @@ export function FormularioSucursalMovil({ h }: { h: H }) {
   return (
     <HojaMovil open={h.isModalOpen} onOpenChange={(o) => !o && cerrar()} pagina={pagina} titulo={h.editingSucursal ? 'Editar sucursal' : 'Nueva sucursal'}
       accion={{ texto: h.editingSucursal ? 'Guardar cambios' : 'Guardar sucursal', onClick: () => h.handleSubmit({ preventDefault() {} } as React.FormEvent), cargando: h.loading, deshabilitada: !f.nombre.trim() }}>
-      <input value={f.nombre} onChange={(e) => h.setFormState((p) => ({ ...p, nombre: e.target.value }))} placeholder="Nombre (ej. Pool Centro)" autoFocus={!h.editingSucursal}
-        className="w-full text-[22px] font-bold bg-transparent border-b-2 border-[#E3E8F0] focus:border-[#0B7C77] outline-none py-1.5 placeholder:text-[#B7C1D1] placeholder:font-semibold" />
+      <label className="block shrink-0">
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nombre</span>
+        <input value={f.nombre} onChange={(e) => h.setFormState((p) => ({ ...p, nombre: e.target.value }))} placeholder="Ej. Pool Centro" autoFocus={!h.editingSucursal} enterKeyHint="next" className={CAMPO} />
+      </label>
       <input value={f.direccion} onChange={(e) => h.setFormState((p) => ({ ...p, direccion: e.target.value }))} placeholder="Dirección (opcional)"
         className={cn(CAMPO, 'shrink-0')} />
 

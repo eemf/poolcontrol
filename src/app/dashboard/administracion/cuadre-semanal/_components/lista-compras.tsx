@@ -110,7 +110,7 @@ export function ListaCompras({ items, selected, onSelect, onSelectAll }: ListaCo
                           <div className="min-w-0 pr-2">
                             <p className="font-semibold text-slate-100 truncate">{subItem.nombreProducto}</p>
                             <p className="text-[0.625rem] text-slate-400 tabular-nums">
-                              {subItem.tipo === 'producto' ? `${subItem.cantidad} unidades × Q${subItem.costoUnitario.toFixed(2)}` : 'Gasto directo'}
+                              {subItem.tipo === 'producto' ? `${subItem.cantidad} × Q${subItem.costoUnitario.toFixed(2)}` : 'Gasto directo'}
                             </p>
                           </div>
                           <p className="font-bold text-sky-400 tabular-nums shrink-0">

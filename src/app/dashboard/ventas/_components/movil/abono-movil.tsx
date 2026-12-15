@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { q } from '@/components/movil/filas';
 import { cn } from '@/lib/utils';
+import { CampoMonto } from '@/components/movil/campo-monto';
 import type { Venta } from '@/lib/tipos';
 import { BotonPie, PaginaHoja, type V } from './comun';
 
@@ -31,16 +32,11 @@ export function Abono({ v, venta, atras, onAtras }: { v: V; venta: Venta; atras:
   return (
     <PaginaHoja atras={atras} titulo="Abono" onAtras={onAtras} ocupado={d.procesandoGuardado}
       pie={<BotonPie texto={monto > 0 ? `Recibir ${q(monto)} en efectivo` : 'Escriba el monto'} cargando={d.procesandoGuardado} deshabilitado={monto <= 0} onClick={da.manejarConfirmarAbono} />}>
-      <div className="text-center">
-        <p className="text-[14px] text-[#5A6B85]">{venta.nombreCliente} entrega</p>
-        <label className="flex items-baseline justify-center">
-          <span className={cn('text-[48px] leading-[1.05] font-extrabold tracking-[-0.035em]', monto > 0 ? 'text-[#1F8A4C]' : 'text-[#C5CFDD]')}>Q</span>
-          <input inputMode="decimal" autoFocus value={texto} placeholder="0.00" aria-label="Monto del abono" size={Math.max(4, texto.length)}
-            onChange={(e) => { const t = e.target.value.replace(',', '.').replace(/[^\d.]/g, ''); if (/^\d*\.?\d{0,2}$/.test(t)) { setTexto(t); da.setMontoAbono(t === '' || t === '.' ? '' : Number(t)); } }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && monto > 0) da.manejarConfirmarAbono(); }}
-            className="min-w-0 bg-transparent outline-none text-[48px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.035em] text-[#1F8A4C] placeholder:text-[#C5CFDD] caret-[#0B7C77]" />
-        </label>
-        <p className="text-[14px] text-[#5A6B85]">de <b className="text-[#14284B] tabular-nums">{q(total)}</b> que debe</p>
+      <div>
+        <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">{venta.nombreCliente} entrega</span>
+        <CampoMonto etiqueta="Monto del abono" autoFocus texto={texto} onEnter={() => monto > 0 && da.manejarConfirmarAbono()}
+          onTexto={(t) => { setTexto(t); da.setMontoAbono(t === '' || t === '.' ? '' : Number(t)); }} />
+        <p className="mt-1.5 text-[13px] text-[#5A6B85]">De <b className="text-[#14284B] tabular-nums">{q(total)}</b> que debe</p>
       </div>
 
       <div>

@@ -18,6 +18,7 @@ import { TrasladoSucursalMovil } from './traslado-sucursal-movil';
 import { cuando, fecha, PaginaHoja, type V } from './comun';
 import { VentaMovil } from './venta-movil';
 import { CuentaMovil } from './cuenta-movil';
+import { HojaHistorialVentas } from './historial-ventas-movil';
 import { BUSCADOR } from '@/components/movil/campos';
 
 /**
@@ -29,6 +30,7 @@ export function VentasMovil({ v }: { v: V }) {
   const [ventaAbierta, setVentaAbierta] = useState(false);
   const [cuentaId, setCuentaId] = useState<string | null>(null);
   const [movimientos, setMovimientos] = useState(false);
+  const [historial, setHistorial] = useState(false);
   const [buscando, setBuscando] = useState(false);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function VentasMovil({ v }: { v: V }) {
         <button type="button" onClick={() => setBuscando(true)} aria-label="Buscar cuenta" className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center active:bg-[#E3E8F0]">
           <Search className="h-[19px] w-[19px]" strokeWidth={1.9} />
         </button>
-        <button type="button" onClick={() => setMovimientos(true)} aria-label="Movimientos" className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center active:bg-[#E3E8F0]">
+        <button type="button" onClick={() => setHistorial(true)} aria-label="Historial de ventas" className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center active:bg-[#E3E8F0]">
           <History className="h-[19px] w-[19px]" strokeWidth={1.9} />
         </button>
         <button type="button" onClick={() => setVentaAbierta(true)} aria-label="Nueva venta"
@@ -214,6 +216,7 @@ export function VentasMovil({ v }: { v: V }) {
       <VentaMovil v={v} abierta={ventaAbierta} onCerrar={() => setVentaAbierta(false)} />
       <CuentaMovil v={v} venta={cuenta} onCerrar={() => setCuentaId(null)} onAgregar={editar}
         onTrasladar={(x) => { setCuentaId(null); a.abrirDialogoTraslado(x); }} onSucursal={(x) => { setCuentaId(null); a.abrirDialogoTrasladoSucursal(x); }} />
+      <HojaHistorialVentas open={historial} onOpenChange={setHistorial} />
       <Movimientos abierta={movimientos} onCerrar={() => setMovimientos(false)} lista={v.ultimosMovimientos} />
 
       <TrasladoClienteMovil {...v.trasladoProps} />

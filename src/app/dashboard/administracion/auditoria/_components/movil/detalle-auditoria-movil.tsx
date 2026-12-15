@@ -6,6 +6,7 @@ import { es } from 'date-fns/locale';
 import { Boxes, Gamepad2, Loader2, Monitor, Package, Scale, ShieldCheck, ShoppingCart, Smartphone, Tablet, Truck, type LucideIcon } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { HojaMovil } from '@/components/movil/hoja';
+import { useVentaCompleta } from '@/app/dashboard/ventas/_components/movil/venta-completa-movil';
 import { q } from '@/components/movil/filas';
 import { Circulo, type Tono } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import { toDate } from '@/lib/firebase/servicios/utils';
@@ -62,6 +63,7 @@ export function HojaRegistro({ reg, usuario, recuperados, cargando, registros, n
   const extras = Object.entries(d).filter(([k, v]) => !IGNORAR.has(k) && !/id$/i.test(k) && !/metodo/i.test(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object'
     && !(venta && /cliente|saldo|estado|total|cantidaditems/i.test(k)) && !(verMonto && ES_DINERO.test(k) && Number(v) === total));
   const [cat, Icono, tono] = catDe(reg?.categoria);
+  const vc = useVentaCompleta('Registro', reg?.id);
   const fecha = reg ? toDate(reg.fecha) : new Date();
 
   const Seccion = ({ t, children }: { t: string; children: React.ReactNode }) => (
@@ -74,7 +76,7 @@ export function HojaRegistro({ reg, usuario, recuperados, cargando, registros, n
   );
 
   return (
-    <HojaMovil open={!!reg} onOpenChange={(o) => !o && onCerrar()} titulo={reg?.titulo || 'Registro'} sub={reg ? `${cat} · ${formatDistanceToNow(fecha, { addSuffix: true, locale: es })}` : undefined}>
+    <HojaMovil open={!!reg} onOpenChange={(o) => !o && onCerrar()} pagina={vc.pagina} capa={vc.capa} bloqueada={vc.bloqueada} titulo={reg?.titulo || 'Registro'} sub={reg ? `${cat} · ${formatDistanceToNow(fecha, { addSuffix: true, locale: es })}` : undefined}>
       {reg && (
         <>
           {(verMonto || verDescripcion || metodo) && <div className="flex items-start gap-3">
@@ -102,7 +104,7 @@ export function HojaRegistro({ reg, usuario, recuperados, cargando, registros, n
             </Seccion>
           )}
 
-          {venta && <VentaRelacionada key={venta} id={venta} actual={reg} registros={registros} nombreDe={nombreDe} onAbrir={onAbrir} />}
+          {venta && <VentaRelacionada key={venta} id={venta} actual={reg} registros={registros} nombreDe={nombreDe} onAbrir={onAbrir} onVerVenta={vc.abrir} />}
 
           <Seccion t="Quién lo hizo">
             <div className="flex items-center gap-3 py-1">

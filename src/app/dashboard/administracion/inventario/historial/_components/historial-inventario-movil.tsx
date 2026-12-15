@@ -4,14 +4,15 @@ import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ArrowUpDown, Check, ClipboardList, Search, X } from '@/components/movil/iconos';
+import { ArrowUpDown, Check, ClipboardList, Search } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { fuenteTexto } from '@/components/movil/fuentes';
 import { Vacio } from '@/components/movil/vacio';
 import { HojaMovil } from '@/components/movil/hoja';
 import { PaginaHoja } from '@/app/dashboard/ventas/_components/movil/comun';
 import { useHistorialAjustes, type AjusteConId } from '../_hooks/use-historial-ajustes';
-import { BUSCADOR, NOTA } from '@/components/movil/campos';
+import { NOTA } from '@/components/movil/campos';
+import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 
 const PASO = 10;
 const fechaDe = (a: AjusteConId) => (a.fecha?.toDate ? a.fecha.toDate() : new Date());
@@ -31,6 +32,7 @@ export function HojaHistorialInventario({ open, onOpenChange }: { open: boolean;
 function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const h = useHistorialAjustes();
   const [abierto, setAbierto] = useState<AjusteConId | null>(null);
+  const [buscando, setBuscando] = useState(!!h.filtro);
   useEffect(() => { // hojas claras también al entrar directo a /historial
     const clases = ['dialogos-claros', fuenteTexto.variable];
     document.body.classList.add(...clases);
@@ -53,7 +55,7 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
     : `${h.totalItems} ${h.totalItems === 1 ? 'revisión' : 'revisiones'}${conAjustes ? ` · ${conAjustes} con ajustes` : ''}`;
 
   return (
-    <HojaMovil open={open} onOpenChange={(o) => { if (!o) setAbierto(null); onOpenChange(o); }} titulo="Revisiones" sub={sub}
+    <HojaMovil open={open} onOpenChange={(o) => { if (!o) setAbierto(null); onOpenChange(o); }} titulo="Revisiones"
       pagina={abierto ? {
         alto: 'contenido',
         onAtras: () => setAbierto(null),
@@ -65,12 +67,13 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
         ),
       } : undefined}>
       <div className="flex-1 flex flex-col">
-        <label className={cn(BUSCADOR, 'shrink-0')}>
-          <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
-          <input value={h.filtro} onChange={(e) => h.setFiltro(e.target.value)} enterKeyHint="search" placeholder="Buscar número o producto"
-            className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
-          {h.filtro && <button type="button" aria-label="Borrar búsqueda" onClick={() => h.setFiltro('')} className="h-5 w-5 rounded-full bg-[#B7C1D1] text-white grid place-items-center"><X className="h-3 w-3" strokeWidth={3} /></button>}
-        </label>
+        {buscando ? <CampoLupa valor={h.filtro} onCambio={h.setFiltro} placeholder="Buscar número o producto" onCerrar={() => setBuscando(false)} />
+          : (
+          <div className="flex items-center gap-2 shrink-0">
+            <p className="flex-1 text-[13px] text-[#5A6B85]">{sub}</p>
+            <BotonLupa onClick={() => setBuscando(true)} />
+          </div>
+        )}
 
         {h.isLoading ? (
           <EsqueletoLista className="mt-1" />

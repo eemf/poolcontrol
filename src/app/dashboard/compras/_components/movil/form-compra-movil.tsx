@@ -6,6 +6,7 @@ import { HojaMovil } from '@/components/movil/hoja';
 import { q } from '@/components/movil/filas';
 import type { useCompras } from '../../_hooks/use-compras';
 import { AgregarItem, ElegirProveedor } from './paginas-compra';
+import { abrirTeclado } from '@/app/dashboard/mesas/_components/buscador-cliente-movil';
 
 type C = ReturnType<typeof useCompras>;
 
@@ -23,7 +24,7 @@ export function FormCompraMovil({ c }: { c: C }) {
 
   const contenido = pagina === 'proveedor' ? (
     <ElegirProveedor opciones={opciones} valor={c.proveedorSeleccionadoId} onCrear={c.handleCrearProveedor} onBorrar={c.handleRequestDeleteProveedor}
-      onElegir={(id) => { c.setProveedorSeleccionadoId(id); setPagina(items.length ? null : 'item'); }}
+      onElegir={(id) => { if (!items.length) abrirTeclado(document.activeElement); c.setProveedorSeleccionadoId(id); setPagina(items.length ? null : 'item'); }}
       onAtras={() => (c.proveedorSeleccionadoId ? setPagina(null) : c.setIsModalOpen(false))} />
   ) : pagina === 'item' ? (
     <AgregarItem productos={c.productosConDocId} compras={c.comprasHistorialProveedor} proveedorId={c.proveedorSeleccionadoId} editandoId={c.editingCompra?.docId}
@@ -40,7 +41,7 @@ export function FormCompraMovil({ c }: { c: C }) {
         onClick: () => c.handleSubmit({ preventDefault() {} } as React.FormEvent),
         cargando: c.loading, deshabilitada: !c.proveedorSeleccionadoId || !items.length,
       }}>
-      <button type="button" onClick={() => setPagina('proveedor')} className="w-full h-14 px-4 rounded-2xl bg-[#F4F7FB] flex items-center gap-3 text-left active:bg-[#E9EEF5]">
+      <button type="button" onClick={() => setPagina('proveedor')} className="w-full h-12 pl-5 pr-3 rounded-full bg-[#F4F7FB] flex items-center gap-3 text-left active:bg-[#E9EEF5]">
         <span className="text-[13.5px] text-[#5A6B85]">Proveedor</span>
         <span className={proveedor ? 'flex-1 min-w-0 text-right text-[15.5px] font-semibold truncate' : 'flex-1 text-right text-[15.5px] font-semibold text-[#0B7C77]'}>{proveedor || 'Elegir'}</span>
         <ChevronRight className="h-5 w-5 text-[#B7C1D1] shrink-0" />
@@ -61,7 +62,7 @@ export function FormCompraMovil({ c }: { c: C }) {
             </div>
           ))}
         </div>
-        <button type="button" disabled={!c.proveedorSeleccionadoId} onClick={() => setPagina('item')}
+        <button type="button" disabled={!c.proveedorSeleccionadoId} onClick={(e) => { abrirTeclado(e.currentTarget); setPagina('item'); }}
           className="mt-2 w-full h-12 rounded-full border-2 border-dashed border-[#C9D3E1] text-[#0B7C77] text-[15px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40 active:bg-[#F2FAF9]">
           <Plus className="h-5 w-5" />Agregar producto o gasto
         </button>

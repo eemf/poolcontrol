@@ -54,7 +54,7 @@ export function ListaMonedas({ m, inicial = 'todos', onDetalle }: { m: M; inicia
         ['premios', 'Premios', cuenta('premios')], ['maquinas', 'Máquinas', cuenta('maquinas')],
       ]} />} />
       <div className="flex-1 flex flex-col divide-y divide-[#EEF1F6]">
-        {asc && apertura}
+        {(asc || lista.length === 0) && apertura}
         {cargando ? <Vacio titulo="Cargando movimientos…" /> : lista.length === 0 ? (
           <Vacio icono={Coins} titulo={texto ? 'Ningún movimiento coincide' : 'Sin ventas ni premios en este turno'} texto="Los movimientos de monedas y tragamonedas aparecerán aquí." />
         ) : visibles.map((x, i) => {
@@ -77,7 +77,7 @@ export function ListaMonedas({ m, inicial = 'todos', onDetalle }: { m: M; inicia
           );
         })}
         <VerMas resto={lista.length - visibles.length} onClick={() => setLimite(limite + PASO)} />
-        {!asc && apertura}
+        {!asc && lista.length > 0 && apertura}
       </div>
     </>
   );
