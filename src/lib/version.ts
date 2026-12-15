@@ -12,9 +12,34 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 465,
+    build: 467,
     fecha: "2026-12-15",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b467",
+    descripcion: "Venta rápida: botón para borrar el texto.",
+    cambios: [
+      "Venta rápida: aparece una X junto a Vender cuando hay texto; la toca y el campo queda vacío y listo para escribir.",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 466,
+    fecha: "2026-12-15",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b466",
+    descripcion: "Venta rápida: tocar otra vez una sugerencia suma.",
+    cambios: [
+      "Monedas: -5 y otra vez Q5 da -10, luego -15; se pueden combinar (Q5 y luego Q10 da -15).",
+      "Productos: casino, otra vez casino da 2*casino, luego 3*casino; tocar otro producto lo reemplaza.",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 465,
+    fecha: "2026-12-15",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b465",
     descripcion: "Una sola regla de contenedores en páginas y hojas del teléfono.",

@@ -4,7 +4,7 @@ import { useState, useRef, useMemo } from 'react';
 import { useFirebase, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { procesarVentaRapidaConId, registrarCacheUsuario } from '@/lib/firebase/servicios';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Zap, Coins, Sparkles } from 'lucide-react';
+import { Loader2, Zap, Coins, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -272,8 +272,21 @@ export default function QuickDispatchInput({
         return lista;
     }, [mostrarAtajos, frecuentes, productosFisicos]);
 
+    // Tocar la misma sugerencia otra vez suma: -5 → -10 → -15; casino → 2*casino → 3*casino.
     const elegirAtajo = (cmd: string) => {
-        setInputValue(cmd);
+        setInputValue((actual) => {
+            const a = actual.trim();
+            const monedas = /^-(\d+)$/;
+            const ma = a.match(monedas), mc = cmd.match(monedas);
+            if (ma && mc) return `-${Number(ma[1]) + Number(mc[1])}`;
+            const partir = (t: string) => {
+                const m = t.match(/^(\d+)\s*\*\s*(.+)$/);
+                return m ? { n: Number(m[1]), base: m[2] } : { n: 1, base: t };
+            };
+            const pa = partir(a), pc = partir(cmd.trim());
+            if (a && !mc && pa.base.toLowerCase() === pc.base.toLowerCase()) return `${pa.n + pc.n}*${pc.base}`;
+            return cmd;
+        });
     };
 
     const campo = (
@@ -299,11 +312,17 @@ export default function QuickDispatchInput({
                 autoCapitalize="none"
                 autoCorrect="off"
                 className={cn(
-                    "pl-9 pr-20 h-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
-                    claro && "pl-11 pr-28 text-[16px] font-semibold text-[#14284B] caret-[#0B7C77] placeholder:text-[#8A97AB] placeholder:font-medium"
+                    "pl-9 pr-24 h-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
+                    claro && "pl-11 pr-[8.5rem] text-[16px] font-semibold text-[#14284B] caret-[#0B7C77] placeholder:text-[#8A97AB] placeholder:font-medium"
                 )}
                 disabled={loading || isLoading}
             />
+            {inputValue && !loading && (
+                <button type="button" aria-label="Borrar texto" onClick={() => { setInputValue(''); inputRef.current?.focus(); }}
+                    className={cn("absolute top-1/2 -translate-y-1/2 h-[18px] w-[18px] rounded-full bg-[#9AA8BD] text-white flex items-center justify-center", claro ? "right-[6.75rem] h-6 w-6" : "right-[4.5rem]")}>
+                    <X className={claro ? "h-3.5 w-3.5" : "h-3 w-3"} strokeWidth={3} />
+                </button>
+            )}
             <Button
                 type="submit"
                 size="sm"
