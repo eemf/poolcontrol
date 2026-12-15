@@ -285,3 +285,6 @@ html.movil-oscuro {
 /* Página interna de una hoja con fondo blanco propio (detalle de movimiento, cuenta): mismo color que la hoja principal,
    no el «elevado» que reciben las tarjetas blancas sobre gris. */
 html.movil-oscuro .hoja-movil > [class~="flex-1"] > [class~="bg-white"][class~="flex-1"] { background-color: var(--mo-panel) !important; }
+
+/* Pestañas inactivas de la barra inferior: más legibles en oscuro que el gris tenue general. */
+html.movil-oscuro .pestana-movil[class~="text-[#A9B8D0]"] { color: var(--mo-texto-2) !important; }

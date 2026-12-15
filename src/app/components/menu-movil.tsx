@@ -95,28 +95,29 @@ export function MenuMovil({ open, onOpenChange }: { open: boolean; onOpenChange:
       encabezado={
         <div className="flex items-center gap-3 pb-3 border-b border-[#EEF1F6]">
           <BolaBillarIcon className="h-10 w-10 shrink-0" />
-          <div className="min-w-0 leading-tight">
+          <div className="flex-1 min-w-0 leading-tight">
             <p className="text-[17px] font-bold truncate">Pool Control</p>
             <p className="text-[13px] font-semibold text-[#0B7C77] truncate">{sucursal?.nombre || 'Sin sucursal'}</p>
           </div>
+          {/* Sucursal y modo claro/oscuro a la derecha del nombre de la aplicación. */}
+          {puedeSaltar && visibles.length > 1 && (
+            <button type="button" aria-label="Cambiar de sucursal" onClick={() => setSucursales(true)} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#E1F3F2] text-[#0B7C77] active:bg-[#CDEBE8]"><Store className="h-4 w-4" /></button>
+          )}
+          <button type="button" role="switch" aria-checked={tema.oscuro} aria-label={tema.oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => tema.cambiar(!tema.oscuro)}
+            className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#F1F4F8] text-[#14284B] active:bg-[#E3E8F0]">{tema.oscuro ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
         </div>
       }
       pie={
-        // Cuenta fija al pie: iniciales, nombre y rol en una línea baja, con sucursal, contraseña, modo y cerrar sesión.
+        // Cuenta fija al pie: iniciales, nombre y rol en una línea baja, con contraseña y cerrar sesión (o Panel Maestro).
         <div className="flex items-center gap-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <span className="h-8 w-8 shrink-0 rounded-full bg-[#EDF1F7] text-[#14284B] grid place-items-center text-[12px] font-bold">{iniciales}</span>
           <span className="flex-1 min-w-0 leading-tight">
             <span className="block text-[14px] font-bold truncate">{nombre}</span>
             <span className="block text-[12px] text-[#5A6B85] truncate">{[profile?.rol || yo?.rol, sucursal?.nombre].filter(Boolean).join(' · ')}</span>
           </span>
-          {puedeSaltar && visibles.length > 1 && (
-            <button type="button" aria-label="Cambiar de sucursal" onClick={() => setSucursales(true)} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#E1F3F2] text-[#0B7C77] active:bg-[#CDEBE8]"><Store className="h-4 w-4" /></button>
-          )}
           {user && (
             <button type="button" aria-label="Cambiar contraseña" onClick={() => { cerrar(); setClave(true); }} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#F1F4F8] text-[#14284B] active:bg-[#E3E8F0]"><KeyRound className="h-4 w-4" /></button>
           )}
-          <button type="button" role="switch" aria-checked={tema.oscuro} aria-label={tema.oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => tema.cambiar(!tema.oscuro)}
-            className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#F1F4F8] text-[#14284B] active:bg-[#E3E8F0]">{tema.oscuro ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
           {/* Quien entró desde el Panel Maestro vuelve a él (allí se cierra la sesión); los demás cierran sesión aquí. */}
           {isAdmin && sucursalId ? (
             <button type="button" aria-label="Salir al Panel Maestro" onClick={alMaestro} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#E6EEFA] text-[#1E3762] active:bg-[#D5E1F5]"><LayoutDashboard className="h-4 w-4" /></button>

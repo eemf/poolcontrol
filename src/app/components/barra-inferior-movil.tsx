@@ -26,7 +26,7 @@ export function BarraInferiorMovil({ ventaRapida, tragamonedas }: { ventaRapida:
   const pestana = (href: string, etiqueta: string, Icono: Icon) => {
     const activa = !hoja && !mas && pathname.startsWith(href);
     return (
-      <Link key={href} href={href} className={cn('flex flex-col items-center gap-1 pt-1 transition-colors', activa ? 'text-[#2DD4BF]' : 'text-[#A9B8D0]')}>
+      <Link key={href} href={href} className={cn('pestana-movil flex flex-col items-center gap-1 pt-1 transition-colors', activa ? 'text-[#2DD4BF]' : 'text-[#A9B8D0]')}>
         <Icono size={23} strokeWidth={activa ? 2.3 : 1.75} />
         <span className={cn('text-[11px] leading-tight', activa ? 'font-bold' : 'font-medium')}>{etiqueta}</span>
       </Link>
@@ -66,7 +66,7 @@ export function BarraInferiorMovil({ ventaRapida, tragamonedas }: { ventaRapida:
         {tragamonedas && pestana('/dashboard/gestion-tragamonedas', 'Tragamonedas', Dices)}
         <button
           onClick={() => { setHoja(false); setMas(true); }}
-          className={cn('flex flex-col items-center gap-1 pt-1 transition-colors', mas ? 'text-[#2DD4BF]' : 'text-[#A9B8D0]')}
+          className={cn('pestana-movil flex flex-col items-center gap-1 pt-1 transition-colors', mas ? 'text-[#2DD4BF]' : 'text-[#A9B8D0]')}
         >
           <Menu size={23} strokeWidth={mas ? 2.3 : 1.75} />
           <span className={cn('text-[11px] leading-tight', mas ? 'font-bold' : 'font-medium')}>Más</span>

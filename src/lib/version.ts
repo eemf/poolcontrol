@@ -12,9 +12,22 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 460,
+    build: 461,
     fecha: "2026-12-14",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b461",
+    descripcion: "Teléfono: cambio de sucursal y modo claro/oscuro junto al nombre de la aplicación en el menú Más; pestañas inferiores más legibles en oscuro.",
+    cambios: [
+      "Menú Más: sucursal y tema a la derecha de «Pool Control»; el pie queda con la cuenta, contraseña y salida.",
+      "Barra inferior en modo oscuro: pestañas inactivas en gris claro en lugar del gris tenue.",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 460,
+    fecha: "2026-12-14",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b460",
     descripcion: "Modo oscuro del teléfono: las páginas internas de una hoja (detalle de movimiento, cobro, cuenta) usan el mismo color que la hoja principal.",
