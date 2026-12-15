@@ -14,6 +14,7 @@ import { FilaPlana } from '@/components/movil/monto-grande';
 import { Opciones } from '@/app/dashboard/control-pagos/_components/movil/comun-pagos';
 import { HojaHistorialMensual } from '../historial/_components/historial-mensual-movil';
 import type { useCuadreMensual } from '../_hooks/use-cuadre-mensual';
+import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type M = ReturnType<typeof useCuadreMensual>;
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
@@ -104,7 +105,7 @@ export function CuadreMensualMovil({ m }: { m: M }) {
               ))}
             </div>
             <textarea value={m.observaciones} onChange={(e) => m.setObservaciones(e.target.value)} rows={2} placeholder="Nota (opcional)"
-              className="mt-2 w-full rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[16px] outline-none resize-none placeholder:text-[#8A97AB]" />
+              className={cn(CAMPO_LARGO, 'mt-2')} />
           </section>
 
           <button type="button" disabled={!n || m.isProcessing || !m.cuentaOrigenId} onClick={() => m.setIsConfirmOpen(true)}

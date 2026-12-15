@@ -9,6 +9,7 @@ import { Vacio } from '@/components/movil/vacio';
 import { HojaMovil, Opciones, Seccion } from '@/components/movil/hoja';
 import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import type { useConfigTragamonedas, EstadoTragamonedas } from '../_hooks/use-config-tragamonedas';
+import { CAMPO } from '@/components/movil/campos';
 
 type H = ReturnType<typeof useConfigTragamonedas>;
 type Filtro = 'todas' | EstadoTragamonedas;
@@ -96,7 +97,7 @@ function Formulario({ h }: { h: H }) {
 
       <Seccion titulo="Modelo" ayuda="Opcional.">
         <input value={f.modelo || ''} onChange={(e) => h.handleFormChange('modelo', e.target.value)} placeholder="Ej. Cherry Master"
-          className="w-full h-12 rounded-[14px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] px-4 text-[16px] outline-none focus:ring-[#0B7C77] placeholder:text-[#8A97AB]" />
+          className={CAMPO} />
       </Seccion>
 
       <Seccion titulo="Estado">

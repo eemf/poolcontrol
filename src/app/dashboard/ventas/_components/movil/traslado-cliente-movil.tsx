@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import type { Cliente, Venta } from '@/lib/tipos';
 import type { DestinoTraslado, ItemATrasladar } from '@/lib/firebase/servicios/ventas';
 import { Avatar, CampoBuscar, PaginaHoja } from './comun';
+import { AVISO, AVISO_AMBAR } from '@/components/movil/campos';
 
 type Destino = { tipo: 'existente'; venta: Venta } | { tipo: 'nueva'; cliente: Cliente } | null;
 
@@ -24,7 +25,7 @@ export function Ruta({ de, a, onA }: {
   );
   const Lado = onA ? 'button' : 'div';
   return (
-    <div className="relative rounded-[16px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#E6EBF2]">
+    <div className="relative rounded-2xl bg-[#F4F7FB] divide-y divide-white">
       <div className="flex items-center gap-3 px-3.5 py-3">
         <Avatar nombre={de.nombre} />
         <span className="flex-1 min-w-0 leading-tight">
@@ -109,7 +110,7 @@ export function TrasladoClienteMovil({ open, onOpenChange, ventaOrigen, ventasPe
       <Ruta de={{ nombre: o.nombreCliente, linea: `Cuenta #${o.idVenta}`, antes: o.saldo || 0, despues: queda }} a={a} onA={() => setEligiendo(true)} />
 
       {seElimina && monto > 0 && (
-        <p className="flex items-start gap-2 rounded-[16px] bg-[#FDF0D8] px-3.5 py-2.5 text-[13px] text-[#8A5200] leading-snug">
+        <p className={cn(AVISO, AVISO_AMBAR)}>
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" /> La cuenta de {o.nombreCliente} queda en Q0.00 y se elimina.
         </p>
       )}

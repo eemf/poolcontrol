@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
 import { Segmentado } from '@/components/movil/kit-movil';
 import { q } from '@/components/movil/filas';
+import { BUSCADOR } from '@/components/movil/campos';
 
 const TIPOS = {
   premio_total: { texto: 'Premio total', icono: Trophy, color: 'text-[#B26A00]', signo: '−' },
@@ -100,7 +101,7 @@ export function HistorialMovil({ maquinaId, maquinaNombre, abierto, onCerrar, su
     >
       <div className="space-y-4">
         <Segmentado opciones={['Este período', 'Todo']} valor={rango} onChange={setRango} />
-        <label className="h-11 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+        <label className={BUSCADOR}>
           <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
           <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} enterKeyHint="search" placeholder="Buscar movimiento o monto" className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
           {busqueda && <button type="button" aria-label="Borrar búsqueda" onClick={() => setBusqueda('')} className="h-5 w-5 rounded-full bg-[#B7C1D1] text-white flex items-center justify-center"><X className="h-3 w-3" strokeWidth={3} /></button>}

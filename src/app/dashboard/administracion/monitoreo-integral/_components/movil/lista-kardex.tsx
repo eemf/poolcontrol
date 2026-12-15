@@ -63,13 +63,13 @@ export function ListaKardex({ m, inicial = 'todos', onDetalle }: { m: M; inicial
         ['eliminados', 'Eliminados', cuenta('eliminados')], ['ajustes', 'Ajustes', cuenta('ajustes')],
       ]} />} />
       {resumen && (
-        <div className="shrink-0 rounded-2xl bg-[#E6EDF8] p-3">
+        <div className="shrink-0 pb-1">
           <p className="text-[15px] font-bold truncate">{resumen.nombre}</p>
           {resumen.inicial !== undefined ? (
             <>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {([[resumen.inicial, 'al abrir', ''], [resumen.vendidas, 'vendidas', 'text-[#B26A00]'], [resumen.final, abierto ? 'ahora' : 'al cerrar', '']] as const).map(([v, e, c]) => (
-                  <div key={e} className="rounded-xl bg-white px-3 py-2"><b className={cn('block text-[20px] font-extrabold tabular-nums', c)}>{v}</b><span className="text-[12px] text-[#5A6B85]">{e}</span></div>
+                  <div key={e} className="py-1"><b className={cn('block text-[20px] font-extrabold tabular-nums', c)}>{v}</b><span className="text-[12px] text-[#5A6B85]">{e}</span></div>
                 ))}
               </div>
               {(resumen.compras! > 0 || resumen.reingresadas! > 0) && (

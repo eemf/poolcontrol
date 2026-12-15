@@ -6,6 +6,7 @@ import { HojaMovil } from '@/components/movil/hoja';
 import { MontoGrande } from '@/components/movil/monto-grande';
 import { q } from '@/components/movil/filas';
 import type { useGastos } from '../_hooks/use-gastos';
+import { CAMPO } from '@/components/movil/campos';
 
 type G = ReturnType<typeof useGastos>;
 
@@ -32,7 +33,7 @@ export function NuevoGastoMovil({ g }: { g: G }) {
       <div>
         <input value={g.descripcion} onChange={(e) => g.setDescripcion(e.target.value)} placeholder="¿En qué? Ej. pago de la luz" enterKeyHint="done"
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); guardar(); } }}
-          className="w-full h-12 rounded-full bg-[#F4F7FB] px-5 text-[16px] font-semibold outline-none placeholder:font-normal placeholder:text-[#8A97AB]" />
+          className={cn(CAMPO, 'font-semibold placeholder:font-normal')} />
         {frecuentes.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {frecuentes.map((d) => (

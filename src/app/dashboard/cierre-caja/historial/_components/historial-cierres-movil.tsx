@@ -13,6 +13,7 @@ import { PaginaHoja } from '@/app/dashboard/ventas/_components/movil/comun';
 import { FilaPlana } from '@/components/movil/monto-grande';
 import type { CierreCaja } from '@/lib/tipos';
 import { toDate, useHistorialCierreCaja } from '../_hooks/use-historial-cierre-caja';
+import { BUSCADOR, NOTA } from '@/components/movil/campos';
 
 const PASO = 10;
 const pendiente = (c: CierreCaja) => c.estadoEfectivo === 'pendiente' || (c.pagosTarjeta > 0 && c.estadoTarjeta === 'pendiente');
@@ -62,7 +63,7 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
         })}
       </div>
 
-      <label className="mt-3 h-11 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+      <label className={cn(BUSCADOR, 'mt-3')}>
         <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
         <input value={h.filtro} onChange={(e) => h.setFiltro(e.target.value)} enterKeyHint="search" placeholder="Buscar # de cierre o usuario"
           className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
@@ -189,7 +190,7 @@ function DetalleCierre({ c, onCerrar }: { c: CierreCaja; onCerrar: () => void })
         {m && (
           <section>
             <h3 className="pb-2 text-[13px] font-medium text-[#5A6B85]">Monedas</h3>
-            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F1F4F8] px-4 py-3.5 text-center">
+            <div className="grid grid-cols-3 gap-2 py-1 text-center">
               {([['Al inicio', m.existenciaAlInicio], ['Al cierre', m.existencia], ['Neto', m.totalMonedasNetoPeriodo]] as const).map(([t, n]) => (
                 <div key={t}>
                   <p className="text-[12px] text-[#8A97AB]">{t}</p>
@@ -203,7 +204,7 @@ function DetalleCierre({ c, onCerrar }: { c: CierreCaja; onCerrar: () => void })
         {c.observaciones && (
           <section>
             <h3 className="pb-2 text-[13px] font-medium text-[#5A6B85]">Nota</h3>
-            <p className="rounded-2xl bg-[#F1F4F8] px-4 py-3.5 text-[15px] leading-snug">{c.observaciones}</p>
+            <p className={NOTA}>{c.observaciones}</p>
           </section>
         )}
       </div>

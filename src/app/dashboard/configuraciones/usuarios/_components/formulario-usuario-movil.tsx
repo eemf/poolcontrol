@@ -9,7 +9,8 @@ import { cambiarPasswordUsuario } from '@/lib/firebase/servicios/usuarios-auth';
 import type { useUsuariosSucursal, UsuarioConDocId } from '../_hooks/use-usuarios-sucursal';
 
 type H = ReturnType<typeof useUsuariosSucursal>;
-const CAMPO = 'w-full h-12 rounded-[14px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] px-4 text-[16px] outline-none focus:ring-[#0B7C77] placeholder:text-[#8A97AB] disabled:text-[#8A97AB]';
+import { AVISO, AVISO_ROJO, CAMPO } from '@/components/movil/campos';
+import { cn } from '@/lib/utils';
 
 /** Contraseña con botón para mostrarla u ocultarla. */
 function CampoClave({ valor, onCambio, placeholder, ver, onVer }: { valor: string; onCambio: (v: string) => void; placeholder: string; ver: boolean; onVer?: () => void }) {
@@ -109,7 +110,7 @@ export function HojaContrasenaMovil({ usuario, abierto, onOpenChange }: { usuari
     <HojaMovil open={abierto && !!usuario} onOpenChange={cerrar} titulo="Cambiar contraseña" sub={usuario ? `${usuario.nombre} · ${usuario.email}` : undefined}
       accion={{ texto: 'Guardar contraseña', onClick: guardar, cargando, deshabilitada: !nueva || !repetir }}>
       {error && (
-        <p className="shrink-0 rounded-[14px] bg-[#FBEAEA] px-4 py-3 text-[14px] text-[#C0392B] flex items-start gap-2"><ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />{error}</p>
+        <p className={cn(AVISO, AVISO_ROJO, 'shrink-0')}><ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />{error}</p>
       )}
       <Seccion titulo="Nueva contraseña" ayuda="Mínimo 6 caracteres.">
         <CampoClave valor={nueva} onCambio={setNueva} placeholder="Nueva contraseña" ver={ver} onVer={() => setVer(!ver)} />

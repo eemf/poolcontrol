@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { HojaMovil } from '@/components/movil/hoja';
 import { Segmentado } from '@/components/movil/kit-movil';
 import MesaTemporizador from './temporizador';
+import { AVISO, AVISO_AMBAR, LISTA } from '@/components/movil/campos';
 
 const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const nombre = (m: Mesa) => `${m.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} ${m.numeroMesa}`;
@@ -51,7 +52,7 @@ export function TrasladoMovil({ isOpen, onOpenChange, mesa, destinoId, setDestin
       accion={{ texto: destino ? `Trasladar a ${nombre(destino)}` : 'Elija una estación libre', onClick: onConfirm, cargando: procesando, deshabilitada: !destino }}
     >
       {mesa && (
-        <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] overflow-hidden">
+        <div className="border-y border-[#EEF1F6]">
           <div className="flex items-center gap-3 px-4 py-3">
             <Circulo mesa={mesa} />
             <span className="flex-1 min-w-0 leading-tight">
@@ -93,7 +94,7 @@ export function TrasladoMovil({ isOpen, onOpenChange, mesa, destinoId, setDestin
       )}
 
       {otraTarifa && (
-        <p className="flex items-start gap-2 rounded-[16px] bg-[#FDF0D8] px-4 py-3 text-[13px] leading-snug text-[#8A5300]">
+        <p className={cn(AVISO, AVISO_AMBAR)}>
           <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
           <span>{nombre(destino!)} cobra con la tarifa «{tarifa(destino)?.nombre || 'sin tarifa'}». El alquiler se calculará con esa tarifa.</span>
         </p>
@@ -103,9 +104,9 @@ export function TrasladoMovil({ isOpen, onOpenChange, mesa, destinoId, setDestin
         <h3 className="text-[13px] font-semibold text-[#5A6B85] px-1">Estaciones libres</h3>
         {tipos.length > 1 && <Segmentado opciones={tipos} valor={tipoActivo} onChange={setTipo} />}
         {libres.length === 0 ? (
-          <p className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] px-4 py-6 text-center text-[14px] text-[#5A6B85]">No hay estaciones libres en este momento.</p>
+          <p className="py-6 text-center text-[14px] text-[#5A6B85]">No hay estaciones libres en este momento.</p>
         ) : (
-          <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6] overflow-hidden">
+          <div className={LISTA}>
             {visibles.map((m) => {
               const activo = m.id === destinoId;
               const distinta = !!mesa && m.tarifaId !== mesa.tarifaId;

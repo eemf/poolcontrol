@@ -15,6 +15,7 @@ import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { FilaMov, PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import { Cabecera } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import { useHistorialCuadreSemanal, type CuadreSemanalConId as C } from '../_hooks/use-historial-cuadre-semanal';
+import { LISTA, NOTA } from '@/components/movil/campos';
 
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
 const fecha = (c: C) => format(c.fecha.toDate(), 'd MMM yyyy · h:mm a', { locale: es });
@@ -128,7 +129,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
     filas && filas.length === 0 ? null : (
       <div>
         <p className="text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5">{titulo}{filas ? ` (${filas.length})` : ''}</p>
-        <div className="rounded-2xl bg-white px-4 divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {!filas ? <div className="py-4 grid place-items-center"><Loader2 className="h-5 w-5 animate-spin text-[#0B7C77]" /></div>
             : filas.map((f) => (
               <div key={f.key} className="py-3 flex items-center gap-3">
@@ -146,7 +147,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
   const distinto = Math.abs(r.balanceLiquidado - r.balanceNetoCalculado) >= 0.005;
   return (
     <>
-      <div className="rounded-2xl bg-white px-4 py-3.5">
+      <div className="py-1">
         <p className="text-[13.5px] text-[#5A6B85]">Liquidado</p>
         <p className={cn(CIFRA, 'text-[30px] leading-tight', r.balanceLiquidado < 0 && 'text-[#C0392B]')}>{qN(r.balanceLiquidado)}</p>
         <p className="text-[13px] text-[#5A6B85] tabular-nums">Entró <b className="text-[#1F8A4C]">{q(entra)}</b> · salió <b className="text-[#C0392B]">{q(sale)}</b>{distinto && <> · calculado {qN(r.balanceNetoCalculado)}</>}</p>
@@ -162,7 +163,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
       {c.observaciones && (
         <div>
           <p className="text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5">Nota</p>
-          <p className="rounded-2xl bg-white px-4 py-3 text-[15px]">{c.observaciones}</p>
+          <p className={NOTA}>{c.observaciones}</p>
         </div>
       )}
     </>

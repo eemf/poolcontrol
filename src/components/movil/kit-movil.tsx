@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Vacio } from '@/components/movil/vacio';
 import { ChevronRight, Search, type LucideIcon } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
+import { BUSCADOR, LISTA } from '@/components/movil/campos';
 export type Tono = 'emerald' | 'amber' | 'rose' | 'sky' | 'slate' | 'violet';
 export type Item = { t: string; s?: string; v?: string; badge?: string; tono?: Tono };
 export type ConfigLista = {
@@ -64,7 +65,7 @@ export function Buscador({ placeholder, valor, onChange, icono: Icono = Search }
   placeholder: string; valor?: string; onChange?: (v: string) => void; icono?: LucideIcon;
 }) {
   return (
-    <label className="h-11 rounded-full border border-[#DCE3EE] bg-[#EDF1F7] focus-within:bg-white focus-within:border-[#0B7C77] focus-within:shadow-[0_0_0_3px_rgba(11,124,119,0.15)] flex items-center gap-2 px-4 transition-colors">
+    <label className={BUSCADOR}>
       <Icono className="h-[18px] w-[18px] text-[#5A6B85] shrink-0" />
       <input
         value={valor}
@@ -79,14 +80,14 @@ export function Buscador({ placeholder, valor, onChange, icono: Icono = Search }
 /** Tarjeta con título y enlace opcional; las filas se separan con línea. */
 export function Grupo({ titulo, enlace, onEnlace, children }: { titulo?: string; enlace?: string; onEnlace?: () => void; children: React.ReactNode }) {
   return (
-    <section className="rounded-[16px] bg-white border border-[#DCE3EE] shadow-[0_1px_2px_rgba(20,40,75,0.06),0_4px_14px_rgba(20,40,75,0.05)] overflow-hidden">
+    <section>
       {titulo && (
-        <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-1">
+        <div className="flex items-center justify-between gap-2 pb-1">
           <h2 className="text-[15px] font-bold text-[#14284B]">{titulo}</h2>
           {enlace && <button onClick={onEnlace} className="text-[13px] font-semibold text-[#0B7C77]">{enlace}</button>}
         </div>
       )}
-      <div className="divide-y divide-[#DCE3EE]">{children}</div>
+      <div className={LISTA}>{children}</div>
     </section>
   );
 }
@@ -121,7 +122,7 @@ export function Fila({ icono: Icono, titulo, sub, valor, valorClase, badge, tono
 /** Franja de indicadores en tarjeta blanca. */
 export function Kpis({ kpis }: { kpis: [string, string][] }) {
   return (
-    <div className="grid rounded-[16px] bg-white border border-[#DCE3EE] divide-x divide-[#E6EBF2] py-3" style={{ gridTemplateColumns: `repeat(${kpis.length}, minmax(0, 1fr))` }}>
+    <div className="grid divide-x divide-[#EEF1F6] py-1" style={{ gridTemplateColumns: `repeat(${kpis.length}, minmax(0, 1fr))` }}>
       {kpis.map(([k, v]) => (
         <div key={k} className="px-3.5 min-w-0">
           <p className="text-[12px] text-[#5A6B85] truncate">{k}</p>

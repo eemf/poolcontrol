@@ -11,6 +11,7 @@ import { Vacio } from '@/components/movil/vacio';
 import { HojaMovil } from '@/components/movil/hoja';
 import { PaginaHoja } from '@/app/dashboard/ventas/_components/movil/comun';
 import { useHistorialAjustes, type AjusteConId } from '../_hooks/use-historial-ajustes';
+import { BUSCADOR, NOTA } from '@/components/movil/campos';
 
 const PASO = 10;
 const fechaDe = (a: AjusteConId) => (a.fecha?.toDate ? a.fecha.toDate() : new Date());
@@ -64,7 +65,7 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
         ),
       } : undefined}>
       <div className="flex-1 flex flex-col">
-        <label className="h-11 shrink-0 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+        <label className={cn(BUSCADOR, 'shrink-0')}>
           <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
           <input value={h.filtro} onChange={(e) => h.setFiltro(e.target.value)} enterKeyHint="search" placeholder="Buscar número o producto"
             className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
@@ -128,7 +129,7 @@ function Detalle({ a }: { a: AjusteConId }) {
     <>
       <div className="grid grid-cols-3 gap-2">
         {[[falto ? `−${-falto}` : 0, 'faltaron', 'text-[#C0392B]'], [sobro ? `+${sobro}` : 0, 'sobraron', 'text-[#1F8A4C]'], [cuadraron.length, 'cuadraron', '']].map(([v, t, c]) => (
-          <div key={t as string} className="rounded-2xl bg-[#F4F7FB] px-3 py-2.5">
+          <div key={t as string} className="py-1">
             <b className={cn('block text-[22px] font-extrabold tabular-nums', v !== 0 && c)}>{v}</b>
             <span className="text-[12.5px] text-[#5A6B85]">{t}</span>
           </div>
@@ -145,7 +146,7 @@ function Detalle({ a }: { a: AjusteConId }) {
           ))}
         </div>
       ) : <p className="text-[15px] text-[#1F8A4C] font-semibold">Todos los productos cuadraron con el sistema.</p>}
-      {a.observaciones && <p className="rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[14px] text-[#5A6B85]">“{a.observaciones}”</p>}
+      {a.observaciones && <p className={cn(NOTA, 'text-[#5A6B85]')}>“{a.observaciones}”</p>}
       {cambios.length > 0 && cuadraron.length > 0 && (
         verCuadrados ? (
           <div className="divide-y divide-[#EEF1F6]">

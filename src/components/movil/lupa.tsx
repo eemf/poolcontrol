@@ -3,6 +3,7 @@
 import React from 'react';
 import { Search, X, type LucideIcon } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
+import { BUSCADOR } from '@/components/movil/campos';
 
 /** Botón redondo de 36 px para el encabezado (lupa, filtros); `punto` marca que hay algo activo. */
 export function BotonIcono({ icono: I, etiqueta, onClick, punto }: { icono: LucideIcon; etiqueta: string; onClick: () => void; punto?: boolean }) {
@@ -23,7 +24,7 @@ export function CampoLupa({ valor, onCambio, placeholder, onCerrar, className }:
 }) {
   return (
     <div className={cn('h-10 flex items-center gap-2 shrink-0', className)}>
-      <label className="flex-1 min-w-0 h-10 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+      <label className={cn(BUSCADOR, 'flex-1 min-w-0')}>
         <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
         <input autoFocus value={valor} onChange={(e) => onCambio(e.target.value)} enterKeyHint="search" placeholder={placeholder}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}

@@ -11,6 +11,7 @@ import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
 import { Segmentado } from '@/components/movil/kit-movil';
 import type { ConsumptionDialogProps } from './consumption-dialog';
+import { BUSCADOR, GRUPO, LISTA } from '@/components/movil/campos';
 
 const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -121,7 +122,7 @@ export function ConsumoMovil(p: ConsumptionDialogProps) {
           <CargoManual p={p} />
         ) : (
           <>
-            <label className="h-11 rounded-full border border-[#DCE3EE] bg-[#EDF1F7] focus-within:bg-white focus-within:border-[#0B7C77] focus-within:shadow-[0_0_0_3px_rgba(11,124,119,0.15)] flex items-center gap-2 px-4 transition-colors">
+            <label className={BUSCADOR}>
               <Search className="h-[18px] w-[18px] text-[#5A6B85] shrink-0" />
               <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} enterKeyHint="search" placeholder={p.isLoadingProductos ? 'Cargando productos…' : 'Buscar producto'} className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
               {busqueda && (
@@ -132,7 +133,7 @@ export function ConsumoMovil(p: ConsumptionDialogProps) {
             {lista.hay === 0 ? (
               <Vacio icono={Package} titulo={busqueda ? `Sin resultados para «${busqueda}»` : 'No hay productos'} texto="Pruebe otro nombre o agregue un cargo manual." />
             ) : (
-              <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6] overflow-hidden">
+              <div className={LISTA}>
                 {lista.filas.map((x) => <FilaProducto key={x.id} x={x} enCuenta={cuenta.filter((i) => i.idProducto === x.id).reduce((s, i) => s + i.cantidad, 0)} onClick={() => elegir(x)} />)}
               </div>
             )}
@@ -207,7 +208,7 @@ function FichaProducto({ p, onAtras, onAgregar }: { p: ConsumptionDialogProps; o
   const stock = Math.max(1, x.existencia ?? 0);
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#F4F7FB]">
+    <div className="flex-1 min-h-0 flex flex-col bg-white">
       <Cabecera atras="Productos" titulo={x.nombre} descripcion="Elija la cantidad y agréguela a la cuenta." onAtras={onAtras} deshabilitado={p.procesandoAnadir} />
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-4 space-y-4">
         <div className="text-center pt-1">
@@ -218,7 +219,7 @@ function FichaProducto({ p, onAtras, onAgregar }: { p: ConsumptionDialogProps; o
         {preps.length > 0 && (
           <section className="space-y-2">
             <h3 className="text-[13px] font-semibold text-[#5A6B85] px-1">Preparación</h3>
-            <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6] overflow-hidden">
+            <div className={GRUPO}>
               {[{ nombre: 'Sola', precioVenta: x.precioVenta ?? 0, base: true }, ...preps.map((r) => ({ ...r, base: false }))].map((r) => {
                 const activo = r.base ? !prep : prep?.nombre === r.nombre;
                 return (
@@ -233,7 +234,7 @@ function FichaProducto({ p, onAtras, onAgregar }: { p: ConsumptionDialogProps; o
           </section>
         )}
 
-        <section className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] px-4 py-4 space-y-2">
+        <section className="rounded-2xl bg-[#F4F7FB] px-4 py-4 space-y-2">
           <p className="text-center text-[13px] font-semibold text-[#5A6B85]">Cantidad</p>
           <Contador valor={cant} onCambio={p.setCantidadConsumo} max={stock} />
           {cant >= stock && (x.existencia ?? 0) > 0 && <p className="text-center text-[12.5px] text-[#B26A00]">Es todo lo que hay en stock.</p>}
@@ -255,7 +256,7 @@ function CargoManual({ p }: { p: ConsumptionDialogProps }) {
   const campo = 'w-full bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]';
   return (
     <div className="space-y-4">
-      <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6]">
+      <div className={GRUPO}>
         <label className="flex items-center gap-3 px-4 h-12">
           <span className="w-[86px] shrink-0 text-[14px] text-[#5A6B85]">Descripción</span>
           <input value={p.descripcionConsumoManual} onChange={(e) => p.setDescripcionConsumoManual(e.target.value)} placeholder="Ej. Bolsa de hielo" enterKeyHint="next" className={campo} />
@@ -278,7 +279,7 @@ function CargoManual({ p }: { p: ConsumptionDialogProps }) {
           />
         </label>
       </div>
-      <section className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] px-4 py-4 space-y-2">
+      <section className="rounded-2xl bg-[#F4F7FB] px-4 py-4 space-y-2">
         <p className="text-center text-[13px] font-semibold text-[#5A6B85]">Cantidad</p>
         <Contador valor={cant} onCambio={p.setCantidadConsumo} max={999} />
       </section>
@@ -291,7 +292,7 @@ function CargoManual({ p }: { p: ConsumptionDialogProps }) {
 
 function PaginaCuenta({ items, total, nombre, onAtras, onQuitar }: { items: any[]; total: number; nombre: string; onAtras: () => void; onQuitar: (i: any) => void }) {
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#F4F7FB]">
+    <div className="flex-1 min-h-0 flex flex-col bg-white">
       <Cabecera atras="Productos" titulo="En la cuenta" descripcion={`Consumos de ${nombre}.`} onAtras={onAtras} />
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-4 space-y-4">
         <div className="text-center pt-1">
@@ -301,7 +302,7 @@ function PaginaCuenta({ items, total, nombre, onAtras, onQuitar }: { items: any[
         {items.length === 0 ? (
           <p className="py-6 text-center text-[14px] text-[#5A6B85]">Todavía no hay consumos.</p>
         ) : (
-          <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6] overflow-hidden">
+          <div className={LISTA}>
             {items.map((i, k) => (
               <div key={i.id || k} className="flex items-center gap-3 px-3.5 py-2.5">
                 <span className="h-9 min-w-9 px-1.5 shrink-0 rounded-full bg-[#EDF1F7] text-[13px] font-bold tabular-nums flex items-center justify-center">{i.cantidad}×</span>

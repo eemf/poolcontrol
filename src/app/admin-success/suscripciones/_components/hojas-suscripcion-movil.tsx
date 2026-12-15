@@ -8,6 +8,8 @@ import { HojaMovil, Opciones, Seccion } from '@/components/movil/hoja';
 import { FilaMonto, q } from '@/components/movil/filas';
 import { fechaCorta } from './suscripciones-movil';
 import { METODOS, PLANES, ESTADOS, type useSuscripcionesAdmin } from '../_hooks/use-suscripciones-admin';
+import { CAMPO } from '@/components/movil/campos';
+import { cn } from '@/lib/utils';
 
 type H = ReturnType<typeof useSuscripcionesAdmin>;
 const ENVIAR = { preventDefault() {} } as React.FormEvent;
@@ -80,7 +82,7 @@ export function HojaEditarSuscripcionMovil({ h }: { h: H }) {
       <Seccion titulo="Vence">
         <div className="flex gap-2">
           <input type="date" value={h.vencimientoStr} onChange={(e) => h.setVencimientoStr(e.target.value)}
-            className="flex-1 min-w-0 h-11 rounded-full bg-[#F4F7FB] px-4 text-[16px] outline-none ring-1 ring-inset ring-[#E6EBF2] focus:ring-[#0B7C77]" />
+            className={cn(CAMPO, 'flex-1 min-w-0')} />
           <button type="button" onClick={h.extendOneMonth} disabled={!h.vencimientoStr}
             className="h-11 px-4 shrink-0 rounded-full bg-[#E1F3F2] text-[#0B7C77] text-[14px] font-semibold active:opacity-80 disabled:opacity-40">+1 mes</button>
         </div>

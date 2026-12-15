@@ -8,6 +8,7 @@ import type { ParteCobro } from '@/lib/firebase/servicios/mesas';
 import { Segmentado } from '@/components/movil/kit-movil';
 import { cn } from '@/lib/utils';
 import { CampoCliente } from './buscador-cliente-movil';
+import { AVISO, AVISO_AMBAR, LISTA } from '@/components/movil/campos';
 
 /*
  * Cobro dividido en el teléfono: se configuran todas las partes (monto, forma de pago y cliente) y se cobra
@@ -104,9 +105,9 @@ export function DivisionMovil({ d, opciones, onElegirCliente, deshabilitado }: {
       </div>
 
       {d.partes.map((p, i) => (
-        <div key={p.id} className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] p-3.5 space-y-3">
+        <div key={p.id} className="rounded-2xl bg-[#F4F7FB] p-3.5 space-y-3">
           <div className="flex items-center gap-3">
-            <span className="h-9 w-9 shrink-0 rounded-full bg-[#EDF1F7] text-[#14284B] flex items-center justify-center text-[14px] font-bold">{i + 1}</span>
+            <span className="h-9 w-9 shrink-0 rounded-full bg-white text-[#14284B] flex items-center justify-center text-[14px] font-bold">{i + 1}</span>
             <span className="flex-1 min-w-0 leading-tight">
               <span className="block text-[15px] font-semibold">Persona {i + 1}</span>
               <span className={cn('block text-[12px]', p.fijo ? 'text-[#0B7C77]' : 'text-[#5A6B85]')}>{p.fijo ? 'Monto a mano' : 'Reparto automático'}</span>
@@ -195,7 +196,7 @@ export function PaginaRevision({ d, opciones, onVolver, onCobrar, ocupado }: {
   const Icono = { Efectivo: Coins, Tarjeta: CreditCard, 'A Cuenta': User } as const;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#F4F7FB]">
+    <div className="flex-1 min-h-0 flex flex-col bg-white">
       <div className="shrink-0 px-4 pt-1 pb-2">
         <div className="relative flex items-center justify-center h-8">
           <button type="button" disabled={ocupado} onClick={onVolver} className="absolute left-0 -ml-1 flex items-center text-[16px] text-[#0B7C77] disabled:opacity-40">
@@ -212,7 +213,7 @@ export function PaginaRevision({ d, opciones, onVolver, onCobrar, ocupado }: {
           <p className="text-[34px] leading-tight font-bold tabular-nums tracking-[-0.02em]">{q(d.totalC)}</p>
         </div>
 
-        <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {d.partes.map((p, i) => {
             const I = Icono[p.metodo];
             const cliente = p.metodo === 'A Cuenta' ? opciones.find((o) => o.value === p.clienteId)?.label : null;
@@ -229,7 +230,7 @@ export function PaginaRevision({ d, opciones, onVolver, onCobrar, ocupado }: {
           })}
         </div>
 
-        <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {[...porMetodo.entries()].map(([m, c]) => (
             <div key={m} className="flex items-center justify-between px-4 py-2.5 text-[14px]">
               <span className="text-[#5A6B85]">{m === 'A Cuenta' ? 'Queda a cuenta' : `Cobrar en ${ETIQUETA[m].toLowerCase()}`}</span>
@@ -239,7 +240,7 @@ export function PaginaRevision({ d, opciones, onVolver, onCobrar, ocupado }: {
         </div>
 
         {tarjeta > 0 && (
-          <p className="flex items-start gap-2 rounded-[16px] bg-[#FDF0D8] px-4 py-3 text-[13px] text-[#8A5300]">
+          <p className={cn(AVISO, AVISO_AMBAR)}>
             <CreditCard className="h-4 w-4 mt-0.5 shrink-0" /> Pase la tarjeta por {q(tarjeta)} en el lector antes de cobrar.
           </p>
         )}

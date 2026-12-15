@@ -8,11 +8,11 @@ import { FilaMonto, q } from '@/components/movil/filas';
 import { ElegirProveedor } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import { EditarPreparacion } from './preparacion-movil';
 import type { useCatalogoProductos } from '../_hooks/use-catalogo-productos';
+import { GRUPO } from '@/components/movil/campos';
 
 type H = ReturnType<typeof useCatalogoProductos>;
 type Pagina = { tipo: 'ubicacion' } | { tipo: 'prep'; i: number | null } | null;
 const tituloSec = 'text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5';
-const GRUPO = 'rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden';
 
 /** Hoja para crear o editar un producto: nombre, precios con la ganancia, existencia, ubicación y preparaciones. */
 export function FormularioProductoMovil({ h }: { h: H }) {

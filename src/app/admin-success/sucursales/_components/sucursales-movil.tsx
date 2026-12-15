@@ -8,6 +8,8 @@ import { Vacio } from '@/components/movil/vacio';
 import { RaizMaestro, BarraTitulo, Segmento, FilaAccion } from '../../_components/movil/comun-maestro';
 import { FormularioSucursalMovil } from './formulario-sucursal-movil';
 import type { useSucursalesAdmin, SucursalConDocId } from '../_hooks/use-sucursales-admin';
+import { GRUPO } from '@/components/movil/campos';
+import { cn } from '@/lib/utils';
 
 type H = ReturnType<typeof useSucursalesAdmin>;
 
@@ -53,7 +55,7 @@ export function SucursalesMovil({ h }: { h: H }) {
         accion={{ texto: 'Entrar a la sucursal', onClick: () => sel && h.handleLoginAsSucursal(sel) }}>
         <Interruptor titulo="Asistente de voz" sub="Comandos de voz en esta sucursal" activo={voz}
           onChange={(v) => { if (!sel) return; setVoz(v); h.handleToggleVoice(sel, v); }} />
-        <div className="shrink-0 rounded-[16px] bg-[#EDF1F7] divide-y divide-[#DCE3EE] overflow-hidden">
+        <div className={cn('shrink-0', GRUPO)}>
           <FilaAccion icono={Pencil} texto="Editar sucursal" sub="Nombre, dirección y módulos" onClick={() => { const s = sel; setSel(null); h.handleOpenModal(s); }} />
           <FilaAccion icono={Trash2} texto="Eliminar sucursal" peligro onClick={() => { const s = sel; setSel(null); h.setSucursalToDelete(s); }} />
         </div>

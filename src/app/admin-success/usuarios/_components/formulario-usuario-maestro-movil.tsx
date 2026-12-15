@@ -7,7 +7,7 @@ import { HojaMovil, Interruptor, ListaEleccion, Seccion } from '@/components/mov
 import type { useUsuariosMaestro } from '../_hooks/use-usuarios-maestro';
 
 type H = ReturnType<typeof useUsuariosMaestro>;
-const CAMPO = 'w-full h-12 shrink-0 rounded-[14px] bg-[#F4F7FB] px-4 text-[16px] outline-none ring-1 ring-inset ring-[#E6EBF2] focus:ring-[#0B7C77] placeholder:text-[#8A97AB] disabled:opacity-60';
+import { CAMPO, GRUPO } from '@/components/movil/campos';
 
 /** Crear o editar un usuario de la sucursal elegida: datos, contraseña, rol y acceso a varias sucursales. */
 export function FormularioUsuarioMaestroMovil({ h }: { h: H }) {
@@ -40,7 +40,7 @@ export function FormularioUsuarioMaestroMovil({ h }: { h: H }) {
 
       {f.accesoGlobal && (
         <Seccion titulo={`Sucursales permitidas · ${f.sucursalesPermitidas.length} de ${h.sucursales.length}`}>
-          <div className="rounded-[16px] bg-[#EDF1F7] divide-y divide-[#DCE3EE] overflow-hidden">
+          <div className={GRUPO}>
             {h.sucursales.map((s) => {
               const marcada = f.sucursalesPermitidas.includes(s.id) || s.id === h.selectedSucursalId;
               const base = s.id === h.selectedSucursalId;

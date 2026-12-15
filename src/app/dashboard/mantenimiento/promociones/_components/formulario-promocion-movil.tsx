@@ -16,7 +16,7 @@ const TIPOS: { valor: TipoPromocion; texto: string }[] = [
   { valor: 'combo', texto: 'Combo' }, { valor: 'porcentaje', texto: 'Porcentaje' },
 ];
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-const CAMPO = 'w-full h-12 rounded-[14px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] px-4 text-[16px] outline-none focus:ring-[#0B7C77] placeholder:text-[#8A97AB]';
+import { CAMPO } from '@/components/movil/campos';
 
 /** Nueva / editar promoción en el teléfono: nombre, tipo, su regla, productos (en una página interna), horario y activa. */
 export function FormularioPromocionMovil({ h }: { h: H }) {

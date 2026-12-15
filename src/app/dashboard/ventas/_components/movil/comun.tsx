@@ -8,6 +8,7 @@ import { es } from 'date-fns/locale';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import type { useVentas } from '../../_hooks/use-ventas';
+import { BUSCADOR } from '@/components/movil/campos';
 
 export type V = ReturnType<typeof useVentas>;
 
@@ -46,7 +47,7 @@ export function Avatar({ nombre, grande }: { nombre: string; grande?: boolean })
 /** Buscador del teléfono: 16px para que iOS no acerque la pantalla al tocarlo, con botón para borrar. */
 export function CampoBuscar({ valor, onCambio, placeholder, autoFocus }: { valor: string; onCambio: (v: string) => void; placeholder: string; autoFocus?: boolean }) {
   return (
-    <label className="h-11 rounded-full bg-[#EDF1F7] ring-1 ring-inset ring-[#DCE3EE] focus-within:bg-white focus-within:ring-[#0B7C77] flex items-center gap-2 px-4">
+    <label className={BUSCADOR}>
       <Search className="h-[18px] w-[18px] text-[#5A6B85] shrink-0" />
       <input value={valor} onChange={(e) => onCambio(e.target.value)} autoFocus={autoFocus} enterKeyHint="search" placeholder={placeholder}
         className="flex-1 min-w-0 bg-transparent text-[16px] text-[#14284B] outline-none placeholder:text-[#8A97AB]" />

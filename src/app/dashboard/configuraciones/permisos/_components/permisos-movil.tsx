@@ -11,6 +11,7 @@ import { Cabecera } from '@/app/dashboard/compras/_components/movil/paginas-comp
 import { PERMISSIONS_GROUPS } from '@/lib/config/permisos';
 import type { Rol } from '@/lib/tipos';
 import type { usePermisosConfig } from '../_hooks/use-permisos-config';
+import { CAMPO } from '@/components/movil/campos';
 
 type H = ReturnType<typeof usePermisosConfig>;
 const idDe = (r: Rol) => (r as unknown as { id: string }).id;
@@ -153,7 +154,7 @@ function FormularioRol({ h }: { h: H }) {
 
       <Seccion titulo="Qué hace" ayuda="Opcional.">
         <input value={f.descripcion} onChange={(e) => f.setDescripcion(e.target.value)} placeholder="Ej. Cobra ventas y atiende mesas"
-          className="w-full h-12 rounded-[14px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] px-4 text-[16px] outline-none focus:ring-[#0B7C77] placeholder:text-[#8A97AB]" />
+          className={CAMPO} />
       </Seccion>
 
       <Seccion titulo={`Permisos · ${f.permisos.size}`}>

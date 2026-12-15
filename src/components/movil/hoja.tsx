@@ -6,6 +6,7 @@ import { Check, ChevronLeft, Loader2, type LucideIcon } from '@/components/movil
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { fuenteTexto } from './fuentes';
+import { GRUPO } from './campos';
 
 /*
  * Piezas para las hojas inferiores del teléfono (estilo iOS, paleta Dist. La Fe 2.0):
@@ -56,7 +57,7 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
         className={cn(
           fuenteTexto.variable,
           '!bg-white !text-[#14284B] !border-[#DCE3EE] !gap-0 !px-0 !shadow-[0_-8px_30px_rgba(20,40,75,0.18)] antialiased',
-          pagina && '!bg-[#F4F7FB] max-md:!pb-0 !flex !flex-col overflow-hidden [&>button:last-child]:hidden',
+          pagina && '!bg-white max-md:!pb-0 !flex !flex-col overflow-hidden [&>button:last-child]:hidden',
           // Tope de alto sin altura fija: la hoja mide su contenido. Doble clase para ganarle al tope general del diálogo.
           tope && 'max-md:[&&]:!max-h-[min(var(--hoja-tope),calc(var(--app-vv-height,100dvh)-1.5rem))]',
           altoFijo && !pagina && '!flex !flex-col max-md:!overflow-hidden',
@@ -158,9 +159,9 @@ export function Interruptor({ titulo, sub, activo, onChange }: { titulo: string;
 export function ListaEleccion({ opciones, valor, onChange, vacio }: {
   opciones: { valor: string; texto: string; sub?: string; icono?: LucideIcon }[]; valor: string; onChange: (v: string) => void; vacio: string;
 }) {
-  if (opciones.length === 0) return <p className="rounded-[16px] bg-[#EDF1F7] px-4 py-5 text-center text-[14px] text-[#5A6B85]">{vacio}</p>;
+  if (opciones.length === 0) return <p className="py-6 text-center text-[14px] text-[#5A6B85]">{vacio}</p>;
   return (
-    <div className="rounded-[16px] bg-[#EDF1F7] divide-y divide-[#DCE3EE] overflow-hidden">
+    <div className={GRUPO}>
       {opciones.map(({ valor: v, texto, sub, icono: Icono }) => (
         <button key={v} type="button" aria-pressed={valor === v} onClick={() => onChange(v)} className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-[#DCE3EE]">
           {Icono && <Icono className="h-5 w-5 text-[#0B7C77] shrink-0" strokeWidth={1.9} />}
@@ -195,7 +196,7 @@ export function PaginaConfirmar({ atras, titulo, icono: Icono, monto, texto, con
   textoOcupado?: string;
 }) {
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#F4F7FB]">
+    <div className="flex-1 min-h-0 flex flex-col bg-white">
       <div className="shrink-0 px-4 pt-1 pb-2">
         <div className="relative flex items-center justify-center h-8">
           <button type="button" disabled={ocupado} onClick={onAtras} className="absolute left-0 -ml-1 flex items-center text-[16px] text-[#0B7C77] disabled:opacity-40">

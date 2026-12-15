@@ -16,6 +16,7 @@ import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { FilaMov, PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import { Cabecera } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import { useHistorialCuadreMensual, type CuadreMensualConId as C } from '../_hooks/use-historial-cuadre-mensual';
+import { LISTA, NOTA } from '@/components/movil/campos';
 
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
 const fecha = (c: C) => format(c.fecha.toDate(), 'd MMM yyyy · h:mm a', { locale: es });
@@ -102,7 +103,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
 
   return (
     <>
-      <div className="rounded-2xl bg-white px-4 py-3.5">
+      <div className="py-1">
         <p className="text-[13.5px] text-[#5A6B85]">Liquidado</p>
         <p className={cn(CIFRA, 'text-[30px] leading-tight', r.balanceLiquidado < 0 && 'text-[#C0392B]')}>{qN(r.balanceLiquidado)}</p>
         {distinto && <p className="text-[13px] text-[#5A6B85] tabular-nums">Calculado {qN(r.balanceNetoCalculado)}</p>}
@@ -117,7 +118,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
       {filas.some(([, v]) => v) && (
         <div>
           <p className={titulo}>Cálculo</p>
-          <div className="rounded-2xl bg-white px-4">
+          <div className="">
             {filas.filter(([, v]) => v).map(([t, v, entra]) => <FilaPlana key={t} t={t} v={entra ? q(v) : `−${q(v)}`} clase={entra ? undefined : 'text-[#C0392B]'} />)}
             <FilaPlana t="Balance calculado" v={qN(r.balanceNetoCalculado)} fuerte />
           </div>
@@ -126,7 +127,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
 
       <div>
         <p className={titulo}>Semanas{semanas ? ` (${semanas.length})` : ''}</p>
-        <div className="rounded-2xl bg-white px-4 divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {!semanas ? <div className="py-4 grid place-items-center"><Loader2 className="h-5 w-5 animate-spin text-[#0B7C77]" /></div>
             : semanas.map((s) => (
               <div key={s.id} className="py-3 flex items-center gap-3">
@@ -143,7 +144,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
       {c.observaciones && (
         <div>
           <p className={titulo}>Nota</p>
-          <p className="rounded-2xl bg-white px-4 py-3 text-[15px]">{c.observaciones}</p>
+          <p className={NOTA}>{c.observaciones}</p>
         </div>
       )}
     </>

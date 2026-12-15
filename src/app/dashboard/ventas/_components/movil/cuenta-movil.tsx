@@ -247,7 +247,7 @@ function Cortesia({ v, venta }: { v: V; venta: Venta }) {
         <input type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={4} autoFocus value={d.pinConsumo}
           onChange={(e) => da.setPinConsumo(e.target.value.replace(/\D/g, '').slice(0, 4))} onKeyDown={(e) => { if (e.key === 'Enter') confirmar(); }}
           aria-label="PIN de autorización" placeholder="••••"
-          className="mt-5 mx-auto block w-44 h-14 rounded-full bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] focus:ring-[#6B4FBB] text-center text-[26px] font-bold tracking-[0.5em] outline-none placeholder:text-[#C5CFDD]" />
+          className="mt-5 mx-auto block w-44 h-14 rounded-2xl bg-[#F4F7FB] ring-inset focus:ring-2 focus:ring-[#6B4FBB] text-center text-[26px] font-bold tracking-[0.5em] outline-none placeholder:text-[#C5CFDD]" />
       </div>
       <div className="shrink-0 px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-[#EDF1F7] grid grid-cols-[auto_1fr] gap-2">
         <button type="button" disabled={enviando} onClick={() => da.setDialogoConsumoInternoAbierto(false)} className="h-[52px] px-5 rounded-full bg-[#EDF1F7] text-[15px] font-bold disabled:opacity-45">Cancelar</button>

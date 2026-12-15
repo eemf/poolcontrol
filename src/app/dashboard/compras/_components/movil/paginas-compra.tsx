@@ -8,6 +8,7 @@ import { ChevronLeft, Minus, Plus, Search, Trash2, X } from '@/components/movil/
 import { cn } from '@/lib/utils';
 import { q, FilaMonto } from '@/components/movil/filas';
 import type { Compra, ItemCompra, Producto } from '@/lib/tipos';
+import { BUSCADOR, GRUPO, LISTA } from '@/components/movil/campos';
 
 const toDate = (f: any): Date => (typeof f?.toDate === 'function' ? f.toDate() : new Date(f));
 
@@ -27,7 +28,7 @@ export function Cabecera({ titulo, sub, derecha, onAtras }: { titulo: string; su
 
 export function CampoBuscar({ valor, onCambio, placeholder }: { valor: string; onCambio: (v: string) => void; placeholder: string }) {
   return (
-    <label className="mx-5 mb-2 shrink-0 h-11 rounded-full bg-white flex items-center gap-2 px-4 border border-[#E3E8F0]">
+    <label className={cn(BUSCADOR, 'mx-5 mb-2 shrink-0')}>
       <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
       <input value={valor} onChange={(e) => onCambio(e.target.value)} placeholder={placeholder} enterKeyHint="search"
         className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />
@@ -59,7 +60,7 @@ export function ElegirProveedor({ opciones, valor, onElegir, onCrear, onBorrar, 
       <Cabecera titulo={titulo} onAtras={onAtras} />
       <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar o escribir uno nuevo…" />
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
-        <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {texto.trim() && !exacto && (
             <button type="button" disabled={creando} onClick={crear} className="w-full px-4 py-3.5 flex items-center gap-3 text-left text-[#0B7C77] font-semibold active:bg-[#F4F7FB]">
               <Plus className="h-5 w-5" />{creando ? 'Creando…' : `Crear «${texto.trim()}»`}
@@ -137,18 +138,18 @@ export function AgregarItem({ productos, compras, proveedorId, editandoId, onAgr
 
       {gasto ? (
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-3">
-          <label className="block rounded-2xl bg-white px-4 py-3">
+          <label className="block rounded-2xl bg-[#F4F7FB] px-4 py-3">
             <span className="block text-[12.5px] text-[#8A97AB]">Concepto</span>
             <input autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. flete, hielo, reparación"
               className="w-full bg-transparent text-[16px] font-semibold outline-none placeholder:text-[#C5CFDD] placeholder:font-normal" />
           </label>
-          <div className="rounded-2xl bg-white overflow-hidden"><FilaMonto etiqueta="Monto" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
+          <div className={GRUPO}><FilaMonto etiqueta="Monto" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
         </div>
       ) : !prod ? (
         <>
           <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar producto…" />
           <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
-            <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6]">
+            <div className={LISTA}>
               {lista.map((p) => (
                 <button key={p.docId} type="button" onClick={() => elegir(p)} className="w-full px-4 py-3 flex items-center gap-3 text-left active:bg-[#F4F7FB]">
                   <span className="flex-1 min-w-0 text-[15.5px] font-semibold truncate">{p.nombre}</span>
@@ -161,14 +162,14 @@ export function AgregarItem({ productos, compras, proveedorId, editandoId, onAgr
         </>
       ) : (
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-3">
-          <div className="rounded-2xl bg-white px-4 py-3 flex items-center gap-3">
+          <div className="rounded-2xl bg-[#F4F7FB] px-4 py-3 flex items-center gap-3">
             <span className="flex-1 font-semibold">Cantidad</span>
-            <button type="button" aria-label="Menos" disabled={cantidad <= 1} onClick={() => setCantidad(cantidad - 1)} className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center disabled:opacity-40"><Minus className="h-4 w-4" /></button>
+            <button type="button" aria-label="Menos" disabled={cantidad <= 1} onClick={() => setCantidad(cantidad - 1)} className="h-10 w-10 rounded-full bg-white grid place-items-center disabled:opacity-40"><Minus className="h-4 w-4" /></button>
             <input inputMode="numeric" value={cantidad} onFocus={(e) => e.target.select()} onChange={(e) => setCantidad(Math.max(0, parseInt(e.target.value.replace(/\D/g, '') || '0', 10)))}
               className="w-14 text-center bg-transparent text-[20px] font-bold tabular-nums outline-none" />
             <button type="button" aria-label="Más" onClick={() => setCantidad(cantidad + 1)} className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center"><Plus className="h-4 w-4" /></button>
           </div>
-          <div className="rounded-2xl bg-white overflow-hidden"><FilaMonto key={prod.docId} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
+          <div className={GRUPO}><FilaMonto key={prod.docId} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
           {historial.length > 0 && (
             <div>
               <p className="text-[13px] font-semibold text-[#5A6B85] mb-1.5 px-1">Precios anteriores con este proveedor</p>
@@ -186,7 +187,7 @@ export function AgregarItem({ productos, compras, proveedorId, editandoId, onAgr
       )}
 
       {(gasto || prod) && (
-        <div className="shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E3E8F0] bg-[#F4F7FB]">
+        <div className="shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E3E8F0] bg-white">
           <button type="button" disabled={!listo} onClick={agregar} className="w-full h-12 rounded-full bg-[#0B7C77] text-white text-[16px] font-semibold disabled:opacity-40">
             Agregar{listo ? ` · ${q((gasto ? 1 : cantidad) * Number(costo))}` : ''}
           </button>

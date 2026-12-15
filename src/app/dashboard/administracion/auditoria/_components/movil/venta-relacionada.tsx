@@ -49,7 +49,7 @@ export function VentaRelacionada({ id, actual, registros, nombreDe, onAbrir }: {
   const est = venta ? ESTADO[venta.estado] || [venta.estado, 'bg-[#F1F4F8] text-[#5A6B85]'] : null;
 
   return (
-    <section className="rounded-2xl bg-[#F4F7FB] px-4 py-3">
+    <section className="border-t border-[#EEF1F6] pt-3">
       <div className="flex items-center justify-between gap-2">
         <b className="text-[15.5px]">Venta #{id}</b>
         {est && <span className={cn('h-6 px-2.5 rounded-full text-[12px] font-semibold inline-flex items-center', est[1])}>{est[0]}</span>}

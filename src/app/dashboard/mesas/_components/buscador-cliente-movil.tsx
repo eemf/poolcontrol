@@ -10,6 +10,7 @@ import { collection, query, where } from 'firebase/firestore';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { useSucursal } from '@/hooks/use-sucursal';
 import type { Cliente } from '@/lib/tipos';
+import { BUSCADOR } from '@/components/movil/campos';
 
 /**
  * Elección de cliente en el teléfono, estilo iOS. En la hoja se ve un campo (CampoCliente); al tocarlo, la MISMA hoja
@@ -98,7 +99,7 @@ export function PaginaClientes({ onAtras, atras = 'Atrás', opciones, valor, onE
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#F4F7FB]">
+    <div className="flex-1 min-h-0 flex flex-col bg-white">
       {/* Cabecera: volver y título; debajo la búsqueda */}
       <div className="shrink-0 px-4 pt-1 pb-3 space-y-3">
         <div className="relative flex items-center justify-center h-8">
@@ -108,7 +109,7 @@ export function PaginaClientes({ onAtras, atras = 'Atrás', opciones, valor, onE
           <DialogTitle className="text-[16px] font-semibold">Elegir cliente</DialogTitle>
           <DialogDescription className="sr-only">Busque un cliente por nombre o cree uno nuevo.</DialogDescription>
         </div>
-        <label className="h-10 flex items-center gap-2 rounded-full bg-[#E3E8F0] px-3.5">
+        <label className={BUSCADOR}>
           <Search className="h-[17px] w-[17px] text-[#5A6B85] shrink-0" />
           <input
             ref={inputRef}
@@ -174,7 +175,7 @@ export function PaginaClientes({ onAtras, atras = 'Atrás', opciones, valor, onE
 }
 
 function Grupo({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] overflow-hidden">{children}</div>;
+  return <div>{children}</div>;
 }
 
 const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

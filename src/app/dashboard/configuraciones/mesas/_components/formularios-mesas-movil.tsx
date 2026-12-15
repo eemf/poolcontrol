@@ -82,13 +82,13 @@ export function FormularioTarifa({ h }: { h: H }) {
         <Seccion titulo="Intervalos" ayuda="Ej. 60 minutos por Q10.00. Se cobran en el orden de la lista.">
           <div className="space-y-2">
             {(f.intervalos || []).map((i, idx) => (
-              <div key={idx} className="flex items-center gap-2 rounded-[14px] bg-[#F4F7FB] pl-4 pr-1.5 min-h-[48px]">
+              <div key={idx} className="flex items-center gap-2 rounded-2xl bg-[#F4F7FB] pl-4 pr-1.5 min-h-[48px]">
                 <span className="flex-1 text-[15px] font-semibold tabular-nums">{i.duracionMinutos} min</span>
                 <span className="text-[15px] font-bold tabular-nums">{q(i.precio)}</span>
                 <button type="button" aria-label="Quitar intervalo" onClick={() => h.handleRemoveIntervalo(idx)} className="h-9 w-9 rounded-full grid place-items-center text-[#C0392B] active:bg-[#FBEAEA]"><X className="h-4 w-4" /></button>
               </div>
             ))}
-            <div className="shrink-0 rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden ring-1 ring-inset ring-[#E6EBF2]">
+            <div className="shrink-0 rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden">
               <Contador etiqueta="Minutos" valor={nuevo.duracionMinutos || ''} onCambio={(v) => h.setNuevoIntervalo((p) => ({ ...p, duracionMinutos: num(v) }))} />
               <FilaMonto etiqueta="Precio" valor={nuevo.precio || ''} onCambio={(v) => h.setNuevoIntervalo((p) => ({ ...p, precio: num(v) }))} />
             </div>

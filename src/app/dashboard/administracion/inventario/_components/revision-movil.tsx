@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { HojaMovil } from '@/components/movil/hoja';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { useInventario } from '../_hooks/use-inventario';
+import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type I = ReturnType<typeof useInventario>;
 type P = I['productosAjuste'][number];
@@ -142,7 +143,7 @@ function Resumen({ inv, lista, cambios, sinContar, onVolver }: { inv: I; lista: 
     <>
       <div className="grid grid-cols-3 gap-2">
         {cajas.map(([v, t, c]) => (
-          <div key={t} className="rounded-2xl bg-[#F4F7FB] px-3 py-2.5">
+          <div key={t} className="py-1">
             <b className={cn('block text-[22px] font-extrabold tabular-nums', v !== 0 && c)}>{v}</b>
             <span className="text-[12.5px] text-[#5A6B85]">{t}</span>
           </div>
@@ -161,7 +162,7 @@ function Resumen({ inv, lista, cambios, sinContar, onVolver }: { inv: I; lista: 
       )}
       {sinContar > 0 && <p className="text-[14px] text-[#5A6B85]">{sinContar} {sinContar === 1 ? 'producto saltado conserva' : 'productos saltados conservan'} su existencia.</p>}
       <textarea value={inv.observaciones} onChange={(e) => inv.setObservaciones(e.target.value)} rows={3} placeholder="Nota de la revisión (opcional)"
-        className="w-full shrink-0 rounded-2xl bg-[#F1F4F8] px-4 py-3 text-[16px] outline-none resize-none placeholder:text-[#8A97AB] focus:ring-2 focus:ring-[#0B7C77]" />
+        className={cn(CAMPO_LARGO, 'shrink-0')} />
       <button type="button" onClick={onVolver} className="self-start text-[14px] font-semibold text-[#0B7C77]">‹ Volver a las ubicaciones</button>
     </>
   );

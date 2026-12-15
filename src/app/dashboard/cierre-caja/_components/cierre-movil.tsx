@@ -17,6 +17,7 @@ import { HojaMovil } from '@/components/movil/hoja';
 import { FilaPlana, MontoGrande } from '@/components/movil/monto-grande';
 import type { useCierreCaja } from '../_hooks/use-cierre-caja';
 import { HojaHistorialCierres } from '../historial/_components/historial-cierres-movil';
+import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type C = ReturnType<typeof useCierreCaja>;
 const PASOS = ['Revisar pendientes', 'Contar el efectivo', 'Fondo y liquidación'];
@@ -157,7 +158,7 @@ export function CierreMovil({ c }: { c: C }) {
           <section className="mt-5">
             <h3 className="pb-1 text-[13px] font-medium text-[#5A6B85]">Nota (opcional)</h3>
             <textarea value={c.observaciones} onChange={(e) => c.setObservaciones(e.target.value)} rows={2} placeholder="Ej.: cierre sin novedades"
-              className="w-full rounded-2xl bg-[#F1F4F8] px-4 py-3 text-[16px] outline-none placeholder:text-[#8A97AB] resize-none" />
+              className={CAMPO_LARGO} />
           </section>
         </>
       )}

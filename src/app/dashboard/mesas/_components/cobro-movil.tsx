@@ -8,6 +8,7 @@ import { CampoCliente, PaginaClientes } from './buscador-cliente-movil';
 import { DivisionMovil, PaginaRevision, PieDivision, useDivision } from './division-movil';
 import { HojaMovil, Opciones, PaginaConfirmar, Seccion } from '@/components/movil/hoja';
 import type { BillingDialogProps } from './billing-dialog';
+import { AVISO, AVISO_VERDE, GRUPO } from '@/components/movil/campos';
 
 const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 type Forma = 'rapido' | 'cuenta' | 'dividir' | 'anticipado';
@@ -202,18 +203,18 @@ export function CobroMovil(p: BillingDialogProps) {
       </div>
 
       {total <= 0 && !p.isEditingCost ? (
-        <p className="flex items-center gap-2.5 rounded-[16px] bg-[#DCF2E4] px-4 py-3 text-[14px] font-medium text-[#1F8A4C]">
+        <p className={cn(AVISO, AVISO_VERDE, 'items-center font-medium')}>
           <CheckCircle2 className="h-5 w-5 shrink-0" /> No hay nada pendiente por cobrar.
         </p>
       ) : (
         <>
           <Seccion titulo="¿Cómo va a pagar?">
-            <div className="rounded-[16px] ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#E6EBF2] overflow-hidden">
+            <div className={GRUPO}>
               {formas.map(([id, titulo, sub, Icono]) => {
                 const activo = forma === id;
                 return (
                   <button key={id} type="button" aria-pressed={activo} onClick={() => elegirForma(id)} className={cn('w-full flex items-center gap-3 px-3.5 py-2.5 text-left transition-colors', activo ? 'bg-[#E1F3F2]' : 'active:bg-[#F4F7FB]')}>
-                    <span className={cn('h-9 w-9 shrink-0 rounded-full flex items-center justify-center', activo ? 'bg-[#0B7C77] text-white' : 'bg-[#EDF1F7] text-[#0B7C77]')}>
+                    <span className={cn('h-9 w-9 shrink-0 rounded-full flex items-center justify-center', activo ? 'bg-[#0B7C77] text-white' : 'bg-white text-[#0B7C77]')}>
                       <Icono className="h-[18px] w-[18px]" />
                     </span>
                     <span className="flex-1 min-w-0 leading-tight">

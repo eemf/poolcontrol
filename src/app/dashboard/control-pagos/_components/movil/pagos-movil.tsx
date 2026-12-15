@@ -13,8 +13,13 @@ import { q } from '@/components/movil/filas';
 import { BotonIcono, BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { FilaMov, PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import { toDate } from '@/lib/firebase/servicios/utils';
+import { eliminarPagos } from '@/lib/firebase/servicios/pagos-eliminar';
+import { useFirebase, useUser } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { useSucursal } from '@/hooks/use-sucursal';
 import type { PagoVisual, useControlPagos } from '../../_hooks/use-control-pagos';
 import { HojaPago, Opciones, esAbono, metodoDe } from './comun-pagos';
+import { CAMPO } from '@/components/movil/campos';
 
 type CP = ReturnType<typeof useControlPagos>;
 const PERIODOS: [string, string][] = [['actual', 'Turno actual'], ['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7dias', 'Últimos 7 días'], ['mes', 'Este mes'], ['todos', 'Últimos 150 pagos'], ['personalizado', 'Elegir fechas']];
@@ -26,6 +31,22 @@ export function PagosMovil({ c }: { c: CP }) {
   const [buscando, setBuscando] = useState(!!c.filtroTexto);
   const [abierto, setAbierto] = useState<PagoVisual | null>(null);
   const [cuantos, setCuantos] = useState(PASO);
+  const { firestore } = useFirebase();
+  const { user } = useUser();
+  const { toast } = useToast();
+  const { sucursalId } = useSucursal();
+  // Solo se pueden eliminar pagos del turno abierto: la caja de un turno cerrado ya se cuadró.
+  const inicioTurno = c.estadoCaja?.fechaInicioPeriodo ? toDate(c.estadoCaja.fechaInicioPeriodo) : null;
+  const eliminar = async () => {
+    if (!abierto || !firestore || !sucursalId || !user) return;
+    try {
+      await eliminarPagos(firestore, sucursalId, abierto.rawPagos.map((p) => p.id), user.uid);
+      toast({ title: 'Pago eliminado', description: `Se revirtió el pago ${abierto.idsPagoTexto}; la venta quedó otra vez con saldo.` });
+      setAbierto(null);
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: 'No se pudo eliminar el pago', description: e?.message || 'Inténtalo de nuevo.' });
+    }
+  };
   useEffect(() => {
     const clases = ['dialogos-claros', fuenteTexto.variable];
     document.body.classList.add(...clases);
@@ -86,7 +107,8 @@ export function PagosMovil({ c }: { c: CP }) {
       </div>
       {!cargando && <VerMas resto={lista.length - cuantos} onClick={() => setCuantos(cuantos + PASO)} />}
 
-      <HojaPago pago={abierto} operador={abierto ? c.resolverNombreOperador(abierto.usuarioId) : ''} onCerrar={() => setAbierto(null)} />
+      <HojaPago pago={abierto} operador={abierto ? c.resolverNombreOperador(abierto.usuarioId) : ''} onCerrar={() => setAbierto(null)}
+        onEliminar={abierto && inicioTurno && abierto.fecha >= inicioTurno ? eliminar : undefined} />
 
       <HojaMovil open={hojaPeriodo} onOpenChange={setHojaPeriodo} titulo="Período" altoFijo="85dvh"
         accion={c.periodoFiltro === 'personalizado' ? { texto: 'Listo', onClick: () => setHojaPeriodo(false), deshabilitada: !c.fechaInicioPers } : undefined}>
@@ -96,7 +118,7 @@ export function PagosMovil({ c }: { c: CP }) {
           <div className="grid grid-cols-2 gap-2">
             {([['Desde', c.fechaInicioPers, c.setFechaInicioPers], ['Hasta', c.fechaFinPers, c.setFechaFinPers]] as const).map(([t, v, set]) => (
               <label key={t} className="text-[13px] text-[#5A6B85]">{t}
-                <input type="date" value={v} onChange={(e) => set(e.target.value)} className="mt-1 w-full h-11 rounded-xl bg-[#F1F4F8] px-3 text-[15px] text-[#14284B] outline-none" />
+                <input type="date" value={v} onChange={(e) => set(e.target.value)} className={cn(CAMPO, 'mt-1 text-[#14284B]')} />
               </label>
             ))}
           </div>

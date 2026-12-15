@@ -18,6 +18,7 @@ import { TrasladoSucursalMovil } from './traslado-sucursal-movil';
 import { cuando, fecha, PaginaHoja, type V } from './comun';
 import { VentaMovil } from './venta-movil';
 import { CuentaMovil } from './cuenta-movil';
+import { BUSCADOR } from '@/components/movil/campos';
 
 /**
  * Ventas en el teléfono (modo claro, estilo iOS). El centro son las cuentas abiertas de los clientes: se ven con su
@@ -88,7 +89,7 @@ export function VentasMovil({ v }: { v: V }) {
       {buscando ? (
         <>
           <div className="mt-4 flex items-center gap-3">
-            <label className="flex-1 h-11 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+            <label className={cn(BUSCADOR, 'flex-1')}>
               <Search className="h-[18px] w-[18px] shrink-0 text-[#8A97AB]" />
               <input autoFocus value={s.filtroCuentas} onChange={(e) => a.setFiltroCuentas(e.target.value)} placeholder="Cliente o número de cuenta" aria-label="Buscar cuenta"
                 enterKeyHint="search" className="flex-1 min-w-0 bg-transparent outline-none text-[16px] placeholder:text-[#8A97AB]" />
@@ -348,7 +349,7 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
 
       {/* Lo principal: los artículos del movimiento o, si no tiene, su descripción completa. */}
       {items ? (
-        <section className="rounded-2xl bg-[#F4F7FB] px-4 py-1">
+        <section>
           {m.items!.map((i, k) => (
             <div key={k} className="flex items-baseline gap-3 py-2.5 border-b border-[#E3E9F4] last:border-0">
               <span className="flex-1 min-w-0 leading-tight">
@@ -366,13 +367,13 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
           )}
         </section>
       ) : texto ? (
-        <p className="rounded-2xl bg-[#F4F7FB] px-4 py-3.5 text-center text-[16px] font-medium leading-snug break-words">{texto}</p>
+        <p className="py-2 text-center text-[16px] font-medium leading-snug break-words">{texto}</p>
       ) : null}
 
       {datos.length > 0 && (
         <dl className={cn('mt-3 grid gap-2', datos.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
           {datos.map(([t, v, sub]) => (
-            <div key={t} className="rounded-xl border border-[#EEF1F6] px-2.5 py-2 min-w-0">
+            <div key={t} className="py-1 min-w-0">
               <dt className="text-[11.5px] text-[#8A97AB]">{t}</dt>
               <dd className="text-[13.5px] font-semibold leading-tight break-words">{v}</dd>
               {sub && <dd className="text-[11.5px] text-[#8A97AB] first-letter:uppercase">{sub}</dd>}

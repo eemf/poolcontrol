@@ -399,6 +399,7 @@ export function useControlPagos() {
   return {
     isLoadingSucursal,
     cargandoEstadoCaja,
+    estadoCaja,
     cargandoPagos,
     sucursal,
     filtroTexto,

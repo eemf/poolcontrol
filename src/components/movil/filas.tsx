@@ -10,7 +10,7 @@ export const q = (n: number) => `Q${(n || 0).toLocaleString('es-GT', { minimumFr
  * Controles de fila compartidos por las hojas del teléfono (tragamonedas, ventas…), para que todas se vean igual:
  * un grupo blanco con filas (datos, montos y elección) y una franja de cifras.
  */
-export const GRUPO = 'rounded-[16px] bg-white ring-1 ring-inset ring-[#E6EBF2] divide-y divide-[#EEF1F6] overflow-hidden';
+export { GRUPO } from './campos';
 const FILA = 'w-full flex items-center gap-3 px-4 min-h-[50px] py-2.5 text-[15px]';
 
 /** Fila de solo lectura: etiqueta a la izquierda, valor a la derecha. */
@@ -74,7 +74,7 @@ export function FilaEleccion({ titulo, sub, subClase, activo, onClick }: { titul
 /** Franja de tres cifras (deuda, base, extraído…), igual en la tarjeta de la máquina y en las hojas. */
 export function Cifras({ cifras }: { cifras: [string, number, string?][] }) {
   return (
-    <div className="grid rounded-[16px] bg-[#F4F7FB] py-2.5 divide-x divide-[#E6EBF2]" style={{ gridTemplateColumns: `repeat(${cifras.length}, minmax(0, 1fr))` }}>
+    <div className="grid py-1 divide-x divide-[#EEF1F6]" style={{ gridTemplateColumns: `repeat(${cifras.length}, minmax(0, 1fr))` }}>
       {cifras.map(([k, v, c]) => (
         <div key={k} className="px-3 min-w-0">
           <p className="text-[12px] text-[#5A6B85] truncate">{k}</p>

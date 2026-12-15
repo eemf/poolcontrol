@@ -42,7 +42,7 @@ export function DesgloseTiempo({ mesa }: { mesa: Mesa }) {
   const porcPagado = totalMin > 0 ? (minPagado / (minPagado + minPendiente)) * 100 : 0;
 
   return (
-    <div className="rounded-[16px] border border-[#DCE3EE]">
+    <div className="rounded-2xl bg-[#F4F7FB]">
       <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} className="w-full px-3.5 pt-3 pb-3 text-left space-y-2.5">
         <span className="flex items-center justify-between">
           <span className="text-[13px] font-semibold">Tiempo contratado</span>

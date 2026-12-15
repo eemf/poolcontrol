@@ -6,6 +6,7 @@ import { FilaMonto } from '@/components/movil/filas';
 import { Cabecera, CampoBuscar, norm } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import type { Preparacion } from '@/lib/tipos';
 import type { ProductoConDocId } from '../_hooks/use-catalogo-productos';
+import { GRUPO, LISTA } from '@/components/movil/campos';
 
 type Ing = Preparacion['ingredientes'][number] & { nombreProducto?: string };
 
@@ -32,7 +33,7 @@ export function EditarPreparacion({ inicial, productos, onListo, onQuitar, onAtr
         <Cabecera titulo="¿Qué producto descuenta?" onAtras={() => setEligiendo(false)} />
         <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar producto…" />
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
-          <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6]">
+          <div className={LISTA}>
             {lista.map((p) => (
               <button key={p.docId} type="button" className="w-full px-4 py-3.5 flex items-center gap-3 text-left active:bg-[#F4F7FB]"
                 onClick={() => {
@@ -55,7 +56,7 @@ export function EditarPreparacion({ inicial, productos, onListo, onQuitar, onAtr
     <>
       <Cabecera titulo={inicial ? 'Editar preparación' : 'Nueva preparación'} onAtras={onAtras} />
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-5">
-        <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6] overflow-hidden">
+        <div className={GRUPO}>
           <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre (ej. Con clamato)" autoFocus={!inicial}
             className="w-full h-[52px] px-4 bg-transparent text-[16px] font-semibold outline-none placeholder:text-[#8A97AB] placeholder:font-normal" />
           <FilaMonto etiqueta="Precio de venta" valor={precio} onCambio={setPrecio} />
@@ -63,7 +64,7 @@ export function EditarPreparacion({ inicial, productos, onListo, onQuitar, onAtr
 
         <div>
           <p className="text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5">Descuenta del inventario</p>
-          <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6]">
+          <div className="rounded-2xl bg-[#F4F7FB] divide-y divide-white">
             {ings.map((i, k) => (
               <div key={`${i.productoId}-${k}`} className="flex items-center gap-2 pl-4 pr-2 py-2">
                 <span className="flex-1 min-w-0 text-[15px] font-semibold truncate">{nombreDe(i)}</span>
@@ -86,7 +87,7 @@ export function EditarPreparacion({ inicial, productos, onListo, onQuitar, onAtr
           </button>
         )}
       </div>
-      <div className="shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E3E8F0] bg-[#F4F7FB]">
+      <div className="shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E3E8F0] bg-white">
         <button type="button" disabled={!nombre.trim() || precio === ''} onClick={() => onListo({ nombre: nombre.trim(), precioVenta: Number(precio), ingredientes: ings })}
           className="w-full h-[52px] rounded-full bg-[#0B7C77] text-white text-[16px] font-bold disabled:opacity-45">Listo</button>
       </div>

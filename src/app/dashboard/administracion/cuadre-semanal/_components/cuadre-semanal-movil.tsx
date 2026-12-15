@@ -15,6 +15,7 @@ import { Opciones } from '@/app/dashboard/control-pagos/_components/movil/comun-
 import { HojaHistorialSemanal } from '../historial/_components/historial-semanal-movil';
 import { HojaDetalleRegistro } from './detalle-registro-movil';
 import type { useCuadreSemanal } from '../_hooks/use-cuadre-semanal';
+import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type S = ReturnType<typeof useCuadreSemanal>;
 type Tipo = Parameters<S['handleSelect']>[2];
@@ -62,9 +63,9 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
     if (!items.length) return null;
     const todos = items.every((i) => i.marcado);
     return (
-      <section className="mt-3 rounded-2xl border border-[#EEF1F6] px-3.5 pt-2.5 pb-1">
-        <div className="flex items-center justify-between gap-2 mb-0.5">
-          <h3 className="min-w-0 text-[14px] font-semibold leading-tight">{titulo} <span className="font-normal text-[#8A97AB]">({items.length})</span></h3>
+      <section className="mt-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#EEF1F6] pb-1.5">
+          <h3 className="min-w-0 text-[13px] font-semibold leading-tight text-[#5A6B85]">{titulo} · {items.length}</h3>
           <button type="button" onClick={() => items.forEach((i) => (todos ? i.marcado : !i.marcado) && s.handleSelect(i.id, !todos, i.tipo))}
             className="shrink-0 whitespace-nowrap text-[13.5px] font-semibold text-[#0B7C77]">{todos ? 'Quitar todo' : 'Marcar todo'}</button>
         </div>
@@ -93,13 +94,13 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
     );
   };
 
-  // Entradas o salidas: título con el total marcado y, debajo, una tarjeta por cada sección.
+  // Entradas o salidas: título con el total marcado y, debajo, una lista por cada sección.
   const Lado = ({ titulo, grupos, entra }: { titulo: string; grupos: Grupo[]; entra: boolean }) => {
     if (!grupos.length) return null;
     const total = grupos.flatMap((g) => g.items).filter((i) => i.marcado).reduce((t, i) => t + i.monto, 0);
     return (
       <div className="mt-6">
-        <div className="flex items-baseline justify-between px-1">
+        <div className="flex items-baseline justify-between">
           <h2 className="text-[17px] font-bold">{titulo}</h2>
           <span className={cn('text-[15px] font-bold tabular-nums', entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(total)}</span>
         </div>
@@ -121,16 +122,15 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
         : (
         <>
           <div className="mt-4">
-            <p className="text-[13.5px] text-[#5A6B85]">Balance de lo marcado</p>
             <p className={cn(CIFRA, 'text-[32px] leading-tight', tot.balanceNeto < 0 && 'text-[#C0392B]')}>{qN(tot.balanceNeto)}</p>
-            <p className="text-[13px] text-[#5A6B85] tabular-nums">Entra <b className="text-[#1F8A4C]">{q(tot.ingresos)}</b> · sale <b className="text-[#C0392B]">{q(tot.egresos)}</b></p>
+            <p className="text-[13.5px] text-[#5A6B85] tabular-nums">Balance de lo marcado · entra <b className="text-[#1F8A4C]">{q(tot.ingresos)}</b> · sale <b className="text-[#C0392B]">{q(tot.egresos)}</b></p>
           </div>
 
           <Lado titulo="Entradas" grupos={entradas} entra />
           <Lado titulo="Salidas" grupos={salidas} entra={false} />
 
           <section className="mt-6">
-            <h2 className="text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5">Liquidar</h2>
+            <h2 className="text-[17px] font-bold mb-2">Liquidar</h2>
             <div className="rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden">
               <FilaMonto etiqueta="Monto a liquidar" valor={typeof s.balanceALiquidar === 'number' ? Math.round(s.balanceALiquidar * 100) / 100 : s.balanceALiquidar} onCambio={s.setBalanceALiquidar} />
               {s.cuentas.length > 1 && (['origen', 'destino'] as const).map((k) => (
@@ -142,7 +142,7 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
               ))}
             </div>
             <textarea value={s.observaciones} onChange={(e) => s.setObservaciones(e.target.value)} rows={2} placeholder="Nota (opcional)"
-              className="mt-2 w-full rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[16px] outline-none resize-none placeholder:text-[#8A97AB]" />
+              className={cn(CAMPO_LARGO, 'mt-2')} />
           </section>
 
           <button type="button" disabled={!marcados || s.isProcessing} onClick={() => s.setIsConfirmOpen(true)}

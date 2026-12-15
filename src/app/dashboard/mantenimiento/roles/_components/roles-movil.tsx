@@ -10,6 +10,7 @@ import { HojaMovil, Seccion } from '@/components/movil/hoja';
 import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import type { useRoles } from '../_hooks/use-roles';
+import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type H = ReturnType<typeof useRoles>;
 
@@ -74,7 +75,7 @@ function Formulario({ h }: { h: H }) {
 
       <Seccion titulo="Qué hace" ayuda="Opcional.">
         <textarea value={f.descripcion} onChange={(e) => f.setDescripcion(e.target.value)} placeholder="Ej. Cobra ventas y atiende mesas" rows={3}
-          className="w-full rounded-[14px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] px-4 py-3 text-[16px] outline-none resize-none focus:ring-[#0B7C77] placeholder:text-[#8A97AB]" />
+          className={CAMPO_LARGO} />
       </Seccion>
 
       {editando && (

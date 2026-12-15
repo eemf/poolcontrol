@@ -12,6 +12,7 @@ import { useTemaMovil } from '@/hooks/use-tema-movil';
 import { SESION_ACTIVA_KEY } from '@/firebase/provider';
 import { RaizMaestro, BarraTitulo } from './comun-maestro';
 import type { useDashboardMaestro, SucursalMetricaItem } from '../../_hooks/use-dashboard-maestro';
+import { LISTA } from '@/components/movil/campos';
 
 type M = ReturnType<typeof useDashboardMaestro>;
 
@@ -67,7 +68,7 @@ export function InicioMaestroMovil({ m }: { m: M }) {
 
       {m.isLoading ? <EsqueletoResumen className="mt-4" /> : (
         <>
-          <div className="mt-4 rounded-[16px] bg-[#F4F7FB] divide-y divide-[#E6EBF2]">
+          <div className={cn('mt-4', LISTA)}>
             {resumen.map(([k, v]) => (
               <div key={k} className="px-4 py-3 flex items-center gap-3">
                 <span className="text-[14.5px] text-[#5A6B85] shrink-0">{k}</span>

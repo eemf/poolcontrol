@@ -78,7 +78,7 @@ export function TrasladoSucursalMovil({ open, onOpenChange, venta, sucursalActua
         {!sucursales ? (
           <div className="py-4 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-[#0B7C77]" /></div>
         ) : destinos.length === 0 ? (
-          <p className="rounded-[16px] bg-[#F4F7FB] px-4 py-4 text-center text-[14px] text-[#5A6B85]">No hay otras sucursales.</p>
+          <p className="py-6 text-center text-[14px] text-[#5A6B85]">No hay otras sucursales.</p>
         ) : (
           <div className={GRUPO}>
             {destinos.map((s) => <FilaEleccion key={s.id} titulo={s.nombre} activo={s.id === sucId} onClick={() => { if (s.id !== sucId) { setSucId(s.id); setCliId(''); setCuentaId('nueva'); } }} />)}

@@ -9,6 +9,7 @@ import { Check, Search, SlidersHorizontal, X, type LucideIcon } from '@/componen
 import { cn } from '@/lib/utils';
 import { q } from '@/components/movil/filas';
 import { toDate, type useMonitoreoIntegral } from '../../_hooks/use-monitoreo-integral';
+import { NOTA } from '@/components/movil/campos';
 
 export type M = ReturnType<typeof useMonitoreoIntegral>;
 export { q, toDate };
@@ -140,7 +141,7 @@ export function FilaMov({ icono, tono, titulo, sub, cifra, cifraClase, pie, onCl
 /** Fila de apertura del período (saldo o existencia con que empezó el turno). */
 export function FilaApertura({ icono, tono, titulo, sub, cifra, pie }: { icono: LucideIcon; tono: Tono; titulo: string; sub: string; cifra: string; pie: string }) {
   return (
-    <div className="my-1.5 rounded-2xl bg-[#F4F7FB] px-3 py-2.5 flex items-center gap-3">
+    <div className="my-1.5 py-2.5 flex items-center gap-3">
       <Circulo icono={icono} tono={tono} chico />
       <span className="flex-1 min-w-0 leading-tight">
         <span className="block text-[14.5px] font-semibold truncate">{titulo}</span>
@@ -186,7 +187,7 @@ export function CuerpoDetalle({ d }: { d: Detalle }) {
           <Filas f={d.seccion.filas} />
         </section>
       )}
-      {d.nota && <p className="rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[14px] text-[#5A6B85]">{d.nota}</p>}
+      {d.nota && <p className={cn(NOTA, 'text-[#5A6B85]')}>{d.nota}</p>}
     </>
   );
 }

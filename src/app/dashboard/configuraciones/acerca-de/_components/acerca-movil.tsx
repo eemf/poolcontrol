@@ -38,7 +38,7 @@ export function AcercaMovil() {
       </div>
 
       {actual.cambios?.length ? (
-        <section className="mt-5 rounded-2xl bg-[#F4F7FB] p-4 space-y-2">
+        <section className="mt-5 space-y-2">
           <h3 className="text-[13px] font-semibold text-[#5A6B85]">Novedades</h3>
           <p className="text-[15px] font-semibold">{actual.descripcion}</p>
           <ul className="space-y-1.5">

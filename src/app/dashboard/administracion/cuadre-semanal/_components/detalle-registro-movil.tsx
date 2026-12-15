@@ -10,6 +10,7 @@ import { EsqueletoLista } from '@/components/movil/esqueleto';
 import { q } from '@/components/movil/filas';
 import { cn } from '@/lib/utils';
 import type { Pago } from '@/lib/tipos';
+import { LISTA } from '@/components/movil/campos';
 
 /** Registro del cuadre semanal que se abre en detalle (el mismo que la fila, con el documento original en `raw`). */
 export type RegistroDetalle = { tipo: string; titulo: string; sub: string; monto: number; marcado: boolean; entra: boolean; raw?: any };
@@ -34,7 +35,7 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
   return (
     <section>
       <h3 className="pb-1 text-[13px] font-medium text-[#5A6B85]">{titulo}</h3>
-      <div className="rounded-2xl bg-[#F4F7FB] px-4 py-1">{children}</div>
+      <div className={LISTA}>{children}</div>
     </section>
   );
 }

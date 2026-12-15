@@ -8,7 +8,7 @@ import { fuenteTexto } from '@/components/movil/fuentes';
 import { BolaBillarIcon } from '@/components/comunes';
 
 type Valores = { email: string; password: string };
-const CAMPO = 'w-full h-[52px] rounded-[14px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] px-4 text-[16px] outline-none focus:ring-2 focus:ring-[#0B7C77] placeholder:text-[#8A97AB] disabled:opacity-60';
+import { CAMPO } from '@/components/movil/campos';
 
 /** Entrada en el teléfono: marca arriba, dos campos grandes y el botón al alcance del pulgar. */
 export function LoginMovil({ form, cargando, onSubmit }: { form: UseFormReturn<Valores>; cargando: boolean; onSubmit: (v: Valores) => void }) {

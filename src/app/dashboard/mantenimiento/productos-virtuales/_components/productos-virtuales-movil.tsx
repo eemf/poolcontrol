@@ -12,6 +12,7 @@ import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import { Contador } from '@/app/dashboard/mantenimiento/productos/_components/formulario-producto-movil';
 import type { useProductosVirtuales, ProductoVirtualConDocId } from '../_hooks/use-productos-virtuales';
+import { CAMPO } from '@/components/movil/campos';
 
 type H = ReturnType<typeof useProductosVirtuales>;
 
@@ -99,7 +100,7 @@ function Formulario({ h }: { h: H }) {
 
       <Seccion titulo="Palabra para buscarlo" ayuda="Opcional. Si la dejas vacía se busca por el nombre.">
         <input value={f.codigoBusqueda} onChange={(e) => f.setCodigoBusqueda(e.target.value)} placeholder="Ej. hora"
-          className="w-full h-12 rounded-[14px] bg-[#F4F7FB] ring-1 ring-inset ring-[#E6EBF2] px-4 text-[16px] outline-none focus:ring-[#0B7C77] placeholder:text-[#8A97AB]" />
+          className={CAMPO} />
       </Seccion>
 
       {editando && (

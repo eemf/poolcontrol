@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Banknote, Check, Coins, CreditCard, ExternalLink, ReceiptText, type LucideIcon } from '@/components/movil/iconos';
@@ -32,14 +32,26 @@ export function Opciones<T extends string>({ titulo, opciones, valor, onCambio }
 }
 
 /** Detalle de un pago: monto, datos y, por cada venta cubierta, qué se pagó y un enlace a la venta. */
-export function HojaPago({ pago, operador, onCerrar }: { pago: PagoVisual | null; operador: string; onCerrar: () => void }) {
+export function HojaPago({ pago, operador, onCerrar, onEliminar }: { pago: PagoVisual | null; operador: string; onCerrar: () => void; onEliminar?: () => Promise<void> }) {
+  const [confirmar, setConfirmar] = useState(false);
+  const [borrando, setBorrando] = useState(false);
+  useEffect(() => { setConfirmar(false); setBorrando(false); }, [pago?.id]);
+  const eliminar = async () => { setBorrando(true); try { await onEliminar?.(); } finally { setBorrando(false); } };
   const fila = (k: string, v: string, c?: string) => (
     <div key={k} className="flex items-start justify-between gap-4 py-2.5 text-[15px]"><span className="text-[#5A6B85] shrink-0">{k}</span><b className={cn('text-right font-semibold', c)}>{v}</b></div>
   );
   return (
-    <HojaMovil open={!!pago} onOpenChange={(o) => !o && onCerrar()} titulo={pago ? `Pago ${pago.idsPagoTexto}` : 'Pago'} sub={pago?.clienteNombre}>
+    <HojaMovil open={!!pago} onOpenChange={(o) => !o && onCerrar()} titulo={pago ? `Pago ${pago.idsPagoTexto}` : 'Pago'} sub={pago?.clienteNombre}
+      accion={onEliminar ? (confirmar ? { texto: 'Sí, eliminar pago', tono: 'peligro', onClick: eliminar, cargando: borrando } : { texto: 'Eliminar pago', tono: 'peligro', onClick: () => setConfirmar(true) }) : undefined}>
       {pago && (
         <>
+          {confirmar && (
+            <section className="rounded-2xl bg-[#FBEAEA] px-4 py-3 text-[14px]">
+              <b className="block text-[15px] text-[#C0392B]">¿Eliminar este pago?</b>
+              <p className="mt-1">Todo vuelve a como estaba antes de cobrarlo: los productos quedan otra vez con saldo, la venta vuelve a quedar pendiente (o a crédito si lo era) y {q(pago.montoTotalPagado)} salen de la caja del turno. No se puede deshacer.</p>
+              <button type="button" onClick={() => setConfirmar(false)} disabled={borrando} className="mt-2 h-9 px-3.5 rounded-full bg-[#F1F4F8] text-[13.5px] font-semibold text-[#14284B] active:bg-[#F1F4F8]">No, dejarlo</button>
+            </section>
+          )}
           <p className="text-[34px] font-extrabold tabular-nums leading-none text-[#1F8A4C]">{q(pago.montoTotalPagado)}</p>
           <div className="divide-y divide-[#EEF1F6] -mt-2">
             {fila('Fecha', format(pago.fecha, "d 'de' LLLL yyyy · h:mm a", { locale: es }))}
@@ -48,7 +60,7 @@ export function HojaPago({ pago, operador, onCerrar }: { pago: PagoVisual | null
             {pago.esMultiventa && fila('Cubrió', `${pago.ventas.length} ventas`)}
           </div>
           {pago.ventas.map((v) => (
-            <section key={v.idVenta} className="rounded-2xl bg-[#F4F7FB] px-4 py-3">
+            <section key={v.idVenta} className="border-t border-[#EEF1F6] pt-3">
               <div className="flex items-center justify-between gap-2">
                 <b className="text-[15px]">Venta #{v.idVenta}</b>
                 <span className={cn('h-6 px-2.5 rounded-full text-[12px] font-semibold inline-flex items-center', liquidada(v) ? 'bg-[#E4F4EA] text-[#1F8A4C]' : 'bg-[#FDF0D8] text-[#B26A00]')}>
@@ -64,7 +76,7 @@ export function HojaPago({ pago, operador, onCerrar }: { pago: PagoVisual | null
                   </div>
                 )) : <p className="py-2 text-[13.5px] text-[#5A6B85]">Abono al saldo de la venta, sin detalle de productos.</p>}
               </div>
-              <a href={`/dashboard/historial-ventas?ventaId=${v.ventaDocId}`} className="mt-2 h-9 px-3.5 rounded-full bg-white text-[13.5px] font-semibold text-[#0B7C77] inline-flex items-center gap-1.5 active:bg-[#E3E8F0]">
+              <a href={`/dashboard/historial-ventas?ventaId=${v.ventaDocId}`} className="mt-2 h-9 px-3.5 rounded-full bg-[#F1F4F8] text-[13.5px] font-semibold text-[#0B7C77] inline-flex items-center gap-1.5 active:bg-[#E3E8F0]">
                 <ExternalLink className="h-4 w-4" />Ver venta
               </a>
             </section>

@@ -12,6 +12,7 @@ import { useFirebase, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { crearTrasladoInterSucursal, type InputItemTraslado } from '@/lib/firebase/servicios/traslados';
 import type { Compra, Producto, Sucursal } from '@/lib/tipos';
+import { CAMPO_LARGO, GRUPO, LISTA } from '@/components/movil/campos';
 
 const toDate = (f: any): Date => (typeof f?.toDate === 'function' ? f.toDate() : new Date(f));
 
@@ -60,7 +61,7 @@ export function NuevoTrasladoMovil({ open, onOpenChange, origenId, origenNombre,
     <>
       <Cabecera titulo="¿A qué sucursal?" onAtras={() => (destino ? setPagina(null) : onOpenChange(false))} />
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
-        <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {destinos.map((s) => (
             <button key={s.id} type="button" onClick={() => { setDestino(s.id); setPagina(items.length ? null : 'producto'); }}
               className={cn('w-full px-4 py-3.5 text-left text-[15.5px] font-semibold active:bg-[#F4F7FB]', s.id === destino && 'text-[#0B7C77]')}>{s.nombre}</button>
@@ -112,7 +113,7 @@ export function NuevoTrasladoMovil({ open, onOpenChange, origenId, origenNombre,
       <label className="block">
         <span className="block text-[13px] font-semibold text-[#5A6B85] mb-1 px-1">Nota (opcional)</span>
         <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={2} placeholder="Ej. reabastecer refrescos"
-          className="w-full rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[16px] outline-none resize-none placeholder:text-[#8A97AB]" />
+          className={CAMPO_LARGO} />
       </label>
     </HojaMovil>
   );
@@ -151,7 +152,7 @@ function ElegirProducto({ productos, compras, items, onAgregar, onAtras }: {
       <Cabecera titulo="Agregar producto" onAtras={onAtras} />
       <CampoBuscar valor={texto} onCambio={setTexto} placeholder="Buscar producto…" />
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
-        <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {lista.map((p) => (
             <button key={p.id} type="button" onClick={() => elegir(p)} className="w-full px-4 py-3 flex items-center gap-3 text-left active:bg-[#F4F7FB]">
               <span className="flex-1 min-w-0 text-[15.5px] font-semibold truncate">{p.nombre}</span>
@@ -168,7 +169,7 @@ function ElegirProducto({ productos, compras, items, onAgregar, onAtras }: {
     <>
       <Cabecera titulo={prod.nombre} onAtras={() => setProd(null)} />
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-3">
-        <div className="rounded-2xl bg-white px-4 py-3">
+        <div className="rounded-2xl bg-[#F4F7FB] px-4 py-3">
           <div className="flex items-center gap-3">
             <span className="flex-1 font-semibold">Cantidad</span>
             <button type="button" aria-label="Menos" disabled={cantidad <= 1} onClick={() => setCantidad(cantidad - 1)} className="h-10 w-10 rounded-full bg-[#F1F4F8] grid place-items-center disabled:opacity-40"><Minus className="h-4 w-4" /></button>
@@ -180,7 +181,7 @@ function ElegirProducto({ productos, compras, items, onAgregar, onAtras }: {
             {cantidad > max ? `Solo hay ${max} disponibles` : `${max} disponibles`}
           </p>
         </div>
-        <div className="rounded-2xl bg-white overflow-hidden"><FilaMonto key={prod.id} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
+        <div className={GRUPO}><FilaMonto key={prod.id} etiqueta="Costo por unidad" valor={costo} onCambio={setCosto} onListo={agregar} /></div>
         {historial.length > 0 && (
           <div>
             <p className="text-[13px] font-semibold text-[#5A6B85] mb-1.5 px-1">Costos de compras recientes</p>
@@ -195,7 +196,7 @@ function ElegirProducto({ productos, compras, items, onAgregar, onAtras }: {
           </div>
         )}
       </div>
-      <div className="shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E3E8F0] bg-[#F4F7FB]">
+      <div className="shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E3E8F0] bg-white">
         <button type="button" disabled={!listo} onClick={agregar} className="w-full h-12 rounded-full bg-[#0B7C77] text-white text-[16px] font-semibold disabled:opacity-40">
           Agregar{listo ? ` · ${q(cantidad * Number(costo))}` : ''}
         </button>

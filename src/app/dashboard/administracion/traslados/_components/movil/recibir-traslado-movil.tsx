@@ -12,6 +12,7 @@ import { useFirebase, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { recibirTrasladoInterSucursal } from '@/lib/firebase/servicios/traslados';
 import type { Producto, TrasladoInterSucursal } from '@/lib/tipos';
+import { CAMPO_LARGO, LISTA, NOTA } from '@/components/movil/campos';
 
 const NUEVO = '__nuevo__';
 
@@ -58,7 +59,7 @@ export function RecibirTrasladoMovil({ traslado: tr, productos, onCerrar }: { tr
       accion={{ texto: tr ? `Recibir ${tr.cantidadTotalItems} ${tr.cantidadTotalItems === 1 ? 'unidad' : 'unidades'} · ${q(tr.costoTotalTraslado)}` : '', onClick: recibir, cargando: recibiendo }}>
       {tr && (
         <>
-          {tr.observacionesEnvio && <p className="rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[14px] text-[#5A6B85] italic">«{tr.observacionesEnvio}»</p>}
+          {tr.observacionesEnvio && <p className={cn(NOTA, 'text-[#5A6B85] italic')}>«{tr.observacionesEnvio}»</p>}
           <div>
             <p className="text-[13px] font-semibold text-[#5A6B85] mb-1 px-1">Revisa a qué producto de aquí se suma cada uno</p>
             <div className="divide-y divide-[#EEF1F6]">
@@ -85,7 +86,7 @@ export function RecibirTrasladoMovil({ traslado: tr, productos, onCerrar }: { tr
           <label className="block">
             <span className="block text-[13px] font-semibold text-[#5A6B85] mb-1 px-1">Nota (opcional)</span>
             <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={2} placeholder="Ej. llegó una caja golpeada"
-              className="w-full rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[16px] outline-none resize-none placeholder:text-[#8A97AB]" />
+              className={CAMPO_LARGO} />
           </label>
         </>
       )}
@@ -105,7 +106,7 @@ function ElegirDestino({ nombre, productos, valor, onElegir, onAtras }: { nombre
           <Plus className="h-5 w-5 shrink-0" /><span className="flex-1 min-w-0 truncate">Crear como nuevo «{nombre}»</span>
           {valor === NUEVO && <Check className="h-5 w-5 shrink-0" strokeWidth={2.5} />}
         </button>
-        <div className="rounded-2xl bg-white divide-y divide-[#EEF1F6]">
+        <div className={LISTA}>
           {lista.map((p) => (
             <button key={p.id} type="button" onClick={() => onElegir(p.id)} className="w-full px-4 py-3 flex items-center gap-3 text-left active:bg-[#F4F7FB]">
               <span className={cn('flex-1 min-w-0 text-[15.5px] font-semibold truncate', p.id === valor && 'text-[#0B7C77]')}>{p.nombre}</span>

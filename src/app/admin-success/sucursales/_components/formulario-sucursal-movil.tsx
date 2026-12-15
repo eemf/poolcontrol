@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { HojaMovil, Seccion } from '@/components/movil/hoja';
 import { Cabecera } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import { FEATURE_GROUPS, type useSucursalesAdmin } from '../_hooks/use-sucursales-admin';
+import { CAMPO, GRUPO } from '@/components/movil/campos';
 
 type H = ReturnType<typeof useSucursalesAdmin>;
 
@@ -46,10 +47,10 @@ export function FormularioSucursalMovil({ h }: { h: H }) {
       <input value={f.nombre} onChange={(e) => h.setFormState((p) => ({ ...p, nombre: e.target.value }))} placeholder="Nombre (ej. Pool Centro)" autoFocus={!h.editingSucursal}
         className="w-full text-[22px] font-bold bg-transparent border-b-2 border-[#E3E8F0] focus:border-[#0B7C77] outline-none py-1.5 placeholder:text-[#B7C1D1] placeholder:font-semibold" />
       <input value={f.direccion} onChange={(e) => h.setFormState((p) => ({ ...p, direccion: e.target.value }))} placeholder="Dirección (opcional)"
-        className="w-full h-12 shrink-0 rounded-[14px] bg-[#F4F7FB] px-4 text-[16px] outline-none ring-1 ring-inset ring-[#E6EBF2] focus:ring-[#0B7C77] placeholder:text-[#8A97AB]" />
+        className={cn(CAMPO, 'shrink-0')} />
 
       <Seccion titulo="Módulos" ayuda="Solo lo activado aparece en el panel de la sucursal.">
-        <div className="rounded-[16px] bg-[#EDF1F7] divide-y divide-[#DCE3EE] overflow-hidden">
+        <div className={GRUPO}>
           {FEATURE_GROUPS.map((x) => {
             const n = x.features.filter((y) => activo(y.id)).length;
             return (

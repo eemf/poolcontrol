@@ -10,6 +10,7 @@ import { PermissionGuard } from '@/components/permission-guard';
 import type { ProductoConAjuste, useInventario } from '../_hooks/use-inventario';
 import { HojaRevision } from './revision-movil';
 import { HojaHistorialInventario } from '../historial/_components/historial-inventario-movil';
+import { BUSCADOR } from '@/components/movil/campos';
 
 type I = ReturnType<typeof useInventario>;
 const PASO = 20;
@@ -51,7 +52,7 @@ export function InventarioMovil({ inv }: { inv: I }) {
         {bajos > 0 && <span className="text-[#B26A00]"><b>{bajos}</b> bajo el mínimo</span>}
       </p>
 
-      <label className="mt-3 h-11 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+      <label className={cn(BUSCADOR, 'mt-3')}>
         <Search className="h-[18px] w-[18px] text-[#8A97AB] shrink-0" />
         <input value={inv.filtro} onChange={(e) => inv.setFiltro(e.target.value)} enterKeyHint="search" placeholder="Buscar producto"
           className="flex-1 min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[#8A97AB]" />

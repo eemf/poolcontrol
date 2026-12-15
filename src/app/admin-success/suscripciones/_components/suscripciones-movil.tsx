@@ -14,6 +14,7 @@ import { RaizMaestro, BarraTitulo, Segmento, FilaAccion } from '../../_component
 import { estadoSucursal } from '../../_components/movil/inicio-maestro-movil';
 import { HojaPagoMovil, HojaHistorialMovil, HojaEditarSuscripcionMovil } from './hojas-suscripcion-movil';
 import { isSuscripcionActiva, type useSuscripcionesAdmin } from '../_hooks/use-suscripciones-admin';
+import { GRUPO } from '@/components/movil/campos';
 
 type H = ReturnType<typeof useSuscripcionesAdmin>;
 
@@ -79,7 +80,7 @@ export function SuscripcionesMovil({ h }: { h: H }) {
       <HojaMovil open={!!sel} onOpenChange={(o) => !o && setSel(null)} titulo={sel?.nombre || ''}
         sub={sub ? `${sub.plan} · vence ${fechaCorta(sub.fechaVencimiento?.toDate())}` : 'Sin suscripción'}
         accion={{ texto: 'Registrar pago', onClick: () => sel && hacer(() => h.handleOpenPago(sel)) }}>
-        <div className="shrink-0 rounded-[16px] bg-[#EDF1F7] divide-y divide-[#DCE3EE] overflow-hidden">
+        <div className={cn('shrink-0', GRUPO)}>
           <FilaAccion icono={History} texto="Historial de pagos" onClick={() => sel && hacer(() => h.setSucursalParaHistorial(sel))} />
           <FilaAccion icono={Pencil} texto="Editar suscripción" sub="Plan, estado, monto y vencimiento" onClick={() => sel && hacer(() => h.handleOpenEdit(sel))} />
           <FilaAccion icono={Power} texto={suspAdmin ? 'Reactivar acceso' : 'Suspensión administrativa'} sub={suspAdmin ? undefined : 'Verán que la suscripción venció'} peligro={!suspAdmin}

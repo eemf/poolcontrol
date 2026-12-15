@@ -11,6 +11,7 @@ import { HojaMovil } from '@/components/movil/hoja';
 import { FilaMonto, q } from '@/components/movil/filas';
 import { FilaPlana } from '@/components/movil/monto-grande';
 import type { useCuadreTragamonedasCierre } from '../_hooks/use-cuadre-tragamonedas-cierre';
+import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type C = ReturnType<typeof useCuadreTragamonedasCierre>;
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
@@ -92,7 +93,7 @@ export function CuadreTragamonedasMovil({ c }: { c: C }) {
           <label className="mt-5 block">
             <span className="block text-[13px] font-semibold text-[#5A6B85] mb-1.5 px-1">Nota (opcional)</span>
             <textarea value={c.observaciones} onChange={(e) => c.setObservaciones(e.target.value)} rows={2} placeholder="Ej. cuadre semanal"
-              className="w-full rounded-2xl bg-[#F4F7FB] px-4 py-3 text-[16px] outline-none resize-none placeholder:text-[#8A97AB]" />
+              className={CAMPO_LARGO} />
           </label>
 
           <button type="button" onClick={() => c.setAlertaAbierta(true)} disabled={c.procesando}
