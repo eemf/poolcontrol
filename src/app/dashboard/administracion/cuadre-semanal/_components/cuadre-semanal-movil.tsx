@@ -13,11 +13,13 @@ import { FilaMonto, q } from '@/components/movil/filas';
 import { FilaPlana } from '@/components/movil/monto-grande';
 import { Opciones } from '@/app/dashboard/control-pagos/_components/movil/comun-pagos';
 import { HojaHistorialSemanal } from '../historial/_components/historial-semanal-movil';
+import { HojaDetalleRegistro } from './detalle-registro-movil';
 import type { useCuadreSemanal } from '../_hooks/use-cuadre-semanal';
 
 type S = ReturnType<typeof useCuadreSemanal>;
 type Tipo = Parameters<S['handleSelect']>[2];
-type Item = { key: string; id: string; tipo: Tipo; titulo: string; sub: string; monto: number; marcado: boolean };
+type Item = { key: string; id: string; tipo: Tipo; titulo: string; sub: string; monto: number; marcado: boolean; raw?: any };
+type Grupo = { titulo: string; items: Item[] };
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
 const f = (x: any) => (x?.toDate ? format(x.toDate(), 'd MMM · h:mm a', { locale: es }) : '');
 
@@ -26,6 +28,7 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
   const [cuenta, setCuenta] = useState<'origen' | 'destino' | null>(null);
   // Se abre también al llegar con ?historial=1 (enlace viejo a la página de historial).
   const [historial, setHistorial] = useState(false);
+  const [detalle, setDetalle] = useState<string | null>(null);
   useEffect(() => { if (new URLSearchParams(window.location.search).has('historial')) setHistorial(true); }, []);
   useEffect(() => {
     const clases = ['dialogos-claros', fuenteTexto.variable];
@@ -33,24 +36,25 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
     return () => document.body.classList.remove(...clases);
   }, []);
 
+  // Mismas secciones y orden que en escritorio, para no mezclar efectivo, tarjeta, traslados, compras y gastos.
   const [entradas, salidas] = useMemo(() => {
-    const en: Item[] = [
-      ...s.ingresosFisicosPendientes.map((i: any): Item => i.tipoItem === 'tragamonedas'
-        ? { key: `tg-${i.id}`, id: i.id, tipo: 'ingresoTragamonedas', titulo: `Tragamonedas · cuadre #${i.idCuadre}`, sub: f(i.fecha), monto: i.gananciaATrasladar || 0, marcado: s.selectedIngresosTragamonedas.has(i.id) }
-        : { key: `ef-${i.id}`, id: i.id, tipo: 'ingresoEfectivo', titulo: `Efectivo · cierre #${i.idCuadre}`, sub: f(i.fecha), monto: i.totalLiquidado || 0, marcado: s.selectedIngresosEfectivo.has(i.id) }),
-      ...s.ingresosTarjetaPendientes.map((i: any): Item => ({ key: `tj-${i.id}`, id: i.id, tipo: 'ingresoTarjeta', titulo: `Tarjeta · cierre #${i.idCuadre}`, sub: f(i.fecha), monto: i.pagosTarjeta || 0, marcado: s.selectedIngresosTarjeta.has(i.id) })),
-      ...s.trasladosCobroPendientes.map((t): Item => ({ key: `tr-${t.id}`, id: t.id, tipo: 'ingresoTraslado', titulo: `Traslado #TR-${t.idTraslado} a ${t.sucursalDestinoNombre}`, sub: f(t.fechaEnvio), monto: t.costoTotalTraslado || 0, marcado: s.selectedIngresosTraslados.has(t.id) })),
-      ...s.ingresosTrasladosCuentasPendientes.map((t: any): Item => ({ key: `ci-${t.id}`, id: t.id, tipo: 'ingresoTrasladoCuenta', titulo: `Cuenta de ${t.clienteDestinoNombre}`, sub: `Cobrada en ${t.sucursalDestinoNombre} · ${f(t.fechaTraslado)}`, monto: Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoIngresoOrigen || 0)), marcado: s.selectedIngresosTrasladosCuentas.has(t.id) })),
+    const en: Grupo[] = [
+      { titulo: 'Efectivo y monedas', items: s.ingresosFisicosPendientes.map((i: any): Item => i.tipoItem === 'tragamonedas'
+        ? { key: `tg-${i.id}`, id: i.id, tipo: 'ingresoTragamonedas', titulo: `Tragamonedas · cuadre #${i.idCuadre}`, sub: f(i.fecha), monto: i.gananciaATrasladar || 0, marcado: s.selectedIngresosTragamonedas.has(i.id), raw: i }
+        : { key: `ef-${i.id}`, id: i.id, tipo: 'ingresoEfectivo', titulo: `Caja · cierre #${i.idCuadre}`, sub: f(i.fecha), monto: i.totalLiquidado || 0, marcado: s.selectedIngresosEfectivo.has(i.id), raw: i }) },
+      { titulo: 'Tarjeta', items: s.ingresosTarjetaPendientes.map((i: any): Item => ({ key: `tj-${i.id}`, id: i.id, tipo: 'ingresoTarjeta', titulo: `Cierre #${i.idCuadre}`, sub: f(i.fecha), monto: i.pagosTarjeta || 0, marcado: s.selectedIngresosTarjeta.has(i.id), raw: i })) },
+      { titulo: 'Traslados por cobrar', items: s.trasladosCobroPendientes.map((t): Item => ({ key: `tr-${t.id}`, id: t.id, tipo: 'ingresoTraslado', titulo: `#TR-${t.idTraslado} a ${t.sucursalDestinoNombre}`, sub: f(t.fechaEnvio), monto: t.costoTotalTraslado || 0, marcado: s.selectedIngresosTraslados.has(t.id), raw: t })) },
+      { titulo: 'Cuentas cobradas en otra sucursal', items: s.ingresosTrasladosCuentasPendientes.map((t: any): Item => ({ key: `ci-${t.id}`, id: t.id, tipo: 'ingresoTrasladoCuenta', titulo: `Cuenta de ${t.clienteDestinoNombre}`, sub: `Cobrada en ${t.sucursalDestinoNombre} · ${f(t.fechaTraslado)}`, monto: Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoIngresoOrigen || 0)), marcado: s.selectedIngresosTrasladosCuentas.has(t.id), raw: t })) },
     ];
-    const sa: Item[] = [
-      ...s.comprasPendientes.map((c): Item => ({ key: `co-${c.docId}`, id: c.docId, tipo: 'compra', titulo: `Compra #${c.idCompra} · ${c.proveedorNombre || 'Sin proveedor'}`, sub: f(c.fecha), monto: c.montoTotal || 0, marcado: s.selectedCompras.has(c.docId) })),
-      ...s.gastosPendientes.map((g): Item => ({ key: `ga-${g.docId}`, id: g.docId, tipo: 'gasto', titulo: g.descripcion, sub: `Gasto #${g.idGasto} · ${f(g.fecha)}`, monto: g.monto || 0, marcado: s.selectedGastos.has(g.docId) })),
-      ...s.egresosTrasladosCuentasPendientes.map((t: any): Item => ({ key: `ce-${t.id}`, id: t.id, tipo: 'egresoTrasladoCuenta', titulo: `Cuenta de ${t.clienteDestinoNombre}`, sub: `Es de ${t.sucursalOrigenNombre} · ${f(t.fechaTraslado)}`, monto: Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoEgresoDestino || 0)), marcado: s.selectedEgresosTrasladosCuentas.has(t.id) })),
+    const sa: Grupo[] = [
+      { titulo: 'Cuentas de otra sucursal cobradas aquí', items: s.egresosTrasladosCuentasPendientes.map((t: any): Item => ({ key: `ce-${t.id}`, id: t.id, tipo: 'egresoTrasladoCuenta', titulo: `Cuenta de ${t.clienteDestinoNombre}`, sub: `Es de ${t.sucursalOrigenNombre} · ${f(t.fechaTraslado)}`, monto: Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoEgresoDestino || 0)), marcado: s.selectedEgresosTrasladosCuentas.has(t.id), raw: t })) },
+      { titulo: 'Compras', items: s.comprasPendientes.map((c): Item => ({ key: `co-${c.docId}`, id: c.docId, tipo: 'compra', titulo: `#${c.idCompra} · ${c.proveedorNombre || 'Sin proveedor'}`, sub: f(c.fecha), monto: c.montoTotal || 0, marcado: s.selectedCompras.has(c.docId), raw: c })) },
+      { titulo: 'Gastos', items: s.gastosPendientes.map((g): Item => ({ key: `ga-${g.docId}`, id: g.docId, tipo: 'gasto', titulo: g.descripcion, sub: `Gasto #${g.idGasto} · ${f(g.fecha)}`, monto: g.monto || 0, marcado: s.selectedGastos.has(g.docId), raw: g })) },
     ];
-    return [en, sa];
+    return [en.filter((g) => g.items.length), sa.filter((g) => g.items.length)];
   }, [s]);
 
-  const marcados = [...entradas, ...salidas].filter((i) => i.marcado).length;
+  const marcados = [...entradas, ...salidas].flatMap((g) => g.items).filter((i) => i.marcado).length;
   const tot = s.totalesCalculados;
   const nombreCuenta = (id: string) => s.cuentas.find((c: any) => c.id === id)?.nombre || 'Elegir';
 
@@ -58,28 +62,49 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
     if (!items.length) return null;
     const todos = items.every((i) => i.marcado);
     return (
-      <section className="mt-5">
-        <div className="flex items-center justify-between px-1 mb-0.5">
-          <h2 className="text-[13px] font-semibold text-[#5A6B85]">{titulo} ({items.length})</h2>
+      <section className="mt-3 rounded-2xl border border-[#EEF1F6] px-3.5 pt-2.5 pb-1">
+        <div className="flex items-center justify-between gap-2 mb-0.5">
+          <h3 className="min-w-0 text-[14px] font-semibold leading-tight">{titulo} <span className="font-normal text-[#8A97AB]">({items.length})</span></h3>
           <button type="button" onClick={() => items.forEach((i) => (todos ? i.marcado : !i.marcado) && s.handleSelect(i.id, !todos, i.tipo))}
-            className="text-[13.5px] font-semibold text-[#0B7C77]">{todos ? 'Quitar todo' : 'Marcar todo'}</button>
+            className="shrink-0 whitespace-nowrap text-[13.5px] font-semibold text-[#0B7C77]">{todos ? 'Quitar todo' : 'Marcar todo'}</button>
         </div>
         <div className="divide-y divide-[#EEF1F6]">
           {items.map((i) => (
-            <button key={i.key} type="button" onClick={() => s.handleSelect(i.id, !i.marcado, i.tipo)} aria-pressed={i.marcado}
-              className="w-full py-2.5 flex items-center gap-3 text-left active:bg-[#F6F8FB]">
-              <span className={cn('h-6 w-6 shrink-0 rounded-full grid place-items-center border-2', i.marcado ? 'bg-[#0B7C77] border-[#0B7C77] text-white' : 'border-[#C9D3E1]')}>
-                {i.marcado && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-              </span>
-              <span className="flex-1 min-w-0 leading-tight">
-                <span className="block text-[15px] font-semibold truncate">{i.titulo}</span>
-                <span className="block text-[12.5px] text-[#8A97AB] mt-0.5 truncate">{i.sub}</span>
-              </span>
-              <span className={cn('text-[15px] font-bold tabular-nums shrink-0', !i.marcado ? 'text-[#8A97AB]' : entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(i.monto)}</span>
-            </button>
+            <div key={i.key} className="flex items-center gap-3">
+              <button type="button" onClick={() => s.handleSelect(i.id, !i.marcado, i.tipo)} aria-pressed={i.marcado} aria-label={i.marcado ? 'Quitar del cuadre' : 'Marcar para el cuadre'}
+                className="-ml-1 p-1 shrink-0 active:opacity-60">
+                <span className={cn('h-6 w-6 rounded-full grid place-items-center border-2', i.marcado ? 'bg-[#0B7C77] border-[#0B7C77] text-white' : 'border-[#C9D3E1]')}>
+                  {i.marcado && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                </span>
+              </button>
+              {/* Tocar el resto de la fila abre el detalle del registro. */}
+              <button type="button" onClick={() => setDetalle(i.key)} className="flex-1 min-w-0 py-2.5 flex items-center gap-2 text-left active:bg-[#F6F8FB]">
+                <span className="flex-1 min-w-0 leading-tight">
+                  <span className="block text-[15px] font-semibold break-words">{i.titulo}</span>
+                  <span className="block text-[12.5px] text-[#8A97AB] mt-0.5 break-words">{i.sub}</span>
+                </span>
+                <span className={cn('text-[15px] font-bold tabular-nums shrink-0', !i.marcado ? 'text-[#8A97AB]' : entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(i.monto)}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#B7C1D1]" />
+              </button>
+            </div>
           ))}
         </div>
       </section>
+    );
+  };
+
+  // Entradas o salidas: título con el total marcado y, debajo, una tarjeta por cada sección.
+  const Lado = ({ titulo, grupos, entra }: { titulo: string; grupos: Grupo[]; entra: boolean }) => {
+    if (!grupos.length) return null;
+    const total = grupos.flatMap((g) => g.items).filter((i) => i.marcado).reduce((t, i) => t + i.monto, 0);
+    return (
+      <div className="mt-6">
+        <div className="flex items-baseline justify-between px-1">
+          <h2 className="text-[17px] font-bold">{titulo}</h2>
+          <span className={cn('text-[15px] font-bold tabular-nums', entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(total)}</span>
+        </div>
+        {grupos.map((g) => <Seccion key={g.titulo} titulo={g.titulo} items={g.items} entra={entra} />)}
+      </div>
     );
   };
 
@@ -101,8 +126,8 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
             <p className="text-[13px] text-[#5A6B85] tabular-nums">Entra <b className="text-[#1F8A4C]">{q(tot.ingresos)}</b> · sale <b className="text-[#C0392B]">{q(tot.egresos)}</b></p>
           </div>
 
-          <Seccion titulo="Entradas" items={entradas} entra />
-          <Seccion titulo="Salidas" items={salidas} entra={false} />
+          <Lado titulo="Entradas" grupos={entradas} entra />
+          <Lado titulo="Salidas" grupos={salidas} entra={false} />
 
           <section className="mt-6">
             <h2 className="text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5">Liquidar</h2>
@@ -128,6 +153,12 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
       )}
 
       <HojaHistorialSemanal open={historial} onOpenChange={setHistorial} />
+      {(() => {
+        const ent = entradas.flatMap((g) => g.items).find((i) => i.key === detalle);
+        const it = ent || salidas.flatMap((g) => g.items).find((i) => i.key === detalle);
+        return <HojaDetalleRegistro r={it ? { ...it, entra: !!ent } : null} onCerrar={() => setDetalle(null)} firestore={s.firestore} sucursalId={s.sucursalId || ''}
+          onMarcar={() => it && s.handleSelect(it.id, !it.marcado, it.tipo)} />;
+      })()}
 
       <HojaMovil open={!!cuenta} onOpenChange={(o) => !o && setCuenta(null)} titulo={cuenta === 'origen' ? 'Sale de' : 'Va a'}>
         <Opciones titulo="Cuenta" valor={cuenta === 'origen' ? s.cuentaOrigenId : s.cuentaDestinoId} opciones={s.cuentas.map((c: any) => [c.id, c.nombre] as [string, string])}

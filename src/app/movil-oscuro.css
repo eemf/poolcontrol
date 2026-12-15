@@ -281,3 +281,7 @@ html.movil-oscuro {
   html.movil-oscuro .esqueleto { background-color: var(--mo-superficie) !important; }
   html.movil-oscuro .hoja-movil .esqueleto { background-color: var(--mo-elevado) !important; }
 }
+
+/* Página interna de una hoja con fondo blanco propio (detalle de movimiento, cuenta): mismo color que la hoja principal,
+   no el «elevado» que reciben las tarjetas blancas sobre gris. */
+html.movil-oscuro .hoja-movil > [class~="flex-1"] > [class~="bg-white"][class~="flex-1"] { background-color: var(--mo-panel) !important; }

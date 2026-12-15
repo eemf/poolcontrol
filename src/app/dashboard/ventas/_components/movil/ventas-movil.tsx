@@ -4,7 +4,7 @@ import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Vacio } from '@/components/movil/vacio';
 import { ArrowRightLeft, ChevronRight, Search, FileClock, History, Plus } from '@/components/movil/iconos';
-import { CalendarDays, CreditCard, Gift, HandCoins, Percent, UserRound, ReceiptText, ShoppingBag, Trash2, Wallet, XCircle, Zap, type LucideIcon as Icon } from '@/components/movil/iconos';
+import { CreditCard, Gift, HandCoins, ReceiptText, ShoppingBag, Trash2, Wallet, XCircle, Zap, type LucideIcon as Icon } from '@/components/movil/iconos';
 import { format, formatDistanceToNowStrict, isThisYear, isToday, isYesterday } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { HojaMovil } from '@/components/movil/hoja';
@@ -47,7 +47,15 @@ export function VentasMovil({ v }: { v: V }) {
   const lista = buscando ? todas : credito ? s.ventasACredito : s.ventasPendientes;
   const filtradas = f ? lista.filter((x) => x.nombreCliente.toLowerCase().includes(f) || String(x.idVenta).includes(f)) : lista;
   const total = (l: Venta[]) => l.reduce((t, x) => t + (x.saldo || 0), 0);
-  const creditoDe = (id: string) => s.ventasACredito.filter((x) => x.clienteId === id).reduce((t, x) => t + (x.saldo || 0), 0);
+  // Lo que el cliente debe fuera de esta cuenta, separado en crédito propio y saldo trasladado (por artículo o la cuenta entera).
+  const deudaDe = (id: string) => s.ventasACredito.filter((x) => x.clienteId === id).reduce((t, x) => {
+    const saldo = x.saldo || 0;
+    const porArticulo = (x.detalles || []).filter((d) => d.esTrasladoCuenta).reduce((a, d) => a + (d.saldo || 0), 0);
+    const tras = Math.min(saldo, porArticulo > 0 ? porArticulo : x.esTrasladoCuenta ? saldo : 0);
+    return { credito: t.credito + saldo - tras, traslado: t.traslado + tras };
+  }, { credito: 0, traslado: 0 });
+  // Sucursal de donde vino un traslado: la de la cuenta o, si se trasladaron artículos, la del primero.
+  const origenDe = (x: Venta) => x.sucursalOrigenNombre || x.detalles?.find((d) => d.esTrasladoCuenta && d.sucursalOrigenNombre)?.sucursalOrigenNombre;
   const ua = v.ultimaAccion;
 
   const editar = (x: Venta) => { setCuentaId(null); a.manejarClickEditar(x); setVentaAbierta(true); };
@@ -78,14 +86,37 @@ export function VentasMovil({ v }: { v: V }) {
       </div>
 
       {buscando ? (
-        <div className="mt-4 flex items-center gap-3">
-          <label className="flex-1 h-11 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
-            <Search className="h-[18px] w-[18px] shrink-0 text-[#8A97AB]" />
-            <input autoFocus value={s.filtroCuentas} onChange={(e) => a.setFiltroCuentas(e.target.value)} placeholder="Cliente o número de cuenta" aria-label="Buscar cuenta"
-              enterKeyHint="search" className="flex-1 min-w-0 bg-transparent outline-none text-[16px] placeholder:text-[#8A97AB]" />
-          </label>
-          <button type="button" onClick={() => { a.setFiltroCuentas(''); setBuscando(false); }} className="text-[15px] font-semibold text-[#0B7C77] active:opacity-60">Cancelar</button>
-        </div>
+        <>
+          <div className="mt-4 flex items-center gap-3">
+            <label className="flex-1 h-11 rounded-full bg-[#F1F4F8] flex items-center gap-2 px-4">
+              <Search className="h-[18px] w-[18px] shrink-0 text-[#8A97AB]" />
+              <input autoFocus value={s.filtroCuentas} onChange={(e) => a.setFiltroCuentas(e.target.value)} placeholder="Cliente o número de cuenta" aria-label="Buscar cuenta"
+                enterKeyHint="search" className="flex-1 min-w-0 bg-transparent outline-none text-[16px] placeholder:text-[#8A97AB]" />
+            </label>
+            <button type="button" onClick={() => { a.setFiltroCuentas(''); setBuscando(false); }} className="text-[15px] font-semibold text-[#0B7C77] active:opacity-60">Cancelar</button>
+          </div>
+          {!v.cargando && filtradas.length > 0 && (() => {
+            const abiertasF = filtradas.filter((x) => x.estado !== 'credito');
+            const creditoF = filtradas.filter((x) => x.estado === 'credito');
+            const soloCredito = abiertasF.length === 0 && creditoF.length > 0;
+            const mixto = abiertasF.length > 0 && creditoF.length > 0;
+            return (
+              <div className="mt-3">
+                <p className="text-[13px] text-[#5A6B85]">
+                  Total en {filtradas.length} {filtradas.length === 1 ? 'cuenta' : 'cuentas'}
+                </p>
+                <p className={cn('text-[32px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.03em]', soloCredito && 'text-[#B26A00]')}>
+                  {q(total(filtradas))}
+                </p>
+                {mixto && (
+                  <p className="mt-0.5 text-[12.5px] text-[#5A6B85] tabular-nums">
+                    Abiertas <b className="text-[#14284B]">{q(total(abiertasF))}</b> · Crédito <b className="text-[#B26A00]">{q(total(creditoF))}</b>
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+        </>
       ) : (
         <>
           <div className="mt-4 grid grid-cols-2 p-1 rounded-full bg-[#F1F4F8]">
@@ -118,7 +149,8 @@ export function VentasMovil({ v }: { v: V }) {
           {filtradas.map((x) => {
             const nueva = !!s.ultimaCuentaModificadaId && (s.ultimaCuentaModificadaId === x.id || String(s.ultimaCuentaModificadaId) === String(x.idVenta));
             const esCredito = x.estado === 'credito';
-            const debe = !esCredito && !buscando ? creditoDe(x.clienteId) : 0;
+            const deuda = !esCredito && !buscando ? deudaDe(x.clienteId) : { credito: 0, traslado: 0 };
+            const extra = deuda.credito + deuda.traslado > 0.001;
             const traslado = x.esTrasladoCuenta || x.detalles?.some((i) => i.esTrasladoCuenta);
             const IconoCuenta = esCredito ? CreditCard : ReceiptText;
             return (
@@ -130,13 +162,24 @@ export function VentasMovil({ v }: { v: V }) {
                     {traslado && <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-[#6B4FBB]" aria-label="Traslado" />}
                     {nueva && <span className="shrink-0 h-2 w-2 rounded-full bg-[#0B7C77]" aria-label="Actualizada" />}
                   </span>
-                  <span className="block text-[13px] text-[#8A97AB] mt-0.5 truncate">
-                    #{x.idVenta} · desde {cuando(x.fecha)}
-                    {buscando && esCredito && <span className="text-[#B26A00]"> · crédito</span>}
-                    {debe > 0 && <span className="text-[#B26A00]"> · debe {q(debe)}</span>}
+                  {/* Con deuda aparte, la hora cede su lugar al crédito y al traslado, cada uno con su ícono y color. */}
+                  <span className="flex items-center gap-2 text-[13px] text-[#8A97AB] mt-0.5 min-w-0 tabular-nums">
+                    <span className="truncate">
+                      #{x.idVenta}{!extra && ` · desde ${cuando(x.fecha)}`}
+                      {buscando && esCredito && <span className="text-[#B26A00]"> · crédito</span>}
+                    </span>
+                    {deuda.credito > 0.001 && <span className="inline-flex items-center gap-0.5 shrink-0 font-semibold text-[#B26A00]" aria-label="Crédito"><CreditCard className="h-3.5 w-3.5" />{q(deuda.credito)}</span>}
+                    {deuda.traslado > 0.001 && <span className="inline-flex items-center gap-0.5 shrink-0 font-semibold text-[#6B4FBB]" aria-label="Traslado"><ArrowRightLeft className="h-3.5 w-3.5" />{q(deuda.traslado)}</span>}
                   </span>
+                  {/* De dónde viene un traslado, en su propia línea para que el nombre de la sucursal se lea completo. */}
+                  {esCredito && traslado && (
+                    <span className="block text-[13px] text-[#6B4FBB] mt-0.5 break-words">Traslado{origenDe(x) ? ` de ${origenDe(x)}` : ''}</span>
+                  )}
                 </span>
-                <span className={cn('text-[16px] font-bold tabular-nums', esCredito && 'text-[#B26A00]')}>{q(x.saldo)}</span>
+                <span className="text-right leading-tight shrink-0">
+                  <span className={cn('block text-[16px] font-bold tabular-nums', esCredito && 'text-[#B26A00]')}>{q(x.saldo)}</span>
+                  {extra && <span className="block text-[12px] text-[#5A6B85] tabular-nums mt-0.5">Total {q(x.saldo + deuda.credito + deuda.traslado)}</span>}
+                </span>
               </button>
             );
           })}
@@ -193,10 +236,15 @@ const TIPO: Record<TipoMovimientoPOS, [Icon, string]> = {
   consumo_interno: [Gift, '#6B4FBB'],
   venta_anulada: [XCircle, '#C0392B'],
 };
-const tipo = (t: TipoMovimientoPOS): [Icon, string] => TIPO[t] ?? [ReceiptText, '#8A97AB'];
+export const tipo = (t: TipoMovimientoPOS): [Icon, string] => TIPO[t] ?? [ReceiptText, '#8A97AB'];
+// Las mismas tintas como clases fijas, para que el modo oscuro del teléfono las cambie por su versión clara.
+const TINTA: Record<string, string> = {
+  '#0B7C77': 'text-[#0B7C77]', '#1F8A4C': 'text-[#1F8A4C]', '#B26A00': 'text-[#B26A00]',
+  '#C0392B': 'text-[#C0392B]', '#6B4FBB': 'text-[#6B4FBB]', '#8A97AB': 'text-[#8A97AB]',
+};
 
 /** Qué pasó, en pocas palabras (el título completo repite el número de venta, que ya va aparte). */
-const accion = (m: MovimientoRecientePOS) => {
+export const accion = (m: MovimientoRecientePOS) => {
   const t = m.titulo;
   if (/^Pago/i.test(t)) return 'Pago';
   if (/^Abono/i.test(t)) return 'Abono';
@@ -209,7 +257,7 @@ const accion = (m: MovimientoRecientePOS) => {
 };
 
 /** Día de un movimiento para agruparlos: Hoy, Ayer o la fecha con palabras. */
-const dia = (f: Date) => isToday(f) ? 'Hoy' : isYesterday(f) ? 'Ayer' : format(f, isThisYear(f) ? "EEEE d 'de' MMMM" : "d 'de' MMMM yyyy", { locale: es });
+export const dia = (f: Date) => isToday(f) ? 'Hoy' : isYesterday(f) ? 'Ayer' : format(f, isThisYear(f) ? "EEEE d 'de' MMMM" : "d 'de' MMMM yyyy", { locale: es });
 
 /**
  * Lo último que se hizo en ventas, agrupado por día: cada fila dice qué pasó, con quién y cuánto.
@@ -232,94 +280,106 @@ function Movimientos({ abierta, onCerrar, lista }: { abierta: boolean; onCerrar:
       ) : grupos.map(([d, ms]) => (
         <section key={d}>
           <h3 className="pb-1 text-[13px] font-semibold text-[#8A97AB] first-letter:uppercase">{d}</h3>
-          {/* Lista simple: icono gris (como el menú), qué pasó y debajo cliente · cuenta · hora; el monto a la derecha
-              (verde con «+» si entra a caja). */}
-          <div className="divide-y divide-[#EEF1F6]">
-            {ms.map((m) => {
+          {/* Línea de tiempo: la hora en dos pisos a la izquierda, el ícono del tipo en su color sobre el riel, qué pasó
+              y con quién (sin cortar el texto), y el monto a la derecha (verde con «+» si entra a caja). */}
+          <ol className="pt-1">
+            {ms.map((m, i) => {
               const entra = m.tipo === 'pago' || m.tipo === 'abono';
-              const I = /crédito/i.test(m.titulo) ? CreditCard : tipo(m.tipo)[0];
+              const [I0, color] = tipo(m.tipo);
+              const I = /crédito/i.test(m.titulo) ? CreditCard : I0;
+              const f = fecha(m.fecha);
               return (
-                <button key={m.id} type="button" onClick={() => setElegido(m)} className="w-full flex items-center gap-4 py-3 text-left active:bg-[#F4F7FB]">
-                  <I className="h-5 w-5 shrink-0 text-[#5A6B85]" strokeWidth={1.75} />
-                  <span className="flex-1 min-w-0 leading-tight">
-                    <span className="block text-[15.5px] font-semibold truncate">{accion(m)}</span>
-                    <span className="block text-[13px] text-[#8A97AB] mt-0.5 truncate">
-                      {[m.clienteNombre, m.idVenta ? `#${m.idVenta}` : null, format(fecha(m.fecha), 'h:mm a')].filter(Boolean).join(' · ')}
+                <li key={m.id}>
+                  <button type="button" onClick={() => setElegido(m)} className="w-full flex gap-3 text-left rounded-xl active:bg-[#F4F7FB]">
+                    <span className="w-[44px] shrink-0 text-right leading-none pt-[3px]">
+                      <span className="block text-[14px] font-bold tabular-nums">{format(f, 'h:mm')}</span>
+                      <span className="block text-[11px] text-[#8A97AB] mt-0.5">{format(f, 'a')}</span>
                     </span>
-                  </span>
-                  {m.montoTotal ? <span className={cn('shrink-0 text-[15.5px] font-bold tabular-nums', entra && 'text-[#1F8A4C]')}>{entra ? '+' : ''}{q(m.montoTotal)}</span> : null}
-                </button>
+                    <span className="relative flex w-5 shrink-0 justify-center">
+                      {i > 0 && <span className="absolute top-0 h-1 w-0.5 bg-[#DCE3EE]" />}
+                      {i < ms.length - 1 && <span className="absolute top-6 bottom-0 w-0.5 bg-[#DCE3EE]" />}
+                      <span className={cn('relative mt-1 grid h-5 w-5 place-items-center', TINTA[color])}><I className="h-4 w-4" strokeWidth={2} /></span>
+                    </span>
+                    <span className="flex flex-1 min-w-0 items-start justify-between gap-2 pb-4 leading-tight">
+                      <span className="min-w-0 break-words">
+                        <span className="block text-[15px] font-semibold">{accion(m)}</span>
+                        <span className="block text-[12.5px] text-[#8A97AB] mt-0.5">{[m.clienteNombre, m.idVenta ? `#${m.idVenta}` : null].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      {m.montoTotal ? <span className={cn('shrink-0 text-[15px] font-bold tabular-nums', entra && 'text-[#1F8A4C]')}>{entra ? '+' : ''}{q(m.montoTotal)}</span> : null}
+                    </span>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </section>
       ))}
     </HojaMovil>
   );
 }
 
-/** Detalle de un movimiento como un comprobante: encabezado centrado con el monto, artículos y datos con iconos grises. */
+/**
+ * Detalle de un movimiento: encabezado centrado con lo que pasó y el monto; debajo, como parte principal, la descripción
+ * o los artículos; y al final fecha, método y usuario en una fila de tres casillas pequeñas.
+ */
 function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: () => void }) {
   const entra = m.tipo === 'pago' || m.tipo === 'abono';
-  const I = /crédito/i.test(m.titulo) ? CreditCard : tipo(m.tipo)[0];
-  const datos: [Icon, string, React.ReactNode][] = ([
-    [CalendarDays, 'Fecha', format(fecha(m.fecha), "EEEE d 'de' MMMM, h:mm a", { locale: es })],
-    [CreditCard, 'Método de pago', m.metodoPago],
-    [Percent, 'Promoción', m.promocionNombre],
-    [UserRound, 'Hecho por', m.usuarioNombre],
-  ] as [Icon, string, React.ReactNode][]).filter(([, , v]) => !!v);
+  const f = fecha(m.fecha);
+  const datos = ([
+    ['Hora', format(f, 'h:mm a'), format(f, 'EEE d MMM', { locale: es }).replace('.', '')],
+    ['Método', m.metodoPago],
+    ['Promoción', m.promocionNombre],
+    ['Hecho por', m.usuarioNombre],
+  ] as [string, string | undefined, string?][]).filter(([, v]) => !!v) as [string, string, string?][];
   const totalItems = (m.items || []).reduce((t, i) => t + (i.subtotal ?? 0), 0);
+  const items = m.items && m.items.length > 0;
+  const texto = m.descripcion || m.titulo;
   return (
     <PaginaHoja atras="Movimientos" titulo="Detalle" onAtras={onAtras}>
-      <div className="pt-1 pb-2 text-center">
-        <span className="mx-auto h-14 w-14 rounded-full bg-[#F1F4F8] text-[#5A6B85] grid place-items-center">
-          <I className="h-6 w-6" strokeWidth={1.75} />
-        </span>
-        <p className="mt-3 text-[15px] font-semibold text-[#5A6B85]">{accion(m)}</p>
+      <div className="pt-1 pb-3 text-center">
+        <p className="text-[15px] font-semibold text-[#5A6B85]">{accion(m)}</p>
         {m.montoTotal ? (
           <p className={cn('mt-0.5 text-[40px] leading-none font-extrabold tabular-nums tracking-[-0.03em]', entra && 'text-[#1F8A4C]')}>{entra ? '+' : ''}{q(m.montoTotal)}</p>
         ) : null}
-        {/* En ventas y ediciones el monto es el total de la cuenta; lo agregado se ve abajo. */}
-        {m.montoTotal && !entra ? <p className="mt-1 text-[12.5px] text-[#8A97AB]">Total de la cuenta</p> : null}
         <p className="mt-2 text-[14px] text-[#8A97AB]">
-          {[m.clienteNombre, m.idVenta ? `Cuenta #${m.idVenta}` : null].filter(Boolean).join(' · ')}
+          {[m.clienteNombre, m.idVenta ? `Cuenta #${m.idVenta}` : null, m.montoTotal && !entra ? 'total de la cuenta' : null].filter(Boolean).join(' · ')}
         </p>
-        {m.descripcion && m.descripcion !== m.titulo && !m.items?.length && <p className="mt-2 text-[13.5px] text-[#5A6B85] leading-snug">{m.descripcion}</p>}
       </div>
 
-      {m.items && m.items.length > 0 && (
-        <section>
-          <h3 className="pb-1 text-[13px] font-medium text-[#5A6B85]">Artículos</h3>
-          {m.items.map((i, k) => (
-            <div key={k} className="flex items-baseline gap-3 py-2">
+      {/* Lo principal: los artículos del movimiento o, si no tiene, su descripción completa. */}
+      {items ? (
+        <section className="rounded-2xl bg-[#F4F7FB] px-4 py-1">
+          {m.items!.map((i, k) => (
+            <div key={k} className="flex items-baseline gap-3 py-2.5 border-b border-[#E3E9F4] last:border-0">
               <span className="flex-1 min-w-0 leading-tight">
-                <span className="block text-[15px] truncate"><span className="text-[#8A97AB] tabular-nums">{i.cantidad}× </span>{i.nombre}</span>
+                <span className="block text-[15.5px] font-semibold break-words"><span className="text-[#8A97AB] tabular-nums font-medium">{i.cantidad}× </span>{i.nombre}</span>
                 {i.precioUnitario !== undefined && <span className="block text-[12.5px] text-[#8A97AB]">{q(i.precioUnitario)} c/u</span>}
               </span>
-              {i.subtotal !== undefined && <span className="text-[15px] font-semibold tabular-nums">{q(i.subtotal)}</span>}
+              {i.subtotal !== undefined && <span className="text-[15.5px] font-semibold tabular-nums">{q(i.subtotal)}</span>}
             </div>
           ))}
           {totalItems > 0 && (
-            <div className="flex items-baseline justify-between pt-2 mt-1 border-t border-dashed border-[#DCE3EE]">
+            <div className="flex items-baseline justify-between py-2.5 border-t border-dashed border-[#C5CFDD]">
               <span className="text-[14px] font-semibold text-[#5A6B85]">{m.tipo === 'productos_agregados' ? 'Agregado en este movimiento' : 'Total'}</span>
               <span className="text-[16px] font-bold tabular-nums">{q(totalItems)}</span>
             </div>
           )}
         </section>
-      )}
+      ) : texto ? (
+        <p className="rounded-2xl bg-[#F4F7FB] px-4 py-3.5 text-center text-[16px] font-medium leading-snug break-words">{texto}</p>
+      ) : null}
 
-      <section>
-        <h3 className="pb-1 text-[13px] font-medium text-[#5A6B85]">Datos</h3>
-        {datos.map(([D, t, v]) => (
-          <div key={t} className="flex items-center gap-4 py-2.5">
-            <D className="h-5 w-5 shrink-0 text-[#5A6B85]" strokeWidth={1.75} />
-            <span className="flex-1 min-w-0 leading-tight">
-              <span className="block text-[12.5px] text-[#8A97AB]">{t}</span>
-              <span className="block text-[15px] first-letter:uppercase break-words">{v}</span>
-            </span>
-          </div>
-        ))}
-      </section>
+      {datos.length > 0 && (
+        <dl className={cn('mt-3 grid gap-2', datos.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+          {datos.map(([t, v, sub]) => (
+            <div key={t} className="rounded-xl border border-[#EEF1F6] px-2.5 py-2 min-w-0">
+              <dt className="text-[11.5px] text-[#8A97AB]">{t}</dt>
+              <dd className="text-[13.5px] font-semibold leading-tight break-words">{v}</dd>
+              {sub && <dd className="text-[11.5px] text-[#8A97AB] first-letter:uppercase">{sub}</dd>}
+            </div>
+          ))}
+        </dl>
+      )}
     </PaginaHoja>
   );
 }

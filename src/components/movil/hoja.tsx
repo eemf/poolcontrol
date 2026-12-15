@@ -29,13 +29,14 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
   bloqueada?: boolean;
   /** Encabezado propio en lugar del título (el título queda para lectores de pantalla), p. ej. el menú «Más». */
   encabezado?: React.ReactNode;
-  /** Alto fijo de la hoja en el teléfono (p. ej. '78dvh'); el encabezado queda fijo y el contenido se desplaza. */
+  /** Alto máximo de la hoja en el teléfono (p. ej. '78dvh'): mide lo que ocupe su contenido hasta ese tope, sin espacio en
+   *  blanco; al llegar al tope el encabezado queda fijo y el contenido se desplaza. */
   altoFijo?: string;
   /**
    * Segunda página dentro de la MISMA hoja (navegación tipo iOS): entra deslizándose desde la derecha, la hoja crece
    * y se vuelve con `onAtras` (también con Escape o tocando fuera). Debe incluir su propio DialogTitle.
    */
-  pagina?: { contenido: React.ReactNode; onAtras: () => void; /** 'completo' (casi toda la pantalla, por defecto) o 'contenido' (solo lo que ocupe). */ alto?: 'completo' | 'contenido' };
+  pagina?: { contenido: React.ReactNode; onAtras: () => void; /** 'completo' (hasta casi toda la pantalla, por defecto) o 'contenido'. En ambos mide lo que ocupe, sin espacio en blanco. */ alto?: 'completo' | 'contenido' };
 }) {
   // La página interna también se cierra con el botón atrás del teléfono (vuelve al contenido principal).
   useAtrasCierra(open && !!pagina, () => pagina?.onAtras());
@@ -44,17 +45,20 @@ export function HojaMovil({ open, onOpenChange, icono: Icono, titulo, sub, child
   const volviendo = !pagina && habiaPagina.current;
   React.useEffect(() => { habiaPagina.current = !!pagina; });
 
+  const tope = pagina ? (pagina.alto !== 'contenido' ? '92dvh' : undefined) : altoFijo;
+
   return (
     <Dialog open={open} onOpenChange={(o) => { if (bloqueada) return; if (!o && pagina) { pagina.onAtras(); return; } onOpenChange(o); }}>
       <DialogContent
         disableClose={bloqueada}
         onOpenAutoFocus={(e) => e.preventDefault()}
-        style={{ fontFamily: 'var(--font-texto)', ...(altoFijo && !pagina ? { height: altoFijo } : {}) }}
+        style={{ fontFamily: 'var(--font-texto)', ...(tope ? { '--hoja-tope': tope } as React.CSSProperties : {}) }}
         className={cn(
           fuenteTexto.variable,
           '!bg-white !text-[#14284B] !border-[#DCE3EE] !gap-0 !px-0 !shadow-[0_-8px_30px_rgba(20,40,75,0.18)] antialiased',
           pagina && '!bg-[#F4F7FB] max-md:!pb-0 !flex !flex-col overflow-hidden [&>button:last-child]:hidden',
-          pagina && pagina.alto !== 'contenido' && 'max-md:!h-[92dvh]',
+          // Tope de alto sin altura fija: la hoja mide su contenido. Doble clase para ganarle al tope general del diálogo.
+          tope && 'max-md:[&&]:!max-h-[min(var(--hoja-tope),calc(var(--app-vv-height,100dvh)-1.5rem))]',
           altoFijo && !pagina && '!flex !flex-col max-md:!overflow-hidden',
         )}
       >

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { getAuth, signOut } from 'firebase/auth';
 import { collection, doc, orderBy, query } from 'firebase/firestore';
-import { Check, KeyRound, LogOut, Mic, Moon, Store, Sun, type LucideIcon } from '@/components/movil/iconos';
+import { Check, KeyRound, LayoutDashboard, LogOut, Mic, Moon, Store, Sun, type LucideIcon } from '@/components/movil/iconos';
 import { HojaMovil } from '@/components/movil/hoja';
 import { useCollection, useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { SESION_ACTIVA_KEY } from '@/firebase/provider';
@@ -27,7 +27,7 @@ const EN_BARRA = ['/dashboard/mesas', '/dashboard/ventas', '/dashboard/gestion-t
 
 /**
  * Menú «Más» del teléfono, con el aspecto del de Dist. La Fe 2.0: sin encabezado, títulos de sección pequeños en gris
- * y filas sueltas con icono Lucide gris y texto (sin flechas ni divisiones). Al final, «Cuenta» con el usuario.
+ * y filas sueltas con icono Lucide gris y texto (sin flechas ni divisiones). Al pie, fija, la cuenta del usuario.
  * Mismos permisos y funciones por sucursal que el menú de escritorio.
  */
 export function MenuMovil({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -67,6 +67,7 @@ export function MenuMovil({ open, onOpenChange }: { open: boolean; onOpenChange:
     .map((g) => [g.label, (g.items || []).filter((x) => x.href && puede(x))] as const).filter(([, l]) => l.length > 0);
 
   const cerrar = () => onOpenChange(false);
+  const alMaestro = () => { localStorage.removeItem('selectedSucursalId'); cerrar(); router.push('/admin-success'); };
   const salir = async () => {
     try { sessionStorage.removeItem(SESION_ACTIVA_KEY); await signOut(getAuth()); } finally { cerrar(); router.push('/login'); }
   };
@@ -100,6 +101,30 @@ export function MenuMovil({ open, onOpenChange }: { open: boolean; onOpenChange:
           </div>
         </div>
       }
+      pie={
+        // Cuenta fija al pie: iniciales, nombre y rol en una línea baja, con sucursal, contraseña, modo y cerrar sesión.
+        <div className="flex items-center gap-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <span className="h-8 w-8 shrink-0 rounded-full bg-[#EDF1F7] text-[#14284B] grid place-items-center text-[12px] font-bold">{iniciales}</span>
+          <span className="flex-1 min-w-0 leading-tight">
+            <span className="block text-[14px] font-bold truncate">{nombre}</span>
+            <span className="block text-[12px] text-[#5A6B85] truncate">{[profile?.rol || yo?.rol, sucursal?.nombre].filter(Boolean).join(' · ')}</span>
+          </span>
+          {puedeSaltar && visibles.length > 1 && (
+            <button type="button" aria-label="Cambiar de sucursal" onClick={() => setSucursales(true)} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#E1F3F2] text-[#0B7C77] active:bg-[#CDEBE8]"><Store className="h-4 w-4" /></button>
+          )}
+          {user && (
+            <button type="button" aria-label="Cambiar contraseña" onClick={() => { cerrar(); setClave(true); }} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#F1F4F8] text-[#14284B] active:bg-[#E3E8F0]"><KeyRound className="h-4 w-4" /></button>
+          )}
+          <button type="button" role="switch" aria-checked={tema.oscuro} aria-label={tema.oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => tema.cambiar(!tema.oscuro)}
+            className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#F1F4F8] text-[#14284B] active:bg-[#E3E8F0]">{tema.oscuro ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+          {/* Quien entró desde el Panel Maestro vuelve a él (allí se cierra la sesión); los demás cierran sesión aquí. */}
+          {isAdmin && sucursalId ? (
+            <button type="button" aria-label="Salir al Panel Maestro" onClick={alMaestro} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#E6EEFA] text-[#1E3762] active:bg-[#D5E1F5]"><LayoutDashboard className="h-4 w-4" /></button>
+          ) : (
+            <button type="button" aria-label="Cerrar sesión" onClick={salir} className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-[#FBEAEA] text-[#C0392B] active:bg-[#FBE3E0]"><LogOut className="h-4 w-4" /></button>
+          )}
+        </div>
+      }
       pagina={sucursales ? {
         alto: 'contenido', onAtras: () => setSucursales(false),
         contenido: (
@@ -121,26 +146,9 @@ export function MenuMovil({ open, onOpenChange }: { open: boolean; onOpenChange:
         {sueltos.length > 0 && <><Titulo>General</Titulo>{sueltos.map(fila)}</>}
         {grupos.map(([titulo, l]) => <React.Fragment key={titulo}><Titulo>{titulo}</Titulo>{l.map(fila)}</React.Fragment>)}
 
-        <Titulo>Cuenta</Titulo>
-        <div className="flex items-center gap-3 py-2">
-          <span className="h-10 w-10 shrink-0 rounded-full bg-[#EDF1F7] text-[#14284B] grid place-items-center text-[13px] font-bold">{iniciales}</span>
-          <span className="flex-1 min-w-0 leading-tight">
-            <span className="block text-[15px] font-bold truncate">{nombre}</span>
-            <span className="block text-[13px] text-[#5A6B85] truncate">{[profile?.rol || yo?.rol, sucursal?.nombre].filter(Boolean).join(' · ')}</span>
-          </span>
-          {user && (
-            <button type="button" aria-label="Cambiar contraseña" onClick={() => { cerrar(); setClave(true); }} className="h-10 w-10 shrink-0 rounded-full bg-[#F1F4F8] text-[#14284B] grid place-items-center active:bg-[#E3E8F0]"><KeyRound className="h-[18px] w-[18px]" /></button>
-          )}
-          <button type="button" role="switch" aria-checked={tema.oscuro} aria-label={tema.oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => tema.cambiar(!tema.oscuro)}
-            className="h-10 w-10 shrink-0 rounded-full bg-[#F1F4F8] text-[#14284B] grid place-items-center active:bg-[#E3E8F0]">{tema.oscuro ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}</button>
-          <button type="button" aria-label="Cerrar sesión" onClick={salir} className="h-10 w-10 shrink-0 rounded-full bg-[#FBEAEA] text-[#C0392B] grid place-items-center active:bg-[#FBE3E0]"><LogOut className="h-[18px] w-[18px]" /></button>
-        </div>
+        {sucursalId && sucursal?.features?.asistenteVoz !== false && <Titulo>Sesión</Titulo>}
         {sucursalId && sucursal?.features?.asistenteVoz !== false && (
           <Fila icono={Mic} texto="Asistente de voz" onClick={() => { cerrar(); window.dispatchEvent(new Event('abrir-asistente-voz')); }} />
-        )}
-        {puedeSaltar && visibles.length > 1 && <Fila icono={Store} texto="Cambiar de sucursal" onClick={() => setSucursales(true)} />}
-        {isAdmin && sucursalId && (
-          <Fila icono={LogOut} texto="Salir al Panel Maestro" onClick={() => { localStorage.removeItem('selectedSucursalId'); cerrar(); router.push('/admin-success'); }} />
         )}
       </div>
     </HojaMovil>

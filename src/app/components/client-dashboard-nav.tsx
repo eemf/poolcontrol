@@ -122,6 +122,9 @@ export const navItems: NavItemType[] = [
     iconColor: 'text-violet-400',
     items: [
       { href: '/dashboard/pruebas/barra-caja-movil', label: 'Barra Caja Móvil', icon: Smartphone, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/cuentas-ventas-movil', label: 'Cuentas Ventas Móvil', icon: ShoppingCart, iconColor: 'text-cyan-400' },
+      { href: '/dashboard/pruebas/cuentas-cliente-movil', label: 'Cuentas y Cliente Móvil', icon: Contact, iconColor: 'text-amber-400' },
+      { href: '/dashboard/pruebas/movimientos-movil', label: 'Movimientos Móvil', icon: History, iconColor: 'text-violet-400' },
     ]
   },
 ];

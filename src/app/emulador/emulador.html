@@ -178,7 +178,7 @@ const DEVICES = [
   { id: "ipadmini", name: "iPad mini", w: 744, h: 1133, top: 24, bot: 20, bz: 18, rad: 36, notch: "none", tab: true },
   { id: "tabs", name: "Galaxy Tab S10", w: 800, h: 1280, top: 28, bot: 22, bz: 22, rad: 28, notch: "none", tab: true, os: "android" },
 ];
-const PAGES = [["/dashboard", "Inicio"], ["/dashboard/mesas", "Sala"], ["/dashboard/ventas", "Ventas"], ["/dashboard/gestion-tragamonedas", "Tragamonedas"], ["/dashboard/pruebas/barra-caja-movil", "Barra caja móvil"]];
+const PAGES = [["/dashboard", "Inicio"], ["/dashboard/mesas", "Sala"], ["/dashboard/ventas", "Ventas"], ["/dashboard/gestion-tragamonedas", "Tragamonedas"], ["/dashboard/pruebas/barra-caja-movil", "Barra caja móvil"], ["/dashboard/pruebas/cuentas-ventas-movil", "Cuentas ventas móvil"]];
 const INICIO = "/dashboard", url = p => p || INICIO, ruta = f => { try { const l = f.contentWindow.location; return l.origin === location.origin ? l.pathname + l.search : null; } catch (e) { return null; } };
 const st = { vista: "movil", dev: DEVICES[0], modo: "nav", nav: "botones", orient: "portrait", theme: "dark", pal: "grafito", lpal: "marino", page: INICIO };
 try { Object.assign(st, JSON.parse(localStorage.getItem("pool-emu") || "{}"), { dev: DEVICES.find(d => d.id === JSON.parse(localStorage.getItem("pool-emu") || "{}").devId) || DEVICES[0] }); } catch (e) {}
