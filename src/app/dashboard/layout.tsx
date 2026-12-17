@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/sidebar"
 import DashboardNav from "@/app/components/dashboard-nav"
 import { useUser, useMemoFirebase, useDoc } from '@/firebase'
-import { SESION_ACTIVA_KEY } from '@/firebase/provider'
+import { olvidarSesion } from '@/firebase/provider'
 import { Loader2, AlertTriangle, CalendarX, ShieldAlert, CloudOff, RefreshCw, LogOut } from 'lucide-react'
 import { doc } from 'firebase/firestore'
 import { signOut } from 'firebase/auth'
@@ -68,7 +68,7 @@ export default function LayoutDashboard({
   const handleLogout = async () => {
     try {
       if (typeof window !== 'undefined') {
-        sessionStorage.removeItem(SESION_ACTIVA_KEY);
+        olvidarSesion();
       }
       await signOut(auth);
       router.push('/login');

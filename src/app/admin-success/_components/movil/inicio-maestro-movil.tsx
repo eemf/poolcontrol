@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { q } from '@/components/movil/filas';
 import { BotonIcono } from '@/components/movil/lupa';
 import { useTemaMovil } from '@/hooks/use-tema-movil';
-import { SESION_ACTIVA_KEY } from '@/firebase/provider';
+import { olvidarSesion } from '@/firebase/provider';
 import { RaizMaestro, BarraTitulo } from './comun-maestro';
 import type { useDashboardMaestro, SucursalMetricaItem } from '../../_hooks/use-dashboard-maestro';
 
@@ -61,7 +61,7 @@ export function InicioMaestroMovil({ m }: { m: M }) {
   const router = useRouter();
   const tema = useTemaMovil();
   const salir = async () => {
-    try { sessionStorage.removeItem(SESION_ACTIVA_KEY); await signOut(getAuth()); } finally { router.push('/login'); }
+    try { olvidarSesion(); await signOut(getAuth()); } finally { router.push('/login'); }
   };
   const ir = () => router.push('/admin-success/suscripciones');
   const atencion = m.detalle.filter((d) => !d.activa || (d.diasRestantes !== null && d.diasRestantes <= 5));

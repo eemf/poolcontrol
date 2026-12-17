@@ -4,9 +4,9 @@
 import { PantallaCarga } from '@/components/movil/esqueleto';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from 'firebase/auth'
+import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence, browserLocalPersistence } from 'firebase/auth'
 import { useFirebase, useUser } from '@/firebase'
-import { SESION_ACTIVA_KEY } from '@/firebase/provider'
+import { SESION_ACTIVA_KEY, RECORDAR_SESION_KEY } from '@/firebase/provider'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -38,6 +38,7 @@ const loginSchema = z.object({
   email: z.string().trim().email({ message: "Introduce un correo electrónico válido." }),
   // Sin espacios sobrantes: los teclados del teléfono a veces añaden uno al inicio o al final.
   password: z.string().trim().min(1, { message: "La contraseña es obligatoria." }),
+  recordar: z.boolean(),
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
@@ -57,6 +58,7 @@ export default function LoginPage() {
     defaultValues: {
       email: "",
       password: "",
+      recordar: true,
     },
   })
 
@@ -97,12 +99,15 @@ export default function LoginPage() {
     try {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem(SESION_ACTIVA_KEY, 'true');
+        if (values.recordar) localStorage.setItem(RECORDAR_SESION_KEY, 'true');
+        else localStorage.removeItem(RECORDAR_SESION_KEY);
       }
-      await setPersistence(auth, browserSessionPersistence);
+      await setPersistence(auth, values.recordar ? browserLocalPersistence : browserSessionPersistence);
       await signInWithEmailAndPassword(auth, values.email, values.password);
     } catch (error: any) {
       if (typeof window !== 'undefined') {
         sessionStorage.removeItem(SESION_ACTIVA_KEY);
+        localStorage.removeItem(RECORDAR_SESION_KEY);
       }
       setLoading(false);
       setLoginInitiated(false);
@@ -202,6 +207,10 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
+              <label className="flex items-center gap-2 ml-1 text-xs font-semibold cursor-pointer select-none">
+                <input type="checkbox" disabled={loading} {...form.register('recordar')} className="h-4 w-4 accent-sky-600" />
+                Mantener sesión abierta
+              </label>
             </CardContent>
             <CardFooter className="pt-2 pb-8">
               <Button type="submit" className="w-full rounded-full h-11 font-bold shadow-lg shadow-primary/20" disabled={loading}>

@@ -8,7 +8,7 @@ import { collection, doc, orderBy, query } from 'firebase/firestore';
 import { Check, KeyRound, LayoutDashboard, LogOut, Moon, Store, Sun, type LucideIcon } from '@/components/movil/iconos';
 import { HojaMovil } from '@/components/movil/hoja';
 import { useCollection, useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
-import { SESION_ACTIVA_KEY } from '@/firebase/provider';
+import { olvidarSesion } from '@/firebase/provider';
 import { useSucursal } from '@/hooks/use-sucursal';
 import { useTemaMovil } from '@/hooks/use-tema-movil';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -69,7 +69,7 @@ export function MenuMovil({ open, onOpenChange }: { open: boolean; onOpenChange:
   const cerrar = () => onOpenChange(false);
   const alMaestro = () => { localStorage.removeItem('selectedSucursalId'); cerrar(); router.push('/admin-success'); };
   const salir = async () => {
-    try { sessionStorage.removeItem(SESION_ACTIVA_KEY); await signOut(getAuth()); } finally { cerrar(); router.push('/login'); }
+    try { olvidarSesion(); await signOut(getAuth()); } finally { cerrar(); router.push('/login'); }
   };
   const cambiar = (id: string) => { if (id === sucursalId) return setSucursales(false); localStorage.setItem('selectedSucursalId', id); window.location.reload(); };
 

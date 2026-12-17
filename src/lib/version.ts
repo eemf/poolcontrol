@@ -12,9 +12,22 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 534,
+    build: 536,
     fecha: "2026-12-17",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b536",
+    descripcion: "Nuevo inicio de sesión en el teléfono y opción de mantener la sesión abierta",
+    cambios: [
+      "Inicio de sesión rediseñado: franja de marca con la bola junto al nombre, campos con icono, botón bajo el formulario y versión al pie; sigue el modo claro u oscuro del teléfono",
+      "Casilla «Mantener sesión abierta» (marcada por defecto): la sesión sigue al cerrar la app hasta tocar Cerrar sesión",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 534,
+    fecha: "2026-12-17",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b534",
     descripcion: "Cortesía de todas las cuentas del cliente con un solo PIN",

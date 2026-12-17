@@ -4,13 +4,22 @@ import { aplicarTemaDeUsuario } from '@/hooks/use-tema-movil';
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, getDoc, setDoc, getDocs, collectionGroup, query, where, limit } from 'firebase/firestore';
-import { Auth, User, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from 'firebase/auth';
+import { Auth, User, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, browserLocalPersistence } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 import type { UserAuthLookup } from '@/lib/tipos';
 import { registrarCacheUsuario } from '@/lib/firebase/servicios/auditoria';
 
 // Clave para identificar sesiones activas dentro de la ventana del navegador
 export const SESION_ACTIVA_KEY = 'pool_control_session_activa';
+/** «Mantener sesión abierta»: la sesión sobrevive a cerrar la app o el navegador hasta que el usuario sale. */
+export const RECORDAR_SESION_KEY = 'pool_control_recordar_sesion';
+const recordarSesion = () => typeof window !== 'undefined' && localStorage.getItem(RECORDAR_SESION_KEY) === 'true';
+/** Al cerrar sesión: olvida la marca de esta ventana y la de mantener abierta. */
+export function olvidarSesion() {
+  if (typeof window === 'undefined') return;
+  sessionStorage.removeItem(SESION_ACTIVA_KEY);
+  localStorage.removeItem(RECORDAR_SESION_KEY);
+}
 
 // Internal state for user authentication
 interface UserAuthState {
@@ -88,8 +97,8 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       return;
     }
 
-    // Asegurar que la persistencia de autenticación esté vinculada a la sesión actual del navegador
-    setPersistence(auth, browserSessionPersistence).catch((err) => {
+    // Sesión ligada a la ventana, salvo que el usuario eligiera mantenerla abierta.
+    setPersistence(auth, recordarSesion() ? browserLocalPersistence : browserSessionPersistence).catch((err) => {
       console.warn("FirebaseProvider: no se pudo fijar persistencia de sesión", err);
     });
 
@@ -98,7 +107,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       async (firebaseUser) => { // Auth state determined
         if (firebaseUser) {
             // Verificar si el usuario proviene de una sesión activa iniciada en esta ventana del navegador
-            const tieneSesionValida = typeof window !== 'undefined' && sessionStorage.getItem(SESION_ACTIVA_KEY) === 'true';
+            const tieneSesionValida = recordarSesion() || (typeof window !== 'undefined' && sessionStorage.getItem(SESION_ACTIVA_KEY) === 'true');
 
             if (!tieneSesionValida) {
                 // El navegador se abrió de nuevo o no hay sesión en esta ventana: limpiar token residual

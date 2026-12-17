@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { LogOut, Moon, Sun, Monitor } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
-import { SESION_ACTIVA_KEY } from "@/firebase/provider"
+import { olvidarSesion } from "@/firebase/provider"
 import { useUser } from "@/firebase"
 import { useTheme } from "next-themes"
 
@@ -33,7 +33,7 @@ export function UserNav() {
 
   const handleLogout = async () => {
     if (typeof window !== 'undefined') {
-      sessionStorage.removeItem(SESION_ACTIVA_KEY)
+      olvidarSesion()
     }
     await signOut(auth)
     router.push('/login')
