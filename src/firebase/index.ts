@@ -3,7 +3,7 @@
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, type Firestore } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -32,11 +32,28 @@ export function initializeFirebase() {
   return getSdks(getApp());
 }
 
+// Caché local en el navegador: al abrir la app se muestra al instante lo ya guardado y luego llega lo del servidor.
+// Las transacciones (ventas, pagos, cuadres) siempre leen del servidor. Se inicializa una sola vez.
+let firestoreConCache: Firestore | null = null;
+function obtenerFirestore(firebaseApp: FirebaseApp): Firestore {
+  if (typeof window === 'undefined') return getFirestore(firebaseApp);
+  if (firestoreConCache) return firestoreConCache;
+  try {
+    firestoreConCache = initializeFirestore(firebaseApp, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    // Ya inicializado (recarga en caliente) o sin IndexedDB: se usa la instancia existente.
+    firestoreConCache = getFirestore(firebaseApp);
+  }
+  return firestoreConCache;
+}
+
 export function getSdks(firebaseApp: FirebaseApp) {
   return {
     firebaseApp,
     auth: getAuth(firebaseApp),
-    firestore: getFirestore(firebaseApp)
+    firestore: obtenerFirestore(firebaseApp)
   };
 }
 

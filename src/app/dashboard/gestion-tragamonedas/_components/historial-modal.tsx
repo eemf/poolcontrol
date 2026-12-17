@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, where } from 'firebase/firestore';
+import { collection, query, orderBy, where, limit } from 'firebase/firestore';
 import type { HistorialTragamonedas as HistorialTipo } from '@/lib/tipos';
 import { toDate } from '@/lib/firebase/servicios/utils';
 import {
@@ -54,6 +54,8 @@ export function HistorialModal({
   const [busqueda, setBusqueda] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  // «Todos los registros» se descarga de 50 en 50 con «Cargar más».
+  const [limiteTodo, setLimiteTodo] = useState(50);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const listContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -65,6 +67,7 @@ export function HistorialModal({
       setRangoVista('actual');
       setBusqueda('');
       setCurrentPage(1);
+      setLimiteTodo(50);
     }
   }, [isOpen, maquinaId]);
 
@@ -93,8 +96,8 @@ export function HistorialModal({
       firestore,
       `sucursales/${sucursalId}/tragamonedas/${maquinaId}/historial`
     );
-    return query(historialCollectionRef, orderBy('fecha', 'desc'));
-  }, [firestore, maquinaId, isOpen, sucursalId, rangoVista]);
+    return query(historialCollectionRef, orderBy('fecha', 'desc'), limit(limiteTodo));
+  }, [firestore, maquinaId, isOpen, sucursalId, rangoVista, limiteTodo]);
 
   const { data: datosTurnoActual, isLoading: cargandoTurnoActual } =
     useCollection<HistorialTipo>(turnoActualQuery);
@@ -448,6 +451,12 @@ export function HistorialModal({
               itemLabel="registros"
             />
           </div>
+        )}
+        {mostrarTodo && (datosTodosRegistros?.length ?? 0) >= limiteTodo && (
+          <Button type="button" variant="outline" onClick={() => setLimiteTodo((l) => l + 50)}
+            className="h-8 rounded-full self-center shrink-0 bg-[#252526] border-[#2e2e2e] hover:bg-[#313131] text-sky-400 text-xs">
+            Cargar 50 registros más
+          </Button>
         )}
 
         {/* Pie de Modal Estándar */}

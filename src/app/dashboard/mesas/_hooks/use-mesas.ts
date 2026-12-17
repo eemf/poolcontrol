@@ -317,7 +317,12 @@ export function useMesas() {
           nuevosCostos[mesa.id] = calcularCostoLocal(segundos, tarifa as Tarifa, mesa.numControles || 0);
         }
       });
-      setCostos(nuevosCostos);
+      // Solo se redibuja Mesas cuando algún costo cambió de verdad, no en cada segundo.
+      setCostos((prev) => {
+        const k = Object.keys(nuevosCostos);
+        const igual = k.length === Object.keys(prev).length && k.every((id) => prev[id] === nuevosCostos[id]);
+        return igual ? prev : nuevosCostos;
+      });
     };
     calcular();
     const interval = setInterval(calcular, 1000);

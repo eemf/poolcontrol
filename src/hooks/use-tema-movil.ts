@@ -12,8 +12,12 @@ export const CLAVE_TEMA_MOVIL = 'poolcontrol_tema_movil';
 const EVENTO = 'tema-movil';
 const claveUsuario = (uid: string) => `${CLAVE_TEMA_MOVIL}:${uid}`;
 
+// Color de las barras de Android (estado y navegación) en la app instalada: azul en claro, el fondo en oscuro.
+export const colorBarras = (oscuro: boolean) => (oscuro ? '#121212' : '#14284B');
+
 function poner(oscuro: boolean) {
   document.documentElement.classList.toggle('movil-oscuro', oscuro);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', colorBarras(oscuro)));
   window.dispatchEvent(new Event(EVENTO));
 }
 

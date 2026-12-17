@@ -10,11 +10,11 @@ import { CIFRA, fuenteTexto, TITULO } from '@/components/movil/fuentes';
 import { Vacio } from '@/components/movil/vacio';
 import { HojaMovil } from '@/components/movil/hoja';
 import { FilaMonto, q } from '@/components/movil/filas';
+import { CAMPO } from '@/components/movil/campos';
 import { FilaPlana } from '@/components/movil/monto-grande';
 import { Opciones } from '@/app/dashboard/control-pagos/_components/movil/comun-pagos';
 import { HojaHistorialMensual } from '../historial/_components/historial-mensual-movil';
 import type { useCuadreMensual } from '../_hooks/use-cuadre-mensual';
-import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type M = ReturnType<typeof useCuadreMensual>;
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
@@ -94,18 +94,25 @@ export function CuadreMensualMovil({ m }: { m: M }) {
 
           <section className="mt-6">
             <h2 className="text-[13px] font-semibold text-[#5A6B85] px-1 mb-1.5">Liquidar</h2>
-            <div className="rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden">
-              <FilaMonto etiqueta="Monto a liquidar" valor={typeof m.balanceALiquidar === 'number' ? Math.round(m.balanceALiquidar * 100) / 100 : m.balanceALiquidar} onCambio={m.setBalanceALiquidar} />
-              {cuentas.length > 1 && (['origen', 'destino'] as const).map((k) => (
+            {/* Campos de formulario en píldora: etiqueta arriba de cada uno. */}
+            <div className="space-y-3">
+              <FilaMonto pildora etiqueta="Monto a liquidar" valor={typeof m.balanceALiquidar === 'number' ? Math.round(m.balanceALiquidar * 100) / 100 : m.balanceALiquidar} onCambio={m.setBalanceALiquidar} />
+              <label className="block">
+                <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nota</span>
+                <input value={m.observaciones} onChange={(e) => m.setObservaciones(e.target.value)} placeholder="Opcional" className={CAMPO} />
+              </label>
+            </div>
+            {cuentas.length > 1 && (
+              <div className="mt-3 rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden">
+                {(['origen', 'destino'] as const).map((k) => (
                 <button key={k} type="button" onClick={() => setCuenta(k)} className="w-full flex items-center gap-3 px-4 min-h-[50px] text-[15px] text-left active:bg-[#E9EEF5]">
                   <span className="flex-1 font-semibold">{k === 'origen' ? 'Sale de' : 'Va a'}</span>
                   <span className="text-[#5A6B85] truncate">{nombreCuenta(k === 'origen' ? m.cuentaOrigenId : m.cuentaDestinoId)}</span>
                   <ChevronRight className="h-5 w-5 text-[#B7C1D1] shrink-0" />
                 </button>
-              ))}
-            </div>
-            <textarea value={m.observaciones} onChange={(e) => m.setObservaciones(e.target.value)} rows={2} placeholder="Nota (opcional)"
-              className={cn(CAMPO_LARGO, 'mt-2')} />
+                ))}
+              </div>
+            )}
           </section>
 
           <button type="button" disabled={!n || m.isProcessing || !m.cuentaOrigenId} onClick={() => m.setIsConfirmOpen(true)}

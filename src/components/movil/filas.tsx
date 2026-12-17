@@ -23,20 +23,22 @@ export function FilaDato({ etiqueta, valor, clase }: { etiqueta: string; valor: 
   );
 }
 
-/** Fila para escribir un monto: teclado decimal, lo escrito reemplaza al tocarla, acepta coma o punto. */
-export function FilaMonto({ etiqueta, valor, onCambio, autoFocus, onListo }: {
-  etiqueta: string; valor: number | ''; onCambio: (v: number | '') => void; autoFocus?: boolean; onListo?: () => void;
+/**
+ * Fila para escribir un monto: teclado decimal, lo escrito reemplaza al tocarla, acepta coma o punto.
+ * Con `pildora` se dibuja como campo de formulario: etiqueta arriba y campo redondeado con la Q delante.
+ */
+export function FilaMonto({ etiqueta, valor, onCambio, autoFocus, onListo, pildora }: {
+  etiqueta: string; valor: number | ''; onCambio: (v: number | '') => void; autoFocus?: boolean; onListo?: () => void; pildora?: boolean;
 }) {
-  const [texto, setTexto] = useState(valor === '' ? '' : String(valor));
+  // Los montos se muestran siempre con dos decimales (0.00); mientras se escribe se respeta lo tecleado.
+  const fmt = (v: number | '') => (v === '' ? '' : v.toFixed(2));
+  const [texto, setTexto] = useState(fmt(valor));
   // Si el valor cambia desde fuera (p. ej. al tocar un precio sugerido), el campo lo muestra.
   useEffect(() => {
     const actual = texto === '' || texto === '.' ? '' : Number(texto);
-    if (actual !== valor) setTexto(valor === '' ? '' : String(valor));
+    if (actual !== valor) setTexto(fmt(valor));
   }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <label className={cn(FILA, 'focus-within:bg-[#F2FAF9]')}>
-      <span className="flex-1 font-semibold">{etiqueta}</span>
-      <span className="font-semibold text-[#8A97AB]">Q</span>
+  const campo = (
       <input
         type="text"
         inputMode="decimal"
@@ -50,10 +52,27 @@ export function FilaMonto({ etiqueta, valor, onCambio, autoFocus, onListo }: {
           setTexto(t);
           onCambio(t === '' || t === '.' ? '' : Number(t));
         }}
+        onBlur={() => setTexto(texto === '' || texto === '.' ? '' : Number(texto).toFixed(2))}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onListo?.(); } }}
-        style={{ width: `${(texto.length || 4) + 0.3}ch` }}
-        className="max-w-[9rem] bg-transparent text-right text-[17px] font-bold tabular-nums text-[#14284B] outline-none placeholder:text-[#C5CFDD]"
+        style={pildora ? undefined : { width: `${(texto.length || 4) + 0.3}ch` }}
+        className={cn('bg-transparent font-bold tabular-nums text-[#14284B] outline-none placeholder:text-[#C5CFDD]',
+          pildora ? 'flex-1 min-w-0 text-[16px]' : 'max-w-[9rem] text-right text-[17px]')}
       />
+  );
+  if (pildora) return (
+    <label className="block">
+      <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">{etiqueta}</span>
+      <span className="h-12 rounded-full bg-[#F4F7FB] ring-inset focus-within:ring-2 focus-within:ring-[#0B7C77] flex items-center gap-2 px-4">
+        <span className="font-semibold text-[#8A97AB]">Q</span>
+        {campo}
+      </span>
+    </label>
+  );
+  return (
+    <label className={cn(FILA, 'focus-within:bg-[#F2FAF9]')}>
+      <span className="flex-1 font-semibold">{etiqueta}</span>
+      <span className="font-semibold text-[#8A97AB]">Q</span>
+      {campo}
     </label>
   );
 }

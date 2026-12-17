@@ -137,21 +137,17 @@ export function useHistorialVentas() {
     let isMounted = true;
     const fetchMissing = async () => {
       const newVentas = new Map(ventasExtras);
-      for (let i = 0; i < missingIds.length; i += 10) {
-        const batch = missingIds.slice(i, i + 10);
+      // Las tandas de 10 se piden todas a la vez, no una tras otra.
+      const tandas: string[][] = [];
+      for (let i = 0; i < missingIds.length; i += 10) tandas.push(missingIds.slice(i, i + 10));
+      await Promise.all(tandas.map(async (batch) => {
         try {
-          const q = query(
-            collection(firestore, `sucursales/${sucursalId}/ventas`),
-            where('__name__', 'in', batch)
-          );
-          const snap = await getDocs(q);
-          snap.docs.forEach((d) => {
-            newVentas.set(d.id, { id: d.id, ...d.data() } as Venta);
-          });
+          const snap = await getDocs(query(collection(firestore, `sucursales/${sucursalId}/ventas`), where('__name__', 'in', batch)));
+          snap.docs.forEach((d) => newVentas.set(d.id, { id: d.id, ...d.data() } as Venta));
         } catch (err) {
           console.error('Error al recuperar ventas históricas para el detalle de cobros:', err);
         }
-      }
+      }));
       if (isMounted) {
         setVentasExtras(newVentas);
       }

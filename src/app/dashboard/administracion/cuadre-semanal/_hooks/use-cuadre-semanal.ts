@@ -60,15 +60,28 @@ export function useCuadreSemanal() {
     if (!firestore || !sucursalId) return null;
     return query(
       collection(firestore, 'traslados'),
-      where('sucursalOrigenId', '==', sucursalId)
+      where('sucursalOrigenId', '==', sucursalId),
+      // Solo los que faltan liquidar (todos guardan este estado desde que existe el módulo).
+      where('estadoLiquidacion', '==', 'pendiente')
     );
   }, [firestore, sucursalId, refreshKey]);
 
-  const trasladosCuentasQuery = useMemoFirebase(() => {
+  // Traslados de cuentas: solo los pendientes de esta sucursal, uno para ingresos (origen) y otro para egresos (destino).
+  const trasladosCuentasIngresoQuery = useMemoFirebase(() => {
     if (!firestore || !sucursalId) return null;
     return query(
       collection(firestore, 'traslados_cuentas'),
-      where('sucursalesIds', 'array-contains', sucursalId)
+      where('sucursalesIds', 'array-contains', sucursalId),
+      where('estadoIngresoOrigen', '==', 'pendiente')
+    );
+  }, [firestore, sucursalId, refreshKey]);
+
+  const trasladosCuentasEgresoQuery = useMemoFirebase(() => {
+    if (!firestore || !sucursalId) return null;
+    return query(
+      collection(firestore, 'traslados_cuentas'),
+      where('sucursalesIds', 'array-contains', sucursalId),
+      where('estadoEgresoDestino', '==', 'pendiente')
     );
   }, [firestore, sucursalId, refreshKey]);
 
@@ -92,7 +105,9 @@ export function useCuadreSemanal() {
   const { data: ingresosTarjetaData, isLoading: isLoadingTarjeta } = useCollection<CierreCajaConId>(ingresosTarjetaQuery);
   const { data: ingresosTragamonedasData, isLoading: isLoadingTragamonedas } = useCollection<CuadreTragamonedasConId>(ingresosTragamonedasQuery);
   const { data: rawTraslados, isLoading: isLoadingTraslados } = useCollection<TrasladoInterSucursal>(trasladosCobroQuery);
-  const { data: rawTrasladosCuentas, isLoading: isLoadingTrasladosCuentas } = useCollection<TrasladoCuentaInterSucursal>(trasladosCuentasQuery);
+  const { data: rawCuentasIngreso, isLoading: isLoadingCuentasIngreso } = useCollection<TrasladoCuentaInterSucursal>(trasladosCuentasIngresoQuery);
+  const { data: rawCuentasEgreso, isLoading: isLoadingCuentasEgreso } = useCollection<TrasladoCuentaInterSucursal>(trasladosCuentasEgresoQuery);
+  const isLoadingTrasladosCuentas = isLoadingCuentasIngreso || isLoadingCuentasEgreso;
   const { data: comprasData, isLoading: isLoadingCompras } = useCollection<Compra>(comprasQuery);
   const { data: gastosData, isLoading: isLoadingGastos } = useCollection<GastoType>(gastosQuery);
   const { data: cuentas, isLoading: isLoadingCuentas } = useCollection<Cuenta>(cuentasQuery);
@@ -114,24 +129,24 @@ export function useCuadreSemanal() {
   }, [rawTraslados]);
 
   const ingresosTrasladosCuentasPendientes = useMemo(() => {
-    if (!rawTrasladosCuentas || !sucursalId) return [];
-    return rawTrasladosCuentas.filter(
+    if (!rawCuentasIngreso || !sucursalId) return [];
+    return rawCuentasIngreso.filter(
       (t) =>
         t.sucursalOrigenId === sucursalId &&
         t.estadoIngresoOrigen === 'pendiente' &&
         (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoIngresoOrigen || 0) > 0.01
     );
-  }, [rawTrasladosCuentas, sucursalId]);
+  }, [rawCuentasIngreso, sucursalId]);
 
   const egresosTrasladosCuentasPendientes = useMemo(() => {
-    if (!rawTrasladosCuentas || !sucursalId) return [];
-    return rawTrasladosCuentas.filter(
+    if (!rawCuentasEgreso || !sucursalId) return [];
+    return rawCuentasEgreso.filter(
       (t) =>
         t.sucursalDestinoId === sucursalId &&
         t.estadoEgresoDestino === 'pendiente' &&
         (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoEgresoDestino || 0) > 0.01
     );
-  }, [rawTrasladosCuentas, sucursalId]);
+  }, [rawCuentasEgreso, sucursalId]);
 
   const ingresosFisicosPendientes = useMemo(() => {
     const ef = ingresosEfectivoPendientes.map(i => ({ ...i, tipoItem: 'caja' as const }));

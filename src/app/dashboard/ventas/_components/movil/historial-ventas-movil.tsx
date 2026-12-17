@@ -28,11 +28,16 @@ const estado = (v: VentaAgrupada): [string, string] =>
 
 /**
  * Historial de ventas del teléfono: Turno actual / Todas, lupa y las ventas cobradas en filas; un toque abre la venta
- * con sus productos y todos sus pagos. Usa el hook del escritorio y se monta la primera vez que se abre.
+ * con sus productos y todos sus pagos. Usa el hook del escritorio; solo está montado mientras la hoja está abierta.
  */
 export function HojaHistorialVentas({ open, onOpenChange, desdeUrl }: { open: boolean; onOpenChange: (o: boolean) => void; /** Abre la venta de `?ventaId=` (página /historial-ventas). */ desdeUrl?: boolean }) {
   const [usada, setUsada] = useState(open);
-  useEffect(() => { if (open) setUsada(true); }, [open]);
+  // Al cerrar se desmonta tras la animación: deja de escuchar pagos y ventas mientras está cerrado.
+  useEffect(() => {
+    if (open) { setUsada(true); return; }
+    const t = setTimeout(() => setUsada(false), 400);
+    return () => clearTimeout(t);
+  }, [open]);
   return usada ? <Historial open={open} onOpenChange={onOpenChange} desdeUrl={desdeUrl} /> : null;
 }
 

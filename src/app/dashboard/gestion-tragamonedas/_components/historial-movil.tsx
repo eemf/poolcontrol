@@ -4,7 +4,7 @@ import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Vacio } from '@/components/movil/vacio';
 import { Award, History, Landmark, MinusCircle, Search, Trophy, Undo2, X } from '@/components/movil/iconos';
-import { collection, orderBy, query, where } from 'firebase/firestore';
+import { collection, limit, orderBy, query, where } from 'firebase/firestore';
 import { format, isToday, isYesterday } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
@@ -22,7 +22,7 @@ const TIPOS = {
   base: { texto: 'Carga de base', icono: Landmark, color: '', signo: '' },
   extraccion: { texto: 'Extracción', icono: MinusCircle, color: 'text-[#1F8A4C]', signo: '+' },
 } as const;
-const PASO = 30;
+const PASO = 50;
 const dia = (d: Date) => (isToday(d) ? 'Hoy' : isYesterday(d) ? 'Ayer' : format(d, "EEEE d 'de' MMMM", { locale: es }).replace(/^./, (c) => c.toUpperCase()));
 
 /**
@@ -41,21 +41,24 @@ export function HistorialMovil({ maquinaId, maquinaNombre, abierto, onCerrar, su
   const todo = rango === 'Todo';
 
   useEffect(() => { if (abierto) { setRango('Este período'); setBusqueda(''); setLimite(PASO); } }, [abierto, maquinaId]);
-  useEffect(() => setLimite(PASO), [rango, busqueda]);
+  useEffect(() => setLimite(PASO), [rango]);
 
   const consulta = useMemoFirebase(() => {
     if (!firestore || !abierto || !sucursalId || !maquinaId) return null;
     const ref = collection(firestore, `sucursales/${sucursalId}/tragamonedas/${maquinaId}/historial`);
-    return todo ? query(ref, orderBy('fecha', 'desc')) : query(ref, where('fecha', '>=', fechaInicioPeriodo || new Date(0)), orderBy('fecha', 'desc'));
-  }, [firestore, abierto, sucursalId, maquinaId, todo, fechaInicioPeriodo]);
+    // «Todo» se pide de 50 en 50 (uno extra para saber si hay más); «Ver más» trae la siguiente tanda.
+    return todo ? query(ref, orderBy('fecha', 'desc'), limit(limite + 1)) : query(ref, where('fecha', '>=', fechaInicioPeriodo || new Date(0)), orderBy('fecha', 'desc'));
+  }, [firestore, abierto, sucursalId, maquinaId, todo, fechaInicioPeriodo, limite]);
   const { data, isLoading } = useCollection<HistorialTragamonedas>(consulta);
 
   const filtrados = useMemo(() => {
     const t = busqueda.trim().toLowerCase();
-    return (data ?? [])
+    // En «Todo» el registro extra solo indica que hay más: no entra en la lista ni en los totales.
+    return (todo ? (data ?? []).slice(0, limite) : data ?? [])
       .filter((i) => !t || i.descripcion?.toLowerCase().includes(t) || TIPOS[i.tipo]?.texto.toLowerCase().includes(t) || String(i.monto).includes(t))
       .sort((a, b) => toDate(b.fecha).getTime() - toDate(a.fecha).getTime());
-  }, [data, busqueda]);
+  }, [data, busqueda, todo, limite]);
+  const hayMas = todo ? (data?.length ?? 0) > limite : filtrados.length > limite;
 
   const resumen = useMemo(() => {
     const r = { premios: 0, base: 0, extraccion: 0 };
@@ -137,9 +140,9 @@ export function HistorialMovil({ maquinaId, maquinaNombre, abierto, onCerrar, su
           </>
         )}
 
-        {filtrados.length > limite && (
+        {hayMas && (
           <button type="button" onClick={() => setLimite((l) => l + PASO)} className="w-full h-11 rounded-full bg-[#F1F4F8] text-[14px] font-semibold text-[#0B7C77] active:bg-[#E3E8F0]">
-            Ver {Math.min(PASO, filtrados.length - limite)} más
+            {todo ? 'Ver más' : `Ver ${Math.min(PASO, filtrados.length - limite)} más`}
           </button>
         )}
       </div>

@@ -10,12 +10,12 @@ import { CIFRA, fuenteTexto, TITULO } from '@/components/movil/fuentes';
 import { Vacio } from '@/components/movil/vacio';
 import { HojaMovil } from '@/components/movil/hoja';
 import { FilaMonto, q } from '@/components/movil/filas';
+import { CAMPO } from '@/components/movil/campos';
 import { FilaPlana } from '@/components/movil/monto-grande';
 import { Opciones } from '@/app/dashboard/control-pagos/_components/movil/comun-pagos';
 import { HojaHistorialSemanal } from '../historial/_components/historial-semanal-movil';
 import { HojaDetalleRegistro } from './detalle-registro-movil';
 import type { useCuadreSemanal } from '../_hooks/use-cuadre-semanal';
-import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type S = ReturnType<typeof useCuadreSemanal>;
 type Tipo = Parameters<S['handleSelect']>[2];
@@ -62,10 +62,16 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
   const Seccion = ({ titulo, items, entra }: { titulo: string; items: Item[]; entra: boolean }) => {
     if (!items.length) return null;
     const todos = items.every((i) => i.marcado);
+    // Total del grupo: sin nada marcado muestra el de todos sus registros; al marcar, solo lo marcado.
+    const sel = items.filter((i) => i.marcado);
+    const total = (sel.length ? sel : items).reduce((t, i) => t + i.monto, 0);
     return (
       <section className="mt-4">
-        <div className="flex items-center justify-between gap-2 border-b border-[#EEF1F6] pb-1.5">
-          <h3 className="min-w-0 text-[13px] font-semibold leading-tight text-[#5A6B85]">{titulo} · {items.length}</h3>
+        <div className="flex items-end justify-between gap-2 border-b border-[#EEF1F6] pb-1.5">
+          <div className="min-w-0 leading-tight">
+            <h3 className="text-[13px] font-semibold text-[#5A6B85]">{titulo} · {sel.length ? `${sel.length} de ${items.length}` : items.length}</h3>
+            <p className={cn('mt-0.5 text-[16px] font-bold tabular-nums', !sel.length ? 'text-[#8A97AB]' : entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(total)}</p>
+          </div>
           <button type="button" onClick={() => items.forEach((i) => (todos ? i.marcado : !i.marcado) && s.handleSelect(i.id, !todos, i.tipo))}
             className="shrink-0 whitespace-nowrap text-[13.5px] font-semibold text-[#0B7C77]">{todos ? 'Quitar todo' : 'Marcar todo'}</button>
         </div>
@@ -131,18 +137,25 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
 
           <section className="mt-6">
             <h2 className="text-[17px] font-bold mb-2">Liquidar</h2>
-            <div className="rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden">
-              <FilaMonto etiqueta="Monto a liquidar" valor={typeof s.balanceALiquidar === 'number' ? Math.round(s.balanceALiquidar * 100) / 100 : s.balanceALiquidar} onCambio={s.setBalanceALiquidar} />
-              {s.cuentas.length > 1 && (['origen', 'destino'] as const).map((k) => (
+            {/* Campos de formulario en píldora: etiqueta arriba de cada uno. */}
+            <div className="space-y-3">
+              <FilaMonto pildora etiqueta="Monto a liquidar" valor={typeof s.balanceALiquidar === 'number' ? Math.round(s.balanceALiquidar * 100) / 100 : s.balanceALiquidar} onCambio={s.setBalanceALiquidar} />
+              <label className="block">
+                <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">Nota</span>
+                <input value={s.observaciones} onChange={(e) => s.setObservaciones(e.target.value)} placeholder="Opcional" className={CAMPO} />
+              </label>
+            </div>
+            {s.cuentas.length > 1 && (
+              <div className="mt-3 rounded-2xl bg-[#F4F7FB] divide-y divide-white overflow-hidden">
+                {(['origen', 'destino'] as const).map((k) => (
                 <button key={k} type="button" onClick={() => setCuenta(k)} className="w-full flex items-center gap-3 px-4 min-h-[50px] text-[15px] text-left active:bg-[#E9EEF5]">
                   <span className="flex-1 font-semibold">{k === 'origen' ? 'Sale de' : 'Va a'}</span>
                   <span className="text-[#5A6B85] truncate">{nombreCuenta(k === 'origen' ? s.cuentaOrigenId : s.cuentaDestinoId)}</span>
                   <ChevronRight className="h-5 w-5 text-[#B7C1D1] shrink-0" />
                 </button>
-              ))}
-            </div>
-            <textarea value={s.observaciones} onChange={(e) => s.setObservaciones(e.target.value)} rows={2} placeholder="Nota (opcional)"
-              className={cn(CAMPO_LARGO, 'mt-2')} />
+                ))}
+              </div>
+            )}
           </section>
 
           <button type="button" disabled={!marcados || s.isProcessing} onClick={() => s.setIsConfirmOpen(true)}
