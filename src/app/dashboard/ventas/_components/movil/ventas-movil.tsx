@@ -72,7 +72,11 @@ export function VentasMovil({ v }: { v: V }) {
       const g = m.get(k) ?? { nombre: x.nombreCliente, cuentas: [] };
       g.cuentas.push(x); m.set(k, g);
     }
-    return [...m.entries()].map(([k, g]) => ({ k, ...g, total: total(g.cuentas) })).sort((p, q2) => q2.total - p.total);
+    return [...m.entries()].map(([k, g]) => {
+      const cred = g.cuentas.filter((x) => x.estado === 'credito');
+      // El total del cliente es solo lo de crédito; si no tiene crédito, se muestra lo abierto.
+      return { k, ...g, nCredito: cred.length, nAbiertas: g.cuentas.length - cred.length, total: cred.length ? total(cred) : total(g.cuentas) };
+    }).sort((p, q2) => (q2.nCredito ? 1 : 0) - (p.nCredito ? 1 : 0) || q2.total - p.total);
   }, [filtradas]);
   const alternar = (k: string) => setAbiertos((p) => { const n = new Set(p); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
@@ -186,16 +190,18 @@ export function VentasMovil({ v }: { v: V }) {
       ) : (
         <div className="-mx-5">
           {buscando && agrupar ? grupos.map((g) => {
-            const abierto = abiertos.has(g.k), todoCredito = g.cuentas.every((x) => x.estado === 'credito');
+            const abierto = abiertos.has(g.k);
             return (
               <div key={g.k} className={cn(abierto && 'bg-[#F7F9FC]')}>
                 <button type="button" onClick={() => alternar(g.k)} aria-expanded={abierto} className="w-full flex items-center gap-4 px-5 py-3 text-left active:bg-[#F4F7FB]">
                   <ChevronRight className={cn('h-5 w-5 shrink-0 text-[#5A6B85] transition-transform', abierto && 'rotate-90')} />
                   <span className="flex-1 min-w-0 leading-tight">
                     <span className="block text-[16px] font-semibold truncate">{g.nombre}</span>
-                    <span className="block text-[13px] text-[#8A97AB] mt-0.5">{g.cuentas.length} {g.cuentas.length === 1 ? 'cuenta' : 'cuentas'}</span>
+                    <span className="block text-[13px] text-[#8A97AB] mt-0.5">
+                      {[g.nCredito && `${g.nCredito} a crédito`, g.nAbiertas && `${g.nAbiertas} ${g.nAbiertas === 1 ? 'abierta' : 'abiertas'}`].filter(Boolean).join(' · ')}
+                    </span>
                   </span>
-                  <span className={cn('text-[16px] font-bold tabular-nums shrink-0', todoCredito && 'text-[#B26A00]')}>{q(g.total)}</span>
+                  <span className={cn('text-[16px] font-bold tabular-nums shrink-0', g.nCredito > 0 && 'text-[#B26A00]')}>{q(g.total)}</span>
                 </button>
                 {abierto && <div className="pl-6">{g.cuentas.map((x) => <FilaCuenta key={x.id} {...filaProps} x={x} />)}</div>}
               </div>

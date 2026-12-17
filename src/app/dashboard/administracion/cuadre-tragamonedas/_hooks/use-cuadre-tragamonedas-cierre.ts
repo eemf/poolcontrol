@@ -3,7 +3,8 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { useFirebase, useCollection, useDoc, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy, doc } from "firebase/firestore"
-import type { Tragamonedas, GeneralesTragamonedas, Generales as GeneralesCaja, Cuenta } from "@/lib/tipos"
+import type { Tragamonedas } from "@/app/dashboard/configuraciones/tragamonedas/_hooks/use-config-tragamonedas"
+import type { GeneralesTragamonedas, Generales as GeneralesCaja, Cuenta } from "@/lib/tipos"
 import { realizarCuadreTragamonedas } from "@/lib/firebase/servicios/cuadre-tragamonedas"
 import { useToast } from "@/hooks/use-toast"
 import { getFullGenerales } from "@/lib/firebase/servicios"
@@ -19,9 +20,9 @@ export function useCuadreTragamonedasCierre() {
   const { sucursalId, isLoading: isLoadingSucursal } = useSucursal()
 
   const [montosManuales, setMontosManuales] = useState<Record<string, number | ''>>({})
-  const [existenciaSiguiente, setExistenciaSiguiente] = useState<number | ''>('')
-  const [efectivoSiguientePeriodo, setEfectivoSiguientePeriodo] = useState<number | ''>('')
-  const [gananciaATrasladar, setGananciaATrasladar] = useState<number | ''>(0)
+  const [existenciaSiguiente, setExistenciaSiguiente] = useState<number | string>('')
+  const [efectivoSiguientePeriodo, setEfectivoSiguientePeriodo] = useState<number | string>('')
+  const [gananciaATrasladar, setGananciaATrasladar] = useState<number | string>(0)
   const [cuentaDestinoId, setCuentaDestinoId] = useState(CUENTAS_DISPONIBLES[0].id)
   const [observaciones, setObservaciones] = useState('')
   const [alertaAbierta, setAlertaAbierta] = useState(false)
@@ -50,7 +51,7 @@ export function useCuadreTragamonedasCierre() {
   )
   const { data: generalesCajaData, isLoading: isLoadingGeneralesCaja } = useDoc<GeneralesCaja>(generalesCajaRef)
 
-  const configuracionGeneral = useMemo(() => getFullGenerales(generalesCajaData), [generalesCajaData])
+  const configuracionGeneral = useMemo(() => getFullGenerales(generalesCajaData ?? undefined), [generalesCajaData])
 
   useEffect(() => {
     if (generalesCajaData && !initializedRef.current) {
@@ -100,9 +101,9 @@ export function useCuadreTragamonedasCierre() {
           id: m.id,
           nombre: m.nombre,
           montoManual: Number(montosManuales[m.id] || 0),
-          base: m.totalBase,
-          deuda: m.totalDeuda,
-          extraccion: m.totalExtraccion,
+          base: m.totalBase ?? 0,
+          deuda: m.totalDeuda ?? 0,
+          extraccion: m.totalExtraccion ?? 0,
         })),
         resumen: {
           totalManual: resumen.totalManual,

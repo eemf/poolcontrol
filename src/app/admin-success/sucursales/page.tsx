@@ -2,7 +2,7 @@
 
 import { PageHeader, SurfaceCard, PillTabs, ModalConfirmacion, BotonVolverArriba } from "@/components/comunes"
 import { Button } from "@/components/ui/button"
-import { Building, PlusCircle, Loader2, ShieldCheck, Trash2, Layers, Volume2, VolumeX } from "lucide-react"
+import { Building, PlusCircle, Loader2, ShieldCheck, Trash2, Layers } from "lucide-react"
 import { useSucursalesAdmin } from "./_hooks/use-sucursales-admin"
 import { ModalSucursal } from "./_components/ModalSucursal"
 import { SucursalCard } from "./_components/SucursalCard"
@@ -20,8 +20,6 @@ export default function PaginaSucursales() {
     conteos,
     searchTerm,
     setSearchTerm,
-    filtroVoz,
-    setFiltroVoz,
     isModalOpen,
     editingSucursal,
     sucursalToDelete,
@@ -34,7 +32,6 @@ export default function PaginaSucursales() {
     handleSubmit,
     handleDeleteSucursal,
     handleLoginAsSucursal,
-    handleToggleVoice,
   } = h;
 
   if (!isMounted) return null;
@@ -61,8 +58,8 @@ export default function PaginaSucursales() {
 
       <SurfaceCard variant="panel" className="p-4 sm:p-5 space-y-4">
         <PillTabs
-          value={filtroVoz}
-          onValueChange={(v) => setFiltroVoz(v as 'todas' | 'con-voz' | 'sin-voz')}
+          value="todas"
+          onValueChange={() => {}}
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
           searchPlaceholder="Buscar sucursal por nombre o dirección..."
@@ -73,21 +70,7 @@ export default function PaginaSucursales() {
               label: 'Todas',
               icon: Layers,
               count: conteos.todas,
-              badgeVariant: filtroVoz === 'todas' ? 'white' : 'slate',
-            },
-            {
-              id: 'con-voz',
-              label: 'Con voz',
-              icon: Volume2,
-              count: conteos.conVoz,
-              badgeVariant: filtroVoz === 'con-voz' ? 'white' : 'emerald',
-            },
-            {
-              id: 'sin-voz',
-              label: 'Sin voz',
-              icon: VolumeX,
-              count: conteos.sinVoz,
-              badgeVariant: filtroVoz === 'sin-voz' ? 'white' : 'amber',
+              badgeVariant: 'white',
             },
           ]}
         />
@@ -114,7 +97,6 @@ export default function PaginaSucursales() {
                 onIngresar={handleLoginAsSucursal}
                 onEditar={handleOpenModal}
                 onEliminar={setSucursalToDelete}
-                onToggleVoice={handleToggleVoice}
               />
             ))}
           </div>
@@ -122,10 +104,10 @@ export default function PaginaSucursales() {
           <div className="flex flex-col items-center justify-center text-center py-12 border border-dashed border-[#2e2e2e] rounded-xl bg-[#252526]/50 px-4">
             <Building className="h-10 w-10 mb-3 text-slate-500" />
             <p className="font-semibold text-base text-slate-200">
-              {searchTerm || filtroVoz !== 'todas' ? 'Sin resultados' : 'No hay sucursales'}
+              {searchTerm ? 'Sin resultados' : 'No hay sucursales'}
             </p>
             <p className="text-xs text-slate-400 mt-1">
-              {searchTerm || filtroVoz !== 'todas'
+              {searchTerm
                 ? 'Prueba ajustando los filtros o el término de búsqueda.'
                 : "Haz clic en 'Añadir Sucursal' para registrar tu primera locación."}
             </p>

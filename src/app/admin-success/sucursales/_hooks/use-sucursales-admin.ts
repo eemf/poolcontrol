@@ -4,11 +4,11 @@ import { useState, useEffect, useMemo, FormEvent } from "react"
 import {
   LayoutGrid, ShoppingCart, Dices, Truck, Scale, Zap, MonitorCheck,
   Boxes, DollarSign, PiggyBank, BookUser, CalendarDays, Calendar,
-  Settings, Contact, Package, Ghost, ShieldCheck, HandCoins, Mic, Eraser, Percent
+  Settings, Contact, Package, Ghost, ShieldCheck, HandCoins, Eraser, Percent
 } from "lucide-react"
 import { useFirebase, useUser, useCollection, useMemoFirebase } from "@/firebase"
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login"
-import { collection, doc, setDoc, deleteDoc, query, orderBy, runTransaction, updateDoc } from "firebase/firestore"
+import { collection, doc, setDoc, deleteDoc, query, orderBy, runTransaction } from "firebase/firestore"
 import { useRouter } from "next/navigation"
 
 export const FEATURE_GROUPS = [
@@ -18,7 +18,6 @@ export const FEATURE_GROUPS = [
       { id: 'mesas', label: 'Control de Mesas', icon: LayoutGrid },
       { id: 'ventas', label: 'Punto de Venta', icon: ShoppingCart },
       { id: 'ventasRapidas', label: 'Ventas Rápidas (Comandos)', icon: Zap },
-      { id: 'asistenteVoz', label: 'Comandos de Voz (Asistente)', icon: Mic },
       { id: 'cierreCaja', label: 'Cierre de Caja', icon: Scale },
       { id: 'compras', label: 'Compras', icon: Truck },
       { id: 'tragamonedas', label: 'Tragamonedas (Operación)', icon: Dices },
@@ -76,7 +75,6 @@ export function useSucursalesAdmin() {
   const [editingSucursal, setEditingSucursal] = useState<SucursalConDocId | null>(null);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [filtroVoz, setFiltroVoz] = useState<'todas' | 'con-voz' | 'sin-voz'>('todas');
   const [loading, setLoading] = useState(false);
 
   const { auth, firestore } = useFirebase();
@@ -204,18 +202,6 @@ export function useSucursalesAdmin() {
     router.push('/dashboard');
   };
 
-  const handleToggleVoice = async (sucursal: SucursalConDocId, enabled: boolean) => {
-    if (!firestore) return;
-    try {
-      const sucursalRef = doc(firestore, 'sucursales', sucursal.docId);
-      await updateDoc(sucursalRef, {
-        'features.asistenteVoz': enabled,
-      });
-    } catch (err) {
-      console.error("Error al actualizar control por voz:", err);
-    }
-  };
-
   const sucursalesConDocId = useMemo((): SucursalConDocId[] => {
     return (sucursales || []).map((s) => ({
       ...s,
@@ -225,23 +211,18 @@ export function useSucursalesAdmin() {
 
   const conteos = useMemo(() => ({
     todas: sucursalesConDocId.length,
-    conVoz: sucursalesConDocId.filter((s) => s.features?.asistenteVoz !== false).length,
-    sinVoz: sucursalesConDocId.filter((s) => s.features?.asistenteVoz === false).length,
   }), [sucursalesConDocId]);
 
   const filteredSucursales = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     return sucursalesConDocId.filter((s) => {
-      const vozActiva = s.features?.asistenteVoz !== false;
-      if (filtroVoz === 'con-voz' && !vozActiva) return false;
-      if (filtroVoz === 'sin-voz' && vozActiva) return false;
       if (!term) return true;
       return (
         (s.nombre || '').toLowerCase().includes(term) ||
         (s.direccion || '').toLowerCase().includes(term)
       );
     });
-  }, [sucursalesConDocId, searchTerm, filtroVoz]);
+  }, [sucursalesConDocId, searchTerm]);
 
   const hasPermissionError = Boolean(error && error.message.includes("Missing or insufficient permissions"));
 
@@ -253,8 +234,6 @@ export function useSucursalesAdmin() {
     conteos,
     searchTerm,
     setSearchTerm,
-    filtroVoz,
-    setFiltroVoz,
     isModalOpen,
     editingSucursal,
     sucursalToDelete,
@@ -267,7 +246,6 @@ export function useSucursalesAdmin() {
     handleSubmit,
     handleDeleteSucursal,
     handleLoginAsSucursal,
-    handleToggleVoice,
   };
 }
 

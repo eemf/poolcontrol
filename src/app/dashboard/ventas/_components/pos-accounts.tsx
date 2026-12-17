@@ -68,7 +68,7 @@ interface POSAccountsProps {
     manejarRestaurarCliente?: (venta: Venta) => void;
   };
   refs: {
-    filtroCuentasInputRef: React.RefObject<HTMLInputElement>;
+    filtroCuentasInputRef: React.RefObject<HTMLInputElement | null>;
   };
 }
 

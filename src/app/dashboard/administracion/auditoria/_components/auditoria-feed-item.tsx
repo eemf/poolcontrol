@@ -97,7 +97,7 @@ export function AuditoriaFeedItem({
 
   return (
     <AccordionItem
-      value={registro.id}
+      value={registro.id ?? ''}
       className="border border-[#2e2e2e] rounded-xl bg-[#252526] hover:border-[#383838] transition-all overflow-hidden shadow-xs"
     >
       <AccordionTrigger

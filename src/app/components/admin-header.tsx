@@ -1,7 +1,7 @@
 'use client'
 
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Menu, Bell, AlertTriangle, CheckCircle2, Clock, Building2, HandCoins, Mic } from 'lucide-react'
+import { Menu, Bell, AlertTriangle, CheckCircle2, Clock, Building2, HandCoins } from 'lucide-react'
 import { BolaBillarIcon } from '@/components/comunes'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFirebase, useCollection, useMemoFirebase } from '@/firebase'
@@ -43,7 +43,6 @@ export function AdminHeader() {
     const ahora = new Date();
     let activas = 0;
     let mrrActivo = 0;
-    let conVoz = 0;
 
     list.forEach((s) => {
       const sub = s.suscripcion;
@@ -53,9 +52,6 @@ export function AdminHeader() {
         activas += 1;
         mrrActivo += sub?.montoAcordado || 0;
       }
-      if (s.features?.asistenteVoz !== false) {
-        conVoz += 1;
-      }
     });
 
     return {
@@ -63,7 +59,6 @@ export function AdminHeader() {
       activas,
       atencion: list.length - activas,
       mrrActivo,
-      conVoz,
     };
   }, [sucursales]);
 
@@ -141,11 +136,6 @@ export function AdminHeader() {
         <HandCoins className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
         <span className="text-slate-400">MRR:</span>
         <span className="font-bold text-slate-100">Q{resumenMetricas.mrrActivo.toFixed(2)}</span>
-      </div>
-      <div className={pillClass} title="Sucursales con comandos de voz">
-        <Mic className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
-        <span className="text-slate-400">Voz:</span>
-        <span className="font-bold text-slate-100">{resumenMetricas.conVoz}</span>
       </div>
       {resumenMetricas.atencion > 0 && (
         <div

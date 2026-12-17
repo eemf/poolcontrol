@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
-import type { CierreCaja, PeriodoTipo } from '../_hooks/use-control-pagos';
+import type { PeriodoTipo } from '../_hooks/use-control-pagos';
+import type { CierreCaja } from '@/lib/tipos';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 

@@ -126,7 +126,7 @@ export function useGastos() {
 
     try {
       await runTransaction(firestore, async (transaction) => {
-        const dataToSave: Omit<GastoType, 'id' | 'idGasto' | 'fecha' | 'categoria'> = {
+        const dataToSave: Omit<GastoType, 'id' | 'idGasto' | 'sucursalId' | 'fecha' | 'categoria'> = {
           descripcion,
           monto: Number(monto),
           usuarioId: user.uid,
@@ -149,6 +149,7 @@ export function useGastos() {
 
           const gastoCompleto: Omit<GastoType, 'id'> = {
             ...dataToSave,
+            sucursalId,
             idGasto: nuevoIdGasto,
             fecha: Timestamp.now(),
           };

@@ -867,7 +867,6 @@ export function useMesas() {
     productosData,
     clientesOptions,
     productosOptions,
-    productosData,
     costos,
     serverOffset,
     selectedTable,

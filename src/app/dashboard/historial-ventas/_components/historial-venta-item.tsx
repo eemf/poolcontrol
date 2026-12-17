@@ -69,7 +69,7 @@ export function HistorialVentaItem({
   const esVentaLiquidada = saldoActual <= 0.01;
   const nombreMostrado =
     clienteNombre?.trim() ||
-    ventaOriginal?.clienteNombre?.trim() ||
+    ventaOriginal?.nombreCliente?.trim() ||
     'Consumidor Final';
 
   // Lista de artículos consumidos en la venta

@@ -1,5 +1,5 @@
 'use client';
-import { doc, runTransaction, Timestamp, Firestore, collection, query, where, getDocs, increment, updateDoc, getDoc, DocumentSnapshot, limit } from 'firebase/firestore';
+import { doc, runTransaction, Timestamp, Firestore, collection, query, where, getDocs, increment, updateDoc, getDoc, DocumentSnapshot, type DocumentReference, limit } from 'firebase/firestore';
 import type { Venta, DetalleVenta, Pago, Producto, ProductoVirtual, Promocion } from '@/lib/tipos';
 import { evaluarPromocionItem } from '@/lib/promociones/calcular-promociones';
 import { getFullGenerales, toDate, validarSucursal } from './utils';
@@ -828,7 +828,7 @@ export async function trasladarItemsDeCuenta(
       }
       ventaDestinoRef = doc(firestore, `sucursales/${sid}/ventas`, destino.ventaId);
       [ventaDestinoSnap, correlativoDetalleDoc] = await Promise.all([
-        transaction.get(ventaDestinoRef),
+        transaction.get(ventaDestinoRef as DocumentReference),
         transaction.get(correlativoDetalleRef)
       ]);
       if (!ventaDestinoSnap.exists()) {
@@ -945,7 +945,7 @@ export async function trasladarItemsDeCuenta(
 
     // 3. FASE DE ESCRITURA
     if (destino.tipo === 'existente') {
-      transaction.update(ventaDestinoRef, {
+      transaction.update(ventaDestinoRef as DocumentReference, {
         detalles: nuevosDetallesDestino,
         total: totalDestino,
         saldo: saldoDestino,

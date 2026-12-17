@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { getAuth, signOut } from 'firebase/auth';
 import { collection, doc, orderBy, query } from 'firebase/firestore';
-import { Check, KeyRound, LayoutDashboard, LogOut, Mic, Moon, Store, Sun, type LucideIcon } from '@/components/movil/iconos';
+import { Check, KeyRound, LayoutDashboard, LogOut, Moon, Store, Sun, type LucideIcon } from '@/components/movil/iconos';
 import { HojaMovil } from '@/components/movil/hoja';
 import { useCollection, useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { SESION_ACTIVA_KEY } from '@/firebase/provider';
@@ -147,10 +147,6 @@ export function MenuMovil({ open, onOpenChange }: { open: boolean; onOpenChange:
         {sueltos.length > 0 && <><Titulo>General</Titulo>{sueltos.map(fila)}</>}
         {grupos.map(([titulo, l]) => <React.Fragment key={titulo}><Titulo>{titulo}</Titulo>{l.map(fila)}</React.Fragment>)}
 
-        {sucursalId && sucursal?.features?.asistenteVoz !== false && <Titulo>Sesión</Titulo>}
-        {sucursalId && sucursal?.features?.asistenteVoz !== false && (
-          <Fila icono={Mic} texto="Asistente de voz" onClick={() => { cerrar(); window.dispatchEvent(new Event('abrir-asistente-voz')); }} />
-        )}
       </div>
     </HojaMovil>
     {user && <HojaContrasenaMovil usuario={{ authUid: user.uid, email: user.email || '', nombre }} abierto={clave} onOpenChange={setClave} />}

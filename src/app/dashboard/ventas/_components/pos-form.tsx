@@ -17,15 +17,15 @@ import type { Producto, Preparacion } from '@/lib/tipos';
 
 interface POSFormProps {
   refs: {
-    clienteInputRef: React.RefObject<HTMLInputElement>;
-    cantidadInputRef: React.RefObject<HTMLInputElement>;
-    productoInputRef: React.RefObject<HTMLInputElement>;
-    itemManualCantRef: React.RefObject<HTMLInputElement>;
-    itemManualDescRef: React.RefObject<HTMLInputElement>;
-    itemManualPrecioRef: React.RefObject<HTMLInputElement>;
-    itemManualAddBtnRef: React.RefObject<HTMLButtonElement>;
-    anadirButtonRef: React.RefObject<HTMLButtonElement>;
-    preparacionesContainerRef: React.RefObject<HTMLDivElement>;
+    clienteInputRef: React.RefObject<HTMLInputElement | null>;
+    cantidadInputRef: React.RefObject<HTMLInputElement | null>;
+    productoInputRef: React.RefObject<HTMLInputElement | null>;
+    itemManualCantRef: React.RefObject<HTMLInputElement | null>;
+    itemManualDescRef: React.RefObject<HTMLInputElement | null>;
+    itemManualPrecioRef: React.RefObject<HTMLInputElement | null>;
+    itemManualAddBtnRef: React.RefObject<HTMLButtonElement | null>;
+    anadirButtonRef: React.RefObject<HTMLButtonElement | null>;
+    preparacionesContainerRef: React.RefObject<HTMLDivElement | null>;
   };
   state: {
     clienteSeleccionadoId: string;
@@ -331,7 +331,7 @@ export function POSForm({ refs, state, actions }: POSFormProps) {
                       Vender como base (Q{(state.productoSeleccionado.precioVenta ?? 0).toFixed(2)})
                     </Label>
                   </div>
-                  {(state.productoSeleccionado as Producto).preparaciones.map((prep, index) => (
+                  {((state.productoSeleccionado as Producto).preparaciones ?? []).map((prep, index) => (
                     <div
                       key={`${state.productoSeleccionadoId}-prep-${index}`}
                       className="flex items-center space-x-2"

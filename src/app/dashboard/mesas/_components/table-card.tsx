@@ -216,7 +216,7 @@ export function TableCard({
                 <MesaTemporizador
                   horaInicio={mesa.horaInicio}
                   horaFin={mesa.horaFin}
-                  modoJuego={mesa.modoJuego}
+                  modoJuego={mesa.modoJuego ?? undefined}
                   estado={mesa.estado}
                   tiempoDefinido={mesa.tiempoDefinido}
                   serverOffset={serverOffset}

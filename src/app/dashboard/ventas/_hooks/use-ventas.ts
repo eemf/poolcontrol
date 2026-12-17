@@ -214,6 +214,13 @@ export function useVentas() {
                 cantidad: Number(detalles.cantidad) || 1,
                 subtotal: detalles.total,
               }];
+            } else if (Array.isArray(detalles.distribucion) && detalles.distribucion.length > 0) {
+              // Abono general: cada cuenta que recibió parte del dinero.
+              items = detalles.distribucion.map((r: any) => ({
+                nombre: `Cuenta #${r.idVenta}${r.esCredito ? ' · crédito' : ''}${r.saldoRestante > 0.009 ? ` · queda Q${Number(r.saldoRestante).toFixed(2)}` : ' · liquidada'}`,
+                cantidad: 1,
+                subtotal: r.monto,
+              }));
             } else if (detalles.productoEliminado) {
               items = [{
                 nombre: detalles.productoEliminado,
@@ -229,7 +236,7 @@ export function useVentas() {
               descripcion: data.descripcion || '',
               idVenta: detalles.idVenta,
               clienteNombre: detalles.nombreCliente || detalles.cliente,
-              montoTotal: detalles.total ?? detalles.monto ?? detalles.montoPagado ?? detalles.montoAbonado ?? detalles.totalLiquidado ?? detalles.totalPagadoPrincipal,
+              montoTotal: detalles.total ?? detalles.monto ?? detalles.montoPagado ?? detalles.montoAbonado ?? detalles.montoAbono ?? detalles.totalLiquidado ?? detalles.totalPagadoPrincipal,
               metodoPago: detalles.metodoDePago || detalles.metodoPago || detalles.metodo || (tipo === 'venta_rapida' ? 'Efectivo' : undefined),
               promocionNombre: detalles.promocionNombre || undefined,
               fecha,
@@ -642,7 +649,7 @@ export function useVentas() {
   };
 
   const confirmarEliminarItem = async () => {
-    if (!itemParaEliminar) return;
+    if (!itemParaEliminar || !firestore || !sucursalId) return;
     const { item, index } = itemParaEliminar;
     setProcesandoEliminarItem(true);
     try {
@@ -737,7 +744,7 @@ export function useVentas() {
   }, [ventaParaPagar, itemsSeleccionadosParaPagar, incluirCreditoEnPago, saldoCreditoCliente]);
 
   const manejarConfirmarAbono = async () => {
-    if (!firestore || !user || !ventaParaPagar || !montoAbono || procesandoGuardado) return;
+    if (!firestore || !user || !sucursalId || !ventaParaPagar || !montoAbono || procesandoGuardado) return;
     const abonoNum = Number(montoAbono);
     if (abonoNum <= 0) return;
 
@@ -846,7 +853,7 @@ export function useVentas() {
   };
 
   const manejarConfirmarCancelacion = async () => {
-    if (!firestore || !user) return;
+    if (!firestore || !user || !sucursalId) return;
     try {
       if (idVentaActiva) {
         const v = ventasPendientes.find(x => x.id === idVentaActiva) || ventasACredito.find(x => x.id === idVentaActiva);
@@ -885,7 +892,7 @@ export function useVentas() {
   const abrirDialogoConsumoInterno = (venta: Venta) => { setVentaParaConsumo(venta); setPinConsumo(''); setDialogoConsumoInternoAbierto(true); };
 
   const confirmarConsumoInterno = async () => {
-    if (!firestore || !ventaParaConsumo || !pinConsumo || !user) return;
+    if (!firestore || !sucursalId || !ventaParaConsumo || !pinConsumo || !user) return;
     const c = clientes.find(x => x.id === ventaParaConsumo.clienteId);
     if (c?.pinConsumoInterno !== pinConsumo) return toast({ title: "Error", description: "PIN incorrecto", variant: "destructive" });
     try {
@@ -1069,7 +1076,7 @@ export function useVentas() {
   };
 
   const confirmarPasarACredito = async (venta: Venta) => {
-    if (!firestore) return;
+    if (!firestore || !sucursalId) return;
     setProcesandoCredito(venta.id);
     try {
       await pasarVentaACredito(firestore, sucursalId, venta.id);
@@ -1081,7 +1088,8 @@ export function useVentas() {
 
   const manejarCrearCliente = async (n: string) => {
     const formattedName = n.trim().toLowerCase().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    const cid = await guardarCliente(firestore!, sucursalId, { nombre: formattedName, tipoCliente: 'Cliente', idcliente: 0, consumoInterno: false, permiteCredito: true });
+    if (!firestore || !sucursalId) throw new Error('No hay una sucursal seleccionada.');
+    const cid = await guardarCliente(firestore, sucursalId, { nombre: formattedName, tipoCliente: 'Cliente', consumoInterno: false, permiteCredito: true });
     return cid.id;
   };
 
@@ -1091,8 +1099,8 @@ export function useVentas() {
   };
 
   const manejarConfirmarEliminarCliente = () => {
-    if (clienteParaEliminar) {
-      eliminarCliente(firestore!, sucursalId, clienteParaEliminar.id);
+    if (clienteParaEliminar && firestore && sucursalId) {
+      eliminarCliente(firestore, sucursalId, clienteParaEliminar.id);
       setAlertaEliminarAbierta(false);
     }
   };

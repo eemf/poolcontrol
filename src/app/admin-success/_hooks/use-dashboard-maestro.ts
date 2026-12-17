@@ -84,7 +84,6 @@ export function useDashboardMaestro() {
         let proximasAVencer = 0;
         let mrrActivo = 0;
         let mrrPotencial = 0;
-        let sucursalesConVoz = 0;
 
         const planesCount: Record<Suscripcion['plan'], number> = {
             Básico: 0,
@@ -114,10 +113,6 @@ export function useDashboardMaestro() {
                 sucursalesAtencion += 1;
             }
 
-            if (s.features?.asistenteVoz !== false) {
-                sucursalesConVoz += 1;
-            }
-
             if (sub?.plan && sub.plan in planesCount) {
                 planesCount[sub.plan] += 1;
             }
@@ -142,7 +137,6 @@ export function useDashboardMaestro() {
             proximasAVencer,
             mrrActivo,
             mrrPotencial,
-            sucursalesConVoz,
             totalUsuarios,
             planesCount,
             detalle,

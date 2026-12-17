@@ -127,7 +127,7 @@ function Escritorio({ c }: { c: ReturnType<typeof useControlPagos> }) {
           fechaFinPers={fechaFinPers}
           setFechaFinPers={setFechaFinPers}
           operadoresDisponibles={operadoresDisponibles}
-          cierres={cierres}
+          cierres={cierres ?? undefined}
         />
 
         {/* Lista de Pagos */}

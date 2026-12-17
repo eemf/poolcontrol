@@ -95,7 +95,7 @@ function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | nu
   }, [c, firestore, sucursalId]);
 
   const filas: [string, number, boolean][] = [
-    ['Efectivo', r.totalIngresosEfectivo, true], ['Tarjeta', r.totalIngresosTarjeta, true], ['Tragamonedas', r.totalIngresosTragamonedas, true],
+    ['Efectivo', r.totalIngresosEfectivo, true], ['Tarjeta', r.totalIngresosTarjeta, true], ['Tragamonedas', r.totalIngresosTragamonedas ?? 0, true],
     ['Compras', r.totalCompras, false], ['Gastos', r.totalGastos, false],
   ];
   const distinto = Math.abs(r.balanceLiquidado - r.balanceNetoCalculado) >= 0.005;

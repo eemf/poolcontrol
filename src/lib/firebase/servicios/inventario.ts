@@ -36,7 +36,7 @@ export async function realizarAjusteInventario(
 
     // 2. Preparar el documento de historial de ajuste (guarda el estado de TODOS los productos)
     const nuevoAjusteRef = doc(firestore, `sucursales/${sucursalId}/ajustes_inventario`, nuevoIdAjuste.toString());
-    const ajusteParaGuardar: Omit<AjusteInventario, 'id'> = {
+    const ajusteParaGuardar: Omit<AjusteInventario, 'id'> & { id: string } = {
       id: nuevoIdAjuste.toString(),
       idAjuste: nuevoIdAjuste,
       fecha: serverTimestamp() as unknown as Timestamp,

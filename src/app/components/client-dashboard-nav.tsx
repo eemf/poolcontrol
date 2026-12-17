@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { UserNav } from "./user-nav"
-import { Mic, LogOut } from "lucide-react"
+import { LogOut } from "lucide-react"
 import * as React from "react"
 import { 
   Boxes, Dices, LayoutGrid, ShoppingCart, Home, Settings, ChevronDown, 
@@ -383,16 +383,7 @@ export default function ClientDashboardNav({ pathname }: { pathname: string }) {
                   {sucursalData?.nombre || 'Sin sucursal'}
                 </p>
             </div>
-            {/* En el teléfono el asistente de voz, la sesión y la salida al Panel Maestro viven aquí (no en el encabezado). */}
-            {sucursalId && sucursalData?.features?.asistenteVoz !== false && (
-              <button
-                onClick={() => { handleNavigate(); window.dispatchEvent(new Event('abrir-asistente-voz')); }}
-                aria-label="Asistente de voz"
-                className="h-9 w-9 rounded-full bg-[#EDF1F7] text-[#0B7C77] flex items-center justify-center shrink-0 active:bg-[#DCE3EE]"
-              >
-                <Mic className="h-[18px] w-[18px]" />
-              </button>
-            )}
+            {/* En el teléfono la sesión y la salida al Panel Maestro viven aquí (no en el encabezado). */}
             {isSuperAdmin && sucursalId && (
               <button
                 onClick={() => { localStorage.removeItem('selectedSucursalId'); handleNavigate(); router.push('/admin-success'); }}

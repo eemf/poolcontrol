@@ -81,8 +81,8 @@ export function CuadreTragamonedasMovil({ c }: { c: C }) {
                   onChange={(e) => { const t = e.target.value.replace(/\D/g, ''); c.setExistenciaSiguiente(t === '' ? '' : Number(t)); }}
                   className="w-24 bg-transparent text-right text-[17px] font-bold tabular-nums outline-none placeholder:text-[#C5CFDD]" />
               </label>
-              <FilaMonto etiqueta="Efectivo que se queda" valor={c.efectivoSiguientePeriodo} onCambio={c.setEfectivoSiguientePeriodo} />
-              <FilaMonto etiqueta="Ganancia a Caja Chica" valor={c.gananciaATrasladar} onCambio={c.setGananciaATrasladar} />
+              <FilaMonto etiqueta="Efectivo que se queda" valor={aMonto(c.efectivoSiguientePeriodo)} onCambio={c.setEfectivoSiguientePeriodo} />
+              <FilaMonto etiqueta="Ganancia a Caja Chica" valor={aMonto(c.gananciaATrasladar)} onCambio={c.setGananciaATrasladar} />
             </div>
             {c.gananciaEstimada > 0 && Number(c.gananciaATrasladar) !== Math.round(c.gananciaEstimada * 100) / 100 && (
               <button type="button" onClick={() => c.setGananciaATrasladar(Math.round(c.gananciaEstimada * 100) / 100)}
@@ -129,6 +129,9 @@ export function CuadreTragamonedasMovil({ c }: { c: C }) {
 }
 
 /** Monto en píldora que guarda su propio texto (para poder escribir «5.»). */
+// El estado guarda número o texto (el escritorio escribe texto); el campo móvil trabaja con número o vacío.
+const aMonto = (v: number | string): number | '' => (v === '' ? '' : Number(v));
+
 function CampoQ({ etiqueta, valor, onCambio }: { etiqueta: string; valor: number | ''; onCambio: (t: string) => void }) {
   const [texto, setTexto] = useState(valor === '' ? '' : String(valor));
   useEffect(() => { if ((texto === '' ? '' : Number(texto)) !== valor) setTexto(valor === '' ? '' : String(valor)); }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps

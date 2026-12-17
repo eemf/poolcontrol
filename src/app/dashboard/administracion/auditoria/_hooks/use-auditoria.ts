@@ -212,12 +212,6 @@ export function useAuditoria() {
           where('fecha', '<=', Timestamp.fromDate(infoPeriodo.fin)),
           orderBy('fecha', 'desc')
         );
-      } else if (infoPeriodo.fin) {
-        return query(
-          collection(firestore, `sucursales/${sucursalId}/auditoria`),
-          where('fecha', '<=', Timestamp.fromDate(infoPeriodo.fin)),
-          orderBy('fecha', 'desc')
-        );
       }
     }
 
@@ -447,7 +441,7 @@ export function useAuditoria() {
       }
 
       if (periodoSeleccionado === 'todos') {
-        const fechaMs = reg.fecha?.toDate ? reg.fecha.toDate().getTime() : new Date(reg.fecha).getTime();
+        const fechaMs = toDate(reg.fecha).getTime();
         if (filtroFecha === 'HOY' && fechaMs < inicioHoy) return false;
         if (filtroFecha === '7DIAS' && fechaMs < hace7Dias) return false;
         if (filtroFecha === '30DIAS' && fechaMs < hace30Dias) return false;

@@ -30,7 +30,6 @@ interface MetricasMaestroProps {
     proximasAVencer: number;
     mrrActivo: number;
     mrrPotencial: number;
-    sucursalesConVoz: number;
     totalUsuarios: number;
     planesCount: Record<Suscripcion['plan'], number>;
     detalle: SucursalMetricaItem[];
@@ -71,7 +70,6 @@ export function MetricasMaestro({
     proximasAVencer,
     mrrActivo,
     mrrPotencial,
-    sucursalesConVoz,
     totalUsuarios,
     planesCount,
     detalle,
@@ -81,7 +79,7 @@ export function MetricasMaestro({
             id: 'sucursales',
             label: 'Sucursales registradas',
             value: isLoading ? '—' : String(totalSucursales),
-            sub: `${sucursalesConVoz} con comandos de voz`,
+            sub: `${totalSucursales === 1 ? '1 sucursal' : `${totalSucursales} sucursales`} en el sistema`,
             icon: Building2,
             iconClass: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
         },

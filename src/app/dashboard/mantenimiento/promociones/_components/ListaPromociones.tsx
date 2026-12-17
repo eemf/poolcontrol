@@ -330,7 +330,7 @@ export function ListaPromociones({
           totalItems={totalItems}
           itemsPerPage={paginacion.itemsPorPagina}
           onPageChange={paginacion.onPaginaChange}
-          onItemsPorPaginaChange={paginacion.onItemsPorPaginaChange}
+          onItemsPerPageChange={paginacion.onItemsPorPaginaChange}
         />
       )}
     </SurfaceCard>

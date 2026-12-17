@@ -160,7 +160,7 @@ export function useCompras() {
 
   const handleCrearProveedor = async (nombre: string) => {
     if (!firestore || !sucursalId) return;
-    const c = await guardarCliente(firestore, sucursalId, { nombre, tipoCliente: 'Proveedor', idcliente: 0, consumoInterno: false });
+    const c = await guardarCliente(firestore, sucursalId, { nombre, tipoCliente: 'Proveedor', consumoInterno: false });
     return c.id;
   };
 
@@ -294,7 +294,7 @@ export function useCompras() {
             idCompra: idFinal,
             proveedor: proveedor?.nombre ?? 'Varios',
             total,
-            items: itemsEnCompra.map(i => ({ nombre: i.nombre, cantidad: i.cantidad, costoUnitario: i.costoUnitario }))
+            items: itemsEnCompra.map(i => ({ nombre: i.nombreProducto, cantidad: i.cantidad, costoUnitario: i.costoUnitario }))
           }
         }, transaction);
       });
@@ -364,7 +364,7 @@ export function useCompras() {
             detalles: {
               idCompra: data.idCompra,
               montoTotal: data.montoTotal,
-              itemsRevertidos: data.items.map(i => ({ nombre: i.nombre, cantidad: i.cantidad }))
+              itemsRevertidos: data.items.map(i => ({ nombre: i.nombreProducto, cantidad: i.cantidad }))
             }
           }, transaction);
         }

@@ -39,7 +39,7 @@ export interface PagoVisual {
 export function useControlPagos() {
   const { firestore } = useFirebase();
   const { user: currentUser } = useUser();
-  const { sucursalId, sucursal, isLoading: isLoadingSucursal } = useSucursal();
+  const { sucursalId, isLoading: isLoadingSucursal } = useSucursal();
 
   // Estados de Filtros y Búsqueda
   const [filtroTexto, setFiltroTexto] = useState('');
@@ -401,7 +401,6 @@ export function useControlPagos() {
     cargandoEstadoCaja,
     estadoCaja,
     cargandoPagos,
-    sucursal,
     filtroTexto,
     setFiltroTexto,
     mostrarFiltros,

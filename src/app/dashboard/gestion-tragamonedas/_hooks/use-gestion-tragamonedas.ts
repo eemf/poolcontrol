@@ -120,7 +120,7 @@ export function useGestionTragamonedas() {
   const mapaGeneralesMaquinas = useMemo(() => {
     const mapa: Record<string, GeneralesTragamonedas> = {};
     (listaGeneralesMaquinas || []).forEach((item) => {
-      const docId = (item as any).id || item.idMaquina;
+      const docId = item.id;
       if (docId) {
         mapa[String(docId)] = item;
       }

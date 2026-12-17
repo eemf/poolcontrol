@@ -2,10 +2,10 @@
 
 import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useState } from 'react';
-import { Building, ChevronRight, LogIn, MicOff, Pencil, Trash2 } from '@/components/movil/iconos';
-import { HojaMovil, Interruptor } from '@/components/movil/hoja';
+import { Building, ChevronRight, LogIn, Pencil, Trash2 } from '@/components/movil/iconos';
+import { HojaMovil } from '@/components/movil/hoja';
 import { Vacio } from '@/components/movil/vacio';
-import { RaizMaestro, BarraTitulo, Segmento, FilaAccion } from '../../_components/movil/comun-maestro';
+import { RaizMaestro, BarraTitulo, FilaAccion } from '../../_components/movil/comun-maestro';
 import { FormularioSucursalMovil } from './formulario-sucursal-movil';
 import type { useSucursalesAdmin, SucursalConDocId } from '../_hooks/use-sucursales-admin';
 import { GRUPO } from '@/components/movil/campos';
@@ -13,24 +13,17 @@ import { cn } from '@/lib/utils';
 
 type H = ReturnType<typeof useSucursalesAdmin>;
 
-/** Sucursales del panel maestro en el teléfono: lista, hoja de acciones (entrar, voz, editar, eliminar) y formulario. */
+/** Sucursales del panel maestro en el teléfono: lista, hoja de acciones (entrar, editar, eliminar) y formulario. */
 export function SucursalesMovil({ h }: { h: H }) {
   const [sel, setSel] = useState<SucursalConDocId | null>(null);
-  const [voz, setVoz] = useState(true);
-  const abrir = (s: SucursalConDocId) => { setSel(s); setVoz(s.features?.asistenteVoz !== false); };
+  const abrir = (s: SucursalConDocId) => setSel(s);
   const lista = h.filteredSucursales;
-  const filtrando = !!h.searchTerm || h.filtroVoz !== 'todas';
+  const filtrando = !!h.searchTerm;
 
   return (
     <RaizMaestro>
       <BarraTitulo titulo="Sucursales" lupa={{ valor: h.searchTerm, onCambio: h.setSearchTerm, placeholder: 'Nombre o dirección…' }}
         nuevo={h.hasPermissionError ? undefined : { texto: 'Nueva', onClick: () => h.handleOpenModal(null) }} />
-
-      <Segmento valor={h.filtroVoz} onChange={h.setFiltroVoz} opciones={[
-        { id: 'todas', texto: 'Todas', n: h.conteos.todas },
-        { id: 'con-voz', texto: 'Con voz', n: h.conteos.conVoz },
-        { id: 'sin-voz', texto: 'Sin voz', n: h.conteos.sinVoz },
-      ]} />
 
       {!h.isLoading && lista.length > 0 && <p className="mt-3 text-[12.5px] text-[#8A97AB]">{lista.length} {lista.length === 1 ? 'sucursal' : 'sucursales'}</p>}
 
@@ -45,7 +38,6 @@ export function SucursalesMovil({ h }: { h: H }) {
                 <span className="block text-[15.5px] font-semibold truncate">{s.nombre}</span>
                 <span className="block text-[12.5px] text-[#8A97AB] mt-0.5 truncate">{s.direccion || 'Sin dirección'}</span>
               </span>
-              {s.features?.asistenteVoz === false && <MicOff className="h-4 w-4 text-[#8A97AB] shrink-0" aria-label="Sin voz" />}
               <ChevronRight className="h-4 w-4 text-[#B7C1D1] shrink-0" />
             </button>
           ))}
@@ -53,8 +45,6 @@ export function SucursalesMovil({ h }: { h: H }) {
 
       <HojaMovil open={!!sel} onOpenChange={(o) => !o && setSel(null)} titulo={sel?.nombre || ''} sub={sel?.direccion || undefined}
         accion={{ texto: 'Entrar a la sucursal', onClick: () => sel && h.handleLoginAsSucursal(sel) }}>
-        <Interruptor titulo="Asistente de voz" sub="Comandos de voz en esta sucursal" activo={voz}
-          onChange={(v) => { if (!sel) return; setVoz(v); h.handleToggleVoice(sel, v); }} />
         <div className={cn('shrink-0', GRUPO)}>
           <FilaAccion icono={Pencil} texto="Editar sucursal" sub="Nombre, dirección y módulos" onClick={() => { const s = sel; setSel(null); h.handleOpenModal(s); }} />
           <FilaAccion icono={Trash2} texto="Eliminar sucursal" peligro onClick={() => { const s = sel; setSel(null); h.setSucursalToDelete(s); }} />

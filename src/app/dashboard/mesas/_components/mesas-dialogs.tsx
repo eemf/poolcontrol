@@ -141,7 +141,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         clienteInputRef={clienteInputRef as any}
         manejarCrearCliente={async (nombre) => {
           if (!firestore || !sucursalId) return null;
-          const docRef = await guardarCliente(firestore, sucursalId, { nombre });
+          const docRef = await guardarCliente(firestore, sucursalId, { nombre, tipoCliente: 'Cliente', consumoInterno: false, permiteCredito: true });
           return (docRef as any)?.id || null;
         }}
         currentDivisionStep={currentDivisionStep}

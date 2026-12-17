@@ -446,7 +446,6 @@ export function HistorialModal({
                 setCurrentPage(1);
               }}
               itemLabel="registros"
-              hideIfSinglePage
             />
           </div>
         )}

@@ -20,12 +20,12 @@ interface CuadreTragamonedasResumenProps {
   }
   porcentajeGanancia: number
   gananciaEstimada: number
-  existenciaSiguiente: number | ''
-  setExistenciaSiguiente: Dispatch<SetStateAction<number | ''>>
-  efectivoSiguientePeriodo: number | ''
-  setEfectivoSiguientePeriodo: Dispatch<SetStateAction<number | ''>>
-  gananciaATrasladar: number | ''
-  setGananciaATrasladar: Dispatch<SetStateAction<number | ''>>
+  existenciaSiguiente: number | string
+  setExistenciaSiguiente: Dispatch<SetStateAction<number | string>>
+  efectivoSiguientePeriodo: number | string
+  setEfectivoSiguientePeriodo: Dispatch<SetStateAction<number | string>>
+  gananciaATrasladar: number | string
+  setGananciaATrasladar: Dispatch<SetStateAction<number | string>>
   cuentaDestinoId: string
   setCuentaDestinoId: Dispatch<SetStateAction<string>>
   cuentas: Cuenta[]

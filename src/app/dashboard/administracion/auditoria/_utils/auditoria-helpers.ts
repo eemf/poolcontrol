@@ -5,8 +5,9 @@ import {
   Monitor, Tablet, Smartphone, ShieldCheck
 } from 'lucide-react';
 
+// Solo las categorías en mayúsculas tienen configuración; las demás usan el valor por defecto de quien la consulta.
 export const CATEGORIAS_CONFIG: Record<
-  CategoriaAuditoria,
+  string,
   { label: string; color: string; badgeClass: string; icon: React.ElementType }
 > = {
   VENTAS: {

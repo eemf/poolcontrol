@@ -123,7 +123,7 @@ export function ListaUsuarios({
                   </div>
 
                   <div className="shrink-0">
-                    <Badge className={cn('rounded-full font-semibold px-2.5 py-0.5 text-[0.625rem]', getRolBadgeClasses(usuario.rol))}>
+                    <Badge className={cn('rounded-full font-semibold px-2.5 py-0.5 text-[0.625rem]', getRolBadgeClasses(usuario.rol ?? ''))}>
                       {usuario.rol}
                     </Badge>
                   </div>

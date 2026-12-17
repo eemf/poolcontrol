@@ -493,7 +493,7 @@ export async function procesarVentaTiempoDeMesa(firestore: Firestore, sucursalId
                     const pagoData: Omit<Pago, 'id'> = {
                         idPago: idP, 
                         sucursalId: sid,
-                        fecha: serverTimestamp(), 
+                        fecha: serverTimestamp() as unknown as Timestamp, 
                         idVenta: ventaData.idVenta, 
                         ventaDocId: mesa.idVentaPrepagada, clienteNombre: ventaData.nombreCliente, 
                         montoTotalPagado: montoExtra, ventaTotal: nuevoTotalVenta, 
@@ -796,7 +796,7 @@ export async function procesarPagoAnticipadoMesa({
         const pagoData: Omit<Pago, 'id'> = {
             idPago: idP,
             sucursalId: sid,
-            fecha: serverTimestamp(),
+            fecha: serverTimestamp() as unknown as Timestamp,
             idVenta: idVentaFinal,
             ventaDocId: ventaDocIdFinal,
             clienteNombre: `${labelEstacion} ${mesaData.numeroMesa}`,

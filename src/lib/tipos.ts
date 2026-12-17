@@ -18,7 +18,7 @@ export interface Suscripcion {
   fechaVencimiento: Timestamp;
   ciclo: 'Mensual' | 'Anual';
   montoAcordado: number;
-  ultimoPago?: Timestamp;
+  ultimoPago?: Timestamp | null;
 }
 
 export interface PagoSuscripcion {
@@ -55,6 +55,7 @@ export interface Producto {
   existenciaMinima?: number;
   preparaciones?: Preparacion[];
   ubicacion?: string;
+  esVirtual?: boolean; // Los productos virtuales (monedas) llegan mezclados en algunas listas.
 }
 
 export interface ProductoVirtual {
@@ -72,10 +73,13 @@ export interface ProductoVirtual {
 export interface Preparacion {
   nombre: string;
   precioVenta: number;
-  ingredientes: {
-    productoId: string;
-    cantidad: number;
-  }[];
+  ingredientes: Ingrediente[];
+}
+
+export interface Ingrediente {
+  productoId: string;
+  cantidad: number;
+  nombreProducto?: string; // Se guarda al armar la preparación para mostrarlo sin buscar el producto.
 }
 
 export interface Cliente {
@@ -533,7 +537,7 @@ export interface CuadreMensual {
   resumen: {
     totalIngresosEfectivo: number;
     totalIngresosTarjeta: number;
-    totalIngresosTragamonedas: number;
+    totalIngresosTragamonedas?: number;
     totalCompras: number;
     totalGastos: number;
     balanceNetoCalculado: number;

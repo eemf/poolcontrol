@@ -1,5 +1,5 @@
 'use client';
-import { doc, runTransaction, Timestamp, Firestore, increment, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { doc, type DocumentReference, runTransaction, Timestamp, Firestore, increment, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import type { Venta, DetalleVenta, Pago, Cliente, Generales, TrasladoCuentaInterSucursal } from '@/lib/tipos';
 import { validarSucursal } from './utils';
 import { registrarAuditoria } from './auditoria';
@@ -761,7 +761,7 @@ export async function procesarPagoUnificado(
                 transaction.update(generalesRef, { totalMonedasCredito: increment(-monedasLiquidadasVenta) });
             }
 
-            transaction.update(vDoc.ref, {
+            transaction.update(vDoc.ref as DocumentReference, {
                 detalles: nuevosDetalles,
                 saldo: 0,
                 estado: 'Pagada',
@@ -935,6 +935,10 @@ export async function registrarAbonoGeneral(
         let totalMonedasSum = 0;
         let totalMonedasCreditoRestar = 0;
 
+        // A qué cuentas fue el dinero, para que el movimiento muestre el reparto.
+        const distribucion: { idVenta: number; monto: number; esCredito: boolean; saldoRestante: number }[] = [];
+        let nombreCliente = '';
+
         // Procesa el abono sobre los detalles de una venta
         const procesarVentaConAbono = (ventaDocSnap: any, esCredito: boolean) => {
             if (abonoRestante <= 0) return;
@@ -1025,7 +1029,7 @@ export async function registrarAbonoGeneral(
                 .filter(d => d.esTrasladoCuenta)
                 .reduce((acc, d) => acc + (d.saldo || 0), 0);
 
-            transaction.update(ventaDocSnap.ref, {
+            transaction.update(ventaDocSnap.ref as DocumentReference, {
                 saldo: nuevoSaldoTotal,
                 detalles: detallesFinales,
                 estado: ventaFinalizada ? 'Pagada' : venta.estado,
@@ -1051,6 +1055,8 @@ export async function registrarAbonoGeneral(
             };
             transaction.set(doc(firestore, `sucursales/${sid}/pagos`, idPagoActual.toString()), pagoData);
 
+            distribucion.push({ idVenta: venta.idVenta, monto: montoParaVenta, esCredito, saldoRestante: nuevoSaldoTotal });
+            if (!nombreCliente) nombreCliente = venta.nombreCliente || '';
             abonoRestante -= montoParaVenta;
         };
 
@@ -1115,12 +1121,16 @@ export async function registrarAbonoGeneral(
             categoria: 'VENTAS',
             accion: 'VENTA_ABONAR',
             titulo: `Abono general a cuenta`,
-            descripcion: `Cliente ID ${clienteId} - Abono en cascada de Q${montoAbono.toFixed(2)} (${metodoDePago})`,
+            descripcion: `Abono de Q${montoAbono.toFixed(2)} de ${nombreCliente || `cliente ${clienteId}`} repartido en ${distribucion.length} ${distribucion.length === 1 ? 'cuenta' : 'cuentas'} (${metodoDePago})`,
             detalles: {
                 clienteId,
+                nombreCliente: nombreCliente || null,
+                idVenta: distribucion[0]?.idVenta ?? null,
                 montoAbono,
+                montoAbonado: montoAbono,
                 metodoDePago,
                 ventaPrincipalId: ventaPrincipalId || null,
+                distribucion,
             }
         }, transaction);
 

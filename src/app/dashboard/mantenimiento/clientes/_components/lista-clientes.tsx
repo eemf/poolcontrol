@@ -196,7 +196,7 @@ export function ListaClientes({
         itemsPerPage={paginacion.itemsPorPagina}
         itemLabel="clientes"
         onPageChange={paginacion.onPaginaChange}
-        onItemsPerPageChange={paginacion.onItemsPerPageChange}
+        onItemsPerPageChange={paginacion.onItemsPorPaginaChange}
       />
     </SurfaceCard>
   );

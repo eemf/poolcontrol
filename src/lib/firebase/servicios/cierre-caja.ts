@@ -58,7 +58,7 @@ export async function inicializarCaja(
 export async function realizarCierreDeCaja(
     firestore: Firestore,
     sucursalId: string,
-    cierreData: Omit<CierreCaja, 'id' | 'idCuadre' | 'fecha' | 'estadoEfectivo' | 'estadoTarjeta' | 'totalLiquidado' | 'totalVentaConsumo' | 'snapshotMonedas'> & { cuentaDestinoId: string }
+    cierreData: Omit<CierreCaja, 'id' | 'sucursalId' | 'idCuadre' | 'fecha' | 'estadoEfectivo' | 'estadoTarjeta' | 'totalLiquidado' | 'totalVentaConsumo' | 'snapshotMonedas'> & { cuentaDestinoId: string }
 ) {
     const productosVirtualesRef = collection(firestore, `sucursales/${sucursalId}/productos_virtuales`);
     const qMonedasPorCodigo = query(productosVirtualesRef, where("codigoBusqueda", "==", "moneda-virtual"), limit(1));

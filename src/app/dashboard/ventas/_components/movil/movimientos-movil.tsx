@@ -121,6 +121,7 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
   const totalItems = (m.items || []).reduce((t, i) => t + (i.subtotal ?? 0), 0);
   const items = m.items && m.items.length > 0;
   const texto = m.descripcion || m.titulo;
+  const reparto = m.tipo === 'abono' && items; // Abono general: las filas son las cuentas que recibieron el dinero.
   return (
     <PaginaHoja atras="Movimientos" titulo="Detalle" onAtras={onAtras}>
       <div className="pt-1 pb-3 text-center">
@@ -129,7 +130,7 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
           <p className={cn('mt-0.5 text-[40px] leading-none font-extrabold tabular-nums tracking-[-0.03em]', entra && 'text-[#1F8A4C]')}>{entra ? '+' : ''}{q(m.montoTotal)}</p>
         ) : null}
         <p className="mt-2 text-[14px] text-[#8A97AB]">
-          {[m.clienteNombre, m.idVenta ? `Cuenta #${m.idVenta}` : null, m.montoTotal && !entra ? 'total de la cuenta' : null].filter(Boolean).join(' · ')}
+          {[m.clienteNombre, m.idVenta && !reparto ? `Cuenta #${m.idVenta}` : null, m.montoTotal && !entra ? 'total de la cuenta' : null].filter(Boolean).join(' · ')}
         </p>
       </div>
 
@@ -139,7 +140,7 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
           {m.items!.map((i, k) => (
             <div key={k} className="flex items-baseline gap-3 py-2.5 border-b border-[#E3E9F4] last:border-0">
               <span className="flex-1 min-w-0 leading-tight">
-                <span className="block text-[15.5px] font-semibold break-words"><span className="text-[#8A97AB] tabular-nums font-medium">{i.cantidad}× </span>{i.nombre}</span>
+                <span className="block text-[15.5px] font-semibold break-words">{!reparto && <span className="text-[#8A97AB] tabular-nums font-medium">{i.cantidad}× </span>}{i.nombre}</span>
                 {i.precioUnitario !== undefined && <span className="block text-[12.5px] text-[#8A97AB]">{q(i.precioUnitario)} c/u</span>}
               </span>
               {i.subtotal !== undefined && <span className="text-[15.5px] font-semibold tabular-nums">{q(i.subtotal)}</span>}
@@ -147,7 +148,7 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
           ))}
           {totalItems > 0 && (
             <div className="flex items-baseline justify-between py-2.5 border-t border-dashed border-[#C5CFDD]">
-              <span className="text-[14px] font-semibold text-[#5A6B85]">{m.tipo === 'productos_agregados' ? 'Agregado en este movimiento' : 'Total'}</span>
+              <span className="text-[14px] font-semibold text-[#5A6B85]">{m.tipo === 'productos_agregados' ? 'Agregado en este movimiento' : reparto ? 'Abonado' : 'Total'}</span>
               <span className="text-[16px] font-bold tabular-nums">{q(totalItems)}</span>
             </div>
           )}

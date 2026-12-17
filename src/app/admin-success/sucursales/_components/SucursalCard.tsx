@@ -1,10 +1,10 @@
 'use client'
 
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
+
 import { Badge } from "@/components/ui/badge"
-import { Building, MapPin, Mic, SlidersHorizontal, LogIn, Edit, Trash2 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Building, MapPin, SlidersHorizontal, LogIn, Edit, Trash2 } from "lucide-react"
+
 import { ALL_FEATURES, type SucursalConDocId } from "../_hooks/use-sucursales-admin"
 
 interface SucursalCardProps {
@@ -12,7 +12,6 @@ interface SucursalCardProps {
   onIngresar: (sucursal: SucursalConDocId) => void
   onEditar: (sucursal: SucursalConDocId) => void
   onEliminar: (sucursal: SucursalConDocId) => void
-  onToggleVoice: (sucursal: SucursalConDocId, enabled: boolean) => void
 }
 
 export function SucursalCard({
@@ -20,9 +19,7 @@ export function SucursalCard({
   onIngresar,
   onEditar,
   onEliminar,
-  onToggleVoice,
 }: SucursalCardProps) {
-  const vozActiva = sucursal.features?.asistenteVoz !== false
   const totalModulos = ALL_FEATURES.length
   const activosCount = ALL_FEATURES.filter((f) => sucursal.features?.[f.id] !== false).length
 
@@ -63,27 +60,6 @@ export function SucursalCard({
             </span>
           </div>
 
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#1e1e1e] border border-[#2e2e2e]">
-            <div className="flex items-center gap-2 min-w-0">
-              <Mic className={cn("h-3.5 w-3.5 shrink-0", vozActiva ? "text-emerald-400" : "text-slate-500")} />
-              <span className="text-xs font-medium text-slate-300">Comandos de voz</span>
-              <span
-                className={cn(
-                  "text-[0.625rem] font-semibold px-1.5 py-0.5 rounded-full",
-                  vozActiva
-                    ? "bg-emerald-500/15 text-emerald-300"
-                    : "bg-[#252526] text-slate-400"
-                )}
-              >
-                {vozActiva ? 'Activo' : 'Inactivo'}
-              </span>
-            </div>
-            <Switch
-              checked={vozActiva}
-              onCheckedChange={(checked) => onToggleVoice(sucursal, checked)}
-              className="data-[state=checked]:bg-sky-600 data-[state=unchecked]:bg-[#313131]"
-            />
-          </div>
         </div>
       </div>
 

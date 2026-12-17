@@ -1,14 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react';
-import { useFirebase, useDoc, useMemoFirebase, useCollection, useUser } from '@/firebase'
-import { collection, doc } from 'firebase/firestore'
-import type { ProductoVirtual, GeneralesTragamonedas, Sucursal, Mesa, Tarifa, Producto, Cliente } from '@/lib/tipos'
-import { LogOut, Mic } from 'lucide-react'
+import { useFirebase, useDoc, useMemoFirebase, useUser } from '@/firebase'
+import { doc } from 'firebase/firestore'
+import type { Sucursal } from '@/lib/tipos'
+import { LogOut } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import QuickDispatchInput from './quick-dispatch-input'
-import VoiceAssistantDialog from './voice-assistant-dialog'
-import { cn } from '@/lib/utils';
+
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useSucursal } from '@/hooks/use-sucursal';
@@ -24,62 +22,12 @@ export function Header() {
   const { sucursalId, isLoading: isLoadingSucursal } = useSucursal();
   const { isAdmin } = useUser();
   const router = useRouter();
-  const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
-  // El menú Más del teléfono abre el asistente con este evento.
-  useEffect(() => {
-    const abrir = () => setVoiceDialogOpen(true);
-    window.addEventListener('abrir-asistente-voz', abrir);
-    return () => window.removeEventListener('abrir-asistente-voz', abrir);
-  }, []);
-
   const sucursalRef = useMemoFirebase(() => 
     (firestore && sucursalId) ? doc(firestore, 'sucursales', sucursalId) : null,
     [firestore, sucursalId]
   );
   const { data: sucursalData, isLoading: isLoadingSucursalData } = useDoc<Sucursal>(sucursalRef);
 
-  const mesasQuery = useMemoFirebase(() => 
-    (firestore && sucursalId) ? collection(firestore, `sucursales/${sucursalId}/mesas_de_billar`) : null,
-    [firestore, sucursalId]
-  );
-  const { data: mesasData } = useCollection<Mesa>(mesasQuery);
-
-  const productosQuery = useMemoFirebase(() => 
-    (firestore && sucursalId) ? collection(firestore, `sucursales/${sucursalId}/productos`) : null,
-    [firestore, sucursalId]
-  );
-  const { data: productosData } = useCollection<Producto>(productosQuery);
-
-  const productosVirtualesQuery = useMemoFirebase(() => 
-    (firestore && sucursalId) ? collection(firestore, `sucursales/${sucursalId}/productos_virtuales`) : null,
-    [firestore, sucursalId]
-  );
-  const { data: productosVirtualesData } = useCollection<ProductoVirtual>(productosVirtualesQuery);
-
-  const todosLosProductos = useMemo(() => {
-    const fisicos = productosData || [];
-    const virtuales = (productosVirtualesData || []).map(pv => ({ ...pv, esVirtual: true }));
-    return [...fisicos, ...virtuales];
-  }, [productosData, productosVirtualesData]);
-
-  const tarifasQuery = useMemoFirebase(() => 
-    (firestore && sucursalId) ? collection(firestore, `sucursales/${sucursalId}/tarifas`) : null,
-    [firestore, sucursalId]
-  );
-  const { data: tarifasData } = useCollection<Tarifa>(tarifasQuery);
-
-  const clientesQuery = useMemoFirebase(() => 
-    (firestore && sucursalId) ? collection(firestore, `sucursales/${sucursalId}/clientes`) : null,
-    [firestore, sucursalId]
-  );
-  const { data: clientesData } = useCollection<Cliente>(clientesQuery);
-
-  const maquinasQuery = useMemoFirebase(() => 
-    (firestore && sucursalId) ? collection(firestore, `sucursales/${sucursalId}/generales_tragamonedas`) : null,
-    [firestore, sucursalId]
-  );
-  const { data: maquinasData } = useCollection<GeneralesTragamonedas>(maquinasQuery);
-  
   const showQuickDispatch = !isLoadingSucursalData && sucursalData?.features?.ventasRapidas !== false;
 
   const handleExitImpersonation = () => {
@@ -140,26 +88,6 @@ export function Header() {
       <div className="hidden md:flex items-center gap-2">
         {showQuickDispatch && <QuickDispatchInput />}
 
-        {sucursalId && sucursalData?.features?.asistenteVoz !== false && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setVoiceDialogOpen(true)}
-                  className="h-8 w-8 rounded-full border-blue-500/30 hover:border-blue-400 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 shrink-0 aspect-square shadow-sm cursor-pointer"
-                >
-                  <Mic className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Asistente de Voz Inteligente</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        )}
-        
         <div className="flex items-center gap-2 ml-2">
             <UserNav />
             {isAdmin && sucursalId && (
@@ -185,21 +113,11 @@ export function Header() {
       </div>
 
       {/* Vista móvil: siempre clara (estilo Dist. La Fe 2.0); la venta rápida y el menú están en la barra inferior */}
-      {/* Teléfono: solo la franja de caja (voz, sesión y Panel Maestro están en el menú Más). Se desplaza con el contenido. */}
+      {/* Teléfono: solo la franja de caja (sesión y Panel Maestro están en el menú Más). Se desplaza con el contenido. */}
       {sucursalId && !isLoadingSucursal && !isLoadingSucursalData && (
         <CajaMovil features={sucursalData?.features} />
       )}
 
-      {/* Diálogo del Asistente de Voz */}
-      <VoiceAssistantDialog
-        open={voiceDialogOpen}
-        onOpenChange={setVoiceDialogOpen}
-        mesas={mesasData || []}
-        productos={todosLosProductos}
-        tarifas={tarifasData || []}
-        clientes={clientesData?.map(c => c.nombre) || []}
-        maquinas={maquinasData || []}
-      />
     </header>
   )
 }
