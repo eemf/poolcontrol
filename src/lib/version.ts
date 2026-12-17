@@ -12,9 +12,34 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 514,
+    build: 516,
     fecha: "2026-12-16",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b516",
+    descripcion: "Ícono de Android con margen",
+    cambios: [
+      "Ícono adaptable de Android: la bola ocupa cerca del 58 % para verse del tamaño de los demás íconos",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 515,
+    fecha: "2026-12-16",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b515",
+    descripcion: "Barra de botones de Android en gris oscuro",
+    cambios: [
+      "La barra de botones de Android de la app instalada usa el gris #1e1e1e de la barra inferior oscura",
+      "Se quita el dibujo detrás de la barra de Android, que este Chrome no admite",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 514,
+    fecha: "2026-12-16",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b514",
     descripcion: "Barra de navegación de Android con el color de la app",
