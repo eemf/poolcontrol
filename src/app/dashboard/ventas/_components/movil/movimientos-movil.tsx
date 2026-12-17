@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Vacio } from '@/components/movil/vacio';
 import { History } from '@/components/movil/iconos';
 import { CreditCard, Gift, HandCoins, ReceiptText, ShoppingBag, Trash2, Wallet, XCircle, Zap, type LucideIcon as Icon } from '@/components/movil/iconos';
@@ -13,6 +13,8 @@ import type { ItemMovimientoPOS, MovimientoRecientePOS, TipoMovimientoPOS } from
 import type { DetalleVenta } from '@/lib/tipos';
 import { fecha, PaginaHoja } from './comun';
 import { FilaPlana } from '@/components/movil/monto-grande';
+import { CuentasAbonadas, useCuentasAbonadas } from './detalle-abono';
+import { DetalleTraslado } from './detalle-traslado';
 import { doc, getDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { useSucursal } from '@/hooks/use-sucursal';
@@ -45,7 +47,8 @@ export const accion = (m: MovimientoRecientePOS) => {
   if (/trasladada a crédito/i.test(t)) return 'Pasó a crédito';
   const suc = t.match(/^Cuenta trasladada a (.+)/i);
   if (suc) return `Trasladada a ${suc[1]}`;
-  return t.replace(/\s*(en |a |de )?(la )?(venta|cuenta)?\s*#\d+/i, '').trim() || t;
+  // Solo palabras sueltas antes del número: «Venta Rápida #5974» no debe perder la «a» final.
+  return t.replace(/\s+(?:(?:en|a|de)\s+)?(?:la\s+)?(?:venta|cuenta)?\s*#\d+/i, '').trim() || t;
 };
 
 /** Día de un movimiento para agruparlos: Hoy, Ayer o la fecha con palabras. */
@@ -58,6 +61,13 @@ export const dia = (f: Date) => isToday(f) ? 'Hoy' : isYesterday(f) ? 'Ayer' : f
 export function Movimientos({ abierta, onCerrar, lista }: { abierta: boolean; onCerrar: () => void; lista: MovimientoRecientePOS[] }) {
   const [elegido, setElegido] = useState<MovimientoRecientePOS | null>(null);
   useEffect(() => { if (!abierta) setElegido(null); }, [abierta]);
+  // Al volver del detalle, la lista regresa a donde estaba (la hoja la vuelve a montar desde arriba).
+  const ancla = useRef<HTMLDivElement>(null);
+  const posicion = useRef(0);
+  const scroller = () => ancla.current?.closest('.overflow-y-auto') as HTMLElement | null;
+  const abrir = (m: MovimientoRecientePOS) => { posicion.current = scroller()?.scrollTop ?? 0; setElegido(m); };
+  useLayoutEffect(() => { if (!elegido) { const el = scroller(); if (el) el.scrollTop = posicion.current; } }, [elegido]);
+  useEffect(() => { if (!abierta) posicion.current = 0; }, [abierta]);
   const grupos: [string, MovimientoRecientePOS[]][] = [];
   for (const m of lista) {
     const d = dia(fecha(m.fecha));
@@ -67,6 +77,7 @@ export function Movimientos({ abierta, onCerrar, lista }: { abierta: boolean; on
   return (
     <HojaMovil open={abierta} onOpenChange={(o) => { if (elegido) setElegido(null); else if (!o) onCerrar(); }} titulo="Movimientos" altoFijo="78dvh"
       pagina={elegido ? { alto: 'contenido', onAtras: () => setElegido(null), contenido: <DetalleMovimiento m={elegido} onAtras={() => setElegido(null)} /> } : undefined}>
+      <div ref={ancla} className="hidden" />
       {lista.length === 0 ? (
         <Vacio icono={History} titulo="Aún no hay movimientos" texto="Aquí aparecen las ventas, pagos y abonos del turno." />
       ) : grupos.map(([d, ms]) => (
@@ -82,7 +93,7 @@ export function Movimientos({ abierta, onCerrar, lista }: { abierta: boolean; on
               const f = fecha(m.fecha);
               return (
                 <li key={m.id}>
-                  <button type="button" onClick={() => setElegido(m)} className="w-full flex gap-3 text-left rounded-xl active:bg-[#F4F7FB]">
+                  <button type="button" onClick={() => abrir(m)} className="w-full flex gap-3 text-left rounded-xl active:bg-[#F4F7FB]">
                     <span className="w-[44px] shrink-0 text-right leading-none pt-[3px]">
                       <span className="block text-[14px] font-bold tabular-nums">{format(f, 'h:mm')}</span>
                       <span className="block text-[11px] text-[#8A97AB] mt-0.5">{format(f, 'a')}</span>
@@ -126,8 +137,11 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
   const totalItems = (m.items || []).reduce((t, i) => t + (i.subtotal ?? 0), 0);
   const items = m.items && m.items.length > 0;
   const texto = m.descripcion || m.titulo;
-  const reparto = m.tipo === 'abono' && items; // Abono general: las filas son las cuentas que recibieron el dinero.
+  // Abono general o cortesía de varias cuentas: las filas son las ventas, no productos.
+  const reparto = !!items && m.items!.every((i) => /^Venta #/.test(i.nombre));
   const cuenta = useCuentaDelPago(m);
+  const abonadas = useCuentasAbonadas(m);
+  const cliente = m.clienteNombre || abonadas?.find((c) => c.cliente)?.cliente;
   const filas = completarFilas(m.items || [], cuenta?.detalles);
   return (
     <PaginaHoja atras="Movimientos" titulo="Detalle" onAtras={onAtras}>
@@ -137,17 +151,21 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
           <p className={cn('mt-0.5 text-[40px] leading-none font-extrabold tabular-nums tracking-[-0.03em]', entra && 'text-[#1F8A4C]')}>{entra ? '+' : ''}{q(m.montoTotal)}</p>
         ) : null}
         <p className="mt-2 text-[14px] text-[#8A97AB]">
-          {[m.clienteNombre, m.idVenta && !reparto ? `Cuenta #${m.idVenta}` : null, m.montoTotal && !entra ? 'total de la cuenta' : null].filter(Boolean).join(' · ')}
+          {[cliente, m.idVenta && !reparto && m.tipo !== 'abono' ? `Venta #${m.idVenta}` : null, m.montoTotal && !entra && !m.trasladoId ? 'total de la venta' : null].filter(Boolean).join(' · ')}
         </p>
         {cuenta && (
           <span className={cn('mt-2.5 inline-flex rounded-full px-3 py-1 text-[13px] font-semibold', cuenta.saldo < 0.01 ? 'bg-[#E4F4EA] text-[#1F8A4C]' : 'bg-[#FDF0D8] text-[#B26A00]')}>
-            {cuenta.saldo < 0.01 ? (cuenta.actual ? 'La cuenta ya está pagada' : 'Cuenta liquidada') : `${cuenta.actual ? 'Hoy la cuenta debe' : 'Pago parcial · quedaron'} ${q(cuenta.saldo)}`}
+            {cuenta.saldo < 0.01 ? (cuenta.actual ? 'La venta ya está pagada' : 'Venta liquidada') : `${cuenta.actual ? 'Hoy la venta debe' : 'Pago parcial · quedaron'} ${q(cuenta.saldo)}`}
           </span>
         )}
       </div>
 
       {/* Lo principal: los artículos del movimiento o, si no tiene, su descripción completa. */}
-      {items ? (
+      {m.trasladoId ? (
+        <DetalleTraslado id={m.trasladoId} />
+      ) : abonadas && abonadas.length > 0 ? (
+        <CuentasAbonadas cuentas={abonadas} />
+      ) : items ? (
         <section>
           <div className="divide-y divide-[#EEF1F6]">
             {filas.map((i, k) => {
@@ -175,12 +193,12 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
           {/* Pago: cuánto era la cuenta, cuánto se pagó y cuánto quedó. */}
           {m.tipo === 'pago' && cuenta && !cuenta.actual && cuenta.total !== undefined ? (
             <div>
-              <FilaPlana t="Total de la cuenta" v={q(cuenta.total)} />
+              <FilaPlana t="Total de la venta" v={q(cuenta.total)} />
               <FilaPlana t="Pagado en este movimiento" v={q(totalItems)} clase="text-[#1F8A4C]" />
-              <FilaPlana t={cuenta.saldo < 0.01 ? 'Cuenta liquidada' : 'Quedó pendiente'} v={q(cuenta.saldo)} clase={cuenta.saldo < 0.01 ? 'text-[#1F8A4C]' : 'text-[#B26A00]'} fuerte />
+              <FilaPlana t={cuenta.saldo < 0.01 ? 'Venta liquidada' : 'Quedó pendiente'} v={q(cuenta.saldo)} clase={cuenta.saldo < 0.01 ? 'text-[#1F8A4C]' : 'text-[#B26A00]'} fuerte />
             </div>
           ) : totalItems > 0 ? (
-            <FilaPlana t={m.tipo === 'productos_agregados' ? 'Agregado en este movimiento' : reparto ? 'Abonado' : m.tipo === 'pago' ? 'Pagado' : 'Total'} v={q(totalItems)} fuerte />
+            <FilaPlana t={m.tipo === 'productos_agregados' ? 'Agregado en este movimiento' : reparto ? (m.tipo === 'abono' ? 'Abonado' : 'Liquidado') : m.tipo === 'pago' ? 'Pagado' : 'Total'} v={q(totalItems)} fuerte />
           ) : null}
         </section>
       ) : texto ? (

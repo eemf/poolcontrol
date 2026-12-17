@@ -11,7 +11,7 @@ import {
   TableProperties,
   Truck, Scale, HandCoins, Landmark, BookUser, CalendarDays, 
   Calendar, PiggyBank, FileClock, MonitorCheck, Ghost, Layers, Moon, Wrench, Bell, Eraser, Layout, ChevronUp, Building2, Info,
-  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type
+  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type, FlaskConical, PanelTop
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -114,6 +114,14 @@ export const navItems: NavItemType[] = [
       { href: '/dashboard/configuraciones/tragamonedas', label: 'Tragamonedas', icon: Dices, iconColor: 'text-amber-400', permission: 'config.tragamonedas', feature: 'configTragamonedas' },
       { href: '/dashboard/configuraciones/apariencia', label: 'Tamaño de Fuente', icon: Type, iconColor: 'text-sky-400' },
       { href: '/dashboard/configuraciones/acerca-de', label: 'Acerca del Sistema', icon: Info, iconColor: 'text-cyan-400', permission: 'dashboard.ver' },
+    ]
+  },
+  {
+    label: 'Pruebas',
+    icon: FlaskConical,
+    iconColor: 'text-violet-400',
+    items: [
+      { href: '/dashboard/pruebas/barra-informacion', label: 'Barra de Información', icon: PanelTop, iconColor: 'text-sky-400' },
     ]
   },
 

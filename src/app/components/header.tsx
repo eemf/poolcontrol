@@ -15,7 +15,8 @@ import { UserNav } from './user-nav';
 import { BolaBillarIcon } from '@/components/comunes';
 import { appVersion } from '@/lib/version';
 import Link from 'next/link';
-import { CashDisplay, CajaMovil } from './cash-display';
+import { CashDisplay } from './cash-display';
+import { CajaMovil } from './caja-movil';
 
 export function Header() {
   const { firestore } = useFirebase();

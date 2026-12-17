@@ -449,6 +449,50 @@ export async function liquidarComoConsumoInterno(
 }
 
 /**
+ * Cortesía de varias cuentas del mismo cliente a la vez (autorizada con su PIN): las liquida todas como consumo
+ * interno en una sola transacción, con los mismos cambios que la cortesía de una cuenta, y deja un solo registro
+ * con el reparto por venta. Si alguna falla, no se liquida ninguna.
+ */
+export async function liquidarVariasComoConsumoInterno(
+  firestore: Firestore,
+  sucursalId: string,
+  ventaDocIds: string[],
+  usuarioId: string
+) {
+  const sid = validarSucursal(sucursalId);
+  if (ventaDocIds.length === 0) throw new Error('No hay cuentas para liquidar.');
+  return runTransaction(firestore, async (transaction) => {
+    const refs = ventaDocIds.map((id) => doc(firestore, `sucursales/${sid}/ventas`, id));
+    const snaps = await Promise.all(refs.map((r) => transaction.get(r)));
+    const ventas = snaps.map((sn) => {
+      if (!sn.exists()) throw new Error('Una de las cuentas ya no existe.');
+      return { ref: sn.ref, v: sn.data() as Venta };
+    }).filter(({ v }) => (v.saldo || 0) > 0);
+    if (ventas.length === 0) throw new Error('Las cuentas ya no tienen saldo pendiente.');
+
+    for (const { ref } of ventas) transaction.update(ref, { estado: 'Pagada', saldo: 0, metodoPago: 'Consumo Interno' });
+
+    const total = ventas.reduce((t, { v }) => t + (v.saldo || 0), 0);
+    const nombreCliente = ventas[0].v.nombreCliente;
+    registrarAuditoria(firestore, sid, {
+      usuarioId,
+      categoria: 'VENTAS',
+      accion: 'VENTA_CONSUMO_INTERNO',
+      titulo: ventas.length > 1 ? 'Cortesía de varias cuentas' : `Venta #${ventas[0].v.idVenta} liquidada como cortesía`,
+      descripcion: `${nombreCliente} - ${ventas.length} ${ventas.length === 1 ? 'cuenta liquidada' : 'cuentas liquidadas'} como cortesía por Q${total.toFixed(2)}`,
+      detalles: {
+        clienteId: ventas[0].v.clienteId,
+        nombreCliente,
+        total,
+        metodoPago: 'Consumo Interno',
+        distribucion: ventas.map(({ v }) => ({ idVenta: v.idVenta, monto: v.saldo || 0, esCredito: v.estado === 'credito', saldoRestante: 0 })),
+      },
+    }, transaction);
+    return { cuentas: ventas.length, total };
+  });
+}
+
+/**
  * Pasa una venta pendiente al estado de crédito y actualiza el balance global de monedas si corresponde.
  */
 export async function pasarVentaACredito(firestore: Firestore, sucursalId: string, ventaId: string, usuarioId?: string) {
@@ -816,7 +860,7 @@ export async function procesarPagoUnificado(
             categoria: 'VENTAS',
             accion: 'VENTA_PAGAR',
             titulo: `Pago unificado venta #${ventaPrincipal.idVenta}`,
-            descripcion: `${ventaPrincipal.nombreCliente} - Total pagado: Q${(totalPagadoPrincipal + (tarConsumo + efeConsumo + tarMesas + efeMesas + tarMonedas + efeMonedas)).toFixed(2)} (${metodoDePago})`,
+            descripcion: `${ventaPrincipal.nombreCliente} - Total pagado: Q${(tarConsumo + efeConsumo + tarMesas + efeMesas + tarMonedas + efeMonedas).toFixed(2)} (${metodoDePago})`,
             detalles: {
                 ventaPrincipalId,
                 clienteId,

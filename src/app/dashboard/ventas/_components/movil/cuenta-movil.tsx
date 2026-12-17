@@ -10,6 +10,7 @@ const qDec = q;
 import { usePermissions } from '@/hooks/use-permissions';
 import { cn } from '@/lib/utils';
 import { CAMPO } from '@/components/movil/campos';
+import { Segmentado } from '@/components/movil/kit-movil';
 import type { Venta } from '@/lib/tipos';
 import { BotonPie, cuando, fecha, PaginaHoja, type V } from './comun';
 import { format } from 'date-fns';
@@ -239,17 +240,56 @@ function Cobro({ v, venta, onAtras, onAbono }: { v: V; venta: Venta; onAtras: ()
   );
 }
 
-/** Cortesía o consumo interno: el cliente o empleado autoriza con su PIN de 4 dígitos. */
+/**
+ * Cortesía o consumo interno: el cliente o empleado autoriza con su PIN de 4 dígitos. Si el cliente tiene más cuentas
+ * con saldo (abiertas o a crédito), se puede liquidar todas de una vez en lugar de una por una.
+ */
 function Cortesia({ v, venta }: { v: V; venta: Venta }) {
   const d = v.dialogsProps.state, da = v.dialogsProps.actions;
   const [enviando, setEnviando] = useState(false);
-  const confirmar = async () => { if (d.pinConsumo.length < 4 || enviando) return; setEnviando(true); try { await da.confirmarConsumoInterno(); } finally { setEnviando(false); } };
+  const cuentas = da.cuentasDelClienteConSaldo(venta.clienteId);
+  const varias = cuentas.length > 1;
+  // Por defecto van todas marcadas; el usuario quita las que no se liquidan.
+  const [todas, setTodas] = useState(false);
+  const [marcadas, setMarcadas] = useState<Set<string>>(() => new Set(cuentas.map((c) => c.id)));
+  const elegidas = varias && todas ? cuentas.filter((c) => marcadas.has(c.id)) : [venta];
+  const monto = elegidas.reduce((t, c) => t + (c.saldo || 0), 0);
+  const alternar = (id: string) => setMarcadas((m) => { const n = new Set(m); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const listo = d.pinConsumo.length === 4 && elegidas.length > 0;
+  const confirmar = async () => { if (!listo || enviando) return; setEnviando(true); try { await da.confirmarConsumoInterno(elegidas.map((c) => c.id)); } finally { setEnviando(false); } };
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-white">
       <div className="px-6 pt-2 pb-4 text-center">
         <span className="mx-auto h-14 w-14 rounded-full bg-[#EEE8FB] text-[#6B4FBB] flex items-center justify-center"><Gift className="h-7 w-7" strokeWidth={1.9} /></span>
-        <DialogTitle className="mt-3 text-[20px] font-bold">Cortesía de {q(venta.saldo)}</DialogTitle>
-        <DialogDescription className="mt-1 text-[14px] text-[#5A6B85]">{venta.nombreCliente} autoriza con su PIN. La cuenta queda liquidada como consumo interno.</DialogDescription>
+        <DialogTitle className="mt-3 text-[20px] font-bold">Cortesía de {q(monto)}</DialogTitle>
+        <DialogDescription className="mt-1 text-[14px] text-[#5A6B85]">
+          {venta.nombreCliente} autoriza con su PIN. {elegidas.length > 1 ? `Las ${elegidas.length} cuentas elegidas quedan liquidadas` : 'La cuenta queda liquidada'} como consumo interno.
+        </DialogDescription>
+        {varias && (
+          <div className="mt-4 text-left">
+            <Segmentado opciones={['Esta cuenta', `Todas (${cuentas.length})`]} valor={todas ? `Todas (${cuentas.length})` : 'Esta cuenta'} onChange={(o) => setTodas(o !== 'Esta cuenta')} />
+            {todas && <>
+            <div className="mt-3 flex items-baseline justify-between text-[13px] text-[#5A6B85]">
+              <span>Cuentas a liquidar · {elegidas.length} de {cuentas.length}</span>
+              <button type="button" onClick={() => setMarcadas(new Set(elegidas.length === cuentas.length ? [] : cuentas.map((c) => c.id)))} className="font-semibold text-[#0B7C77] active:opacity-60">
+                {elegidas.length === cuentas.length ? 'Quitar todas' : 'Marcar todas'}
+              </button>
+            </div>
+            <div className="mt-1 divide-y divide-[#EEF1F6]">
+              {cuentas.map((c) => {
+                const si = marcadas.has(c.id);
+                return (
+                  <button key={c.id} type="button" role="checkbox" aria-checked={si} onClick={() => alternar(c.id)} className="w-full flex items-center gap-3 py-2.5 text-[14.5px] text-left active:opacity-60">
+                    <span className={cn('h-[22px] w-[22px] shrink-0 rounded-full border-2 flex items-center justify-center transition', si ? 'bg-[#6B4FBB] border-[#6B4FBB] text-white' : 'border-[#C9D2DF]')}>{si && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
+                    <span className={cn('flex-1', !si && 'text-[#8A97AB]')}>Venta #{c.idVenta}{c.id === venta.id ? ' · esta' : ''}{c.estado === 'credito' ? ' · crédito' : ''}</span>
+                    <span className={cn('font-bold tabular-nums', !si && 'text-[#8A97AB] line-through')}>{q(c.saldo || 0)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            </>}
+          </div>
+        )}
         <input type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={4} autoFocus value={d.pinConsumo}
           onChange={(e) => da.setPinConsumo(e.target.value.replace(/\D/g, '').slice(0, 4))} onKeyDown={(e) => { if (e.key === 'Enter') confirmar(); }}
           aria-label="PIN de autorización" placeholder="••••"
@@ -257,7 +297,7 @@ function Cortesia({ v, venta }: { v: V; venta: Venta }) {
       </div>
       <div className="shrink-0 px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-[#EDF1F7] grid grid-cols-[auto_1fr] gap-2">
         <button type="button" disabled={enviando} onClick={() => da.setDialogoConsumoInternoAbierto(false)} className="h-[52px] px-5 rounded-full bg-[#EDF1F7] text-[15px] font-bold disabled:opacity-45">Cancelar</button>
-        <BotonPie texto="Liquidar como cortesía" cargando={enviando} deshabilitado={d.pinConsumo.length < 4} onClick={confirmar} />
+        <BotonPie texto="Liquidar como cortesía" cargando={enviando} deshabilitado={!listo} onClick={confirmar} />
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ html.movil-oscuro {
   --mo-verde: #4ADE80; --mo-verde-suave: rgba(74,222,128,.14); --mo-verde-borde: rgba(74,222,128,.3);
   --mo-violeta: #B39DFA; --mo-violeta-suave: rgba(167,139,250,.16);
   --mo-panel-vidrio: rgba(30,30,30,.95); --mo-aviso: rgba(37,37,38,.92);
+  --mo-isla: linear-gradient(135deg, #2a2a2b 0%, #232f2e 65%, #173c39 100%);
 }
 @media (max-width: 767px) {
   /* Modo claro del teléfono: fondo blanco aunque el escritorio esté en oscuro (pantallas de carga, redirecciones). */

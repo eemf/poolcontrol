@@ -18,7 +18,7 @@ import {
   guardarVentaYActualizarStock, 
   eliminarProductoDeVenta,
   procesarPagoVenta, 
-  liquidarComoConsumoInterno, 
+  liquidarComoConsumoInterno, liquidarVariasComoConsumoInterno, 
   descontarStockVirtualTemporal, 
   devolverStockVirtualTemporal,
   procesarPagoUnificado,
@@ -217,7 +217,7 @@ export function useVentas() {
             } else if (Array.isArray(detalles.distribucion) && detalles.distribucion.length > 0) {
               // Abono general: cada cuenta que recibió parte del dinero.
               items = detalles.distribucion.map((r: any) => ({
-                nombre: `Cuenta #${r.idVenta}${r.esCredito ? ' · crédito' : ''}${r.saldoRestante > 0.009 ? ` · queda Q${Number(r.saldoRestante).toFixed(2)}` : ' · liquidada'}`,
+                nombre: `Venta #${r.idVenta}${r.esCredito ? ' · crédito' : ''}${r.saldoRestante > 0.009 ? ` · queda Q${Number(r.saldoRestante).toFixed(2)}` : ' · liquidada'}`,
                 cantidad: 1,
                 subtotal: r.monto,
               }));
@@ -239,20 +239,27 @@ export function useVentas() {
               }];
             }
 
+            // Traslados: el registro no guarda cliente ni venta aparte; vienen en la descripción.
+            const tr = detalles.trasladoCuentaId ? String(data.descripcion || '').match(/^Venta #(\d+) \(([^)]*)\)|asignada a (.+?) por Q/) : null;
+            // Pago unificado de la versión de escritorio: cliente y total pagado solo vienen en la descripción.
+            const pu = String(data.descripcion || '').match(/^(.+?) - Total pagado: Q([\d.]+)/);
             movs.push({
               id: d.id,
               tipo,
               titulo: data.titulo || 'Operación POS',
               descripcion: data.descripcion || '',
-              idVenta: detalles.idVenta,
-              clienteNombre: detalles.nombreCliente || detalles.cliente,
-              montoTotal: detalles.total ?? detalles.monto ?? detalles.montoPagado ?? detalles.montoAbonado ?? detalles.montoAbono ?? detalles.totalLiquidado ?? detalles.totalPagadoPrincipal,
+              idVenta: detalles.idVenta ?? tr?.[1] ?? String(data.titulo || '').match(/#(\d+)/)?.[1],
+              clienteNombre: detalles.nombreCliente || detalles.cliente || tr?.[2] || tr?.[3] || pu?.[1],
+              clienteId: detalles.clienteId || undefined,
+              // La descripción antigua sumaba dos veces lo de la venta principal: se descuenta.
+              montoTotal: (pu ? detalles.montoPagado ?? Math.max(0, Number(pu[2]) - (Number(detalles.totalPagadoPrincipal) || 0)) : undefined) ?? detalles.total ?? detalles.monto ?? detalles.montoPagado ?? detalles.montoAbonado ?? detalles.montoAbono ?? detalles.totalLiquidado ?? detalles.totalPagadoPrincipal ?? detalles.montoTrasladado,
               metodoPago: detalles.metodoDePago || detalles.metodoPago || detalles.metodo || (tipo === 'venta_rapida' ? 'Efectivo' : undefined),
               promocionNombre: detalles.promocionNombre || undefined,
               fecha,
               usuarioNombre: data.usuarioNombre || 'Operador',
               items,
               ventaDocId: detalles.ventaDocId || detalles.ventaPrincipalId || undefined,
+              trasladoId: detalles.trasladoCuentaId || undefined,
               totalCuenta: typeof detalles.totalVenta === 'number' ? detalles.totalVenta : undefined,
               saldoRestante: typeof detalles.saldoRestante === 'number' ? detalles.saldoRestante : undefined,
             });
@@ -904,11 +911,23 @@ export function useVentas() {
 
   const abrirDialogoConsumoInterno = (venta: Venta) => { setVentaParaConsumo(venta); setPinConsumo(''); setDialogoConsumoInternoAbierto(true); };
 
-  const confirmarConsumoInterno = async () => {
+  /** Cuentas del mismo cliente con saldo (abiertas y a crédito), para la cortesía de todas a la vez. */
+  const cuentasDelClienteConSaldo = (clienteId: string) =>
+    [...ventasPendientes, ...ventasACredito].filter(v => v.clienteId === clienteId && (v.saldo || 0) > 0);
+
+  // Recibe las cuentas elegidas; el diálogo de escritorio pasa el evento del clic, así que solo cuenta un arreglo.
+  const confirmarConsumoInterno = async (elegidas?: unknown) => {
     if (!firestore || !sucursalId || !ventaParaConsumo || !pinConsumo || !user) return;
     const c = clientes.find(x => x.id === ventaParaConsumo.clienteId);
     if (c?.pinConsumoInterno !== pinConsumo) return toast({ title: "Error", description: "PIN incorrecto", variant: "destructive" });
     try {
+      const ids = Array.isArray(elegidas) ? elegidas.filter((x): x is string => typeof x === 'string') : [];
+      if (ids.length > 1 || (ids.length === 1 && ids[0] !== ventaParaConsumo.id)) {
+        const r = await liquidarVariasComoConsumoInterno(firestore, sucursalId, ids, user.uid);
+        setDialogoConsumoInternoAbierto(false); toast({ title: "Cortesía registrada", description: `${r.cuentas} cuentas liquidadas · Q${r.total.toFixed(2)}` });
+        clienteInputRef.current?.focus();
+        return;
+      }
       await liquidarComoConsumoInterno(firestore, sucursalId, ventaParaConsumo.id, user.uid);
       setDialogoConsumoInternoAbierto(false); toast({ title: "Consumo Interno Registrado" });
       clienteInputRef.current?.focus();
@@ -1151,11 +1170,15 @@ export function useVentas() {
     }
   };
 
+  // Nombre del cliente desde la lista de clientes cuando el registro solo guardó su ID.
+  const conNombre = (m: MovimientoRecientePOS) => m.clienteNombre || !m.clienteId ? m : { ...m, clienteNombre: clientes.find((c) => c.id === m.clienteId)?.nombre };
+  const movimientosConNombre = useMemo(() => ultimosMovimientos.map(conNombre), [ultimosMovimientos, clientes]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return {
     isLoadingSucursal,
     cargando,
-    ultimaAccion,
-    ultimosMovimientos,
+    ultimaAccion: ultimaAccion && conNombre(ultimaAccion),
+    ultimosMovimientos: movimientosConNombre,
     dialogoMovimientosAbierto,
     setDialogoMovimientosAbierto,
     ultimaCuentaModificadaId,
@@ -1306,6 +1329,7 @@ export function useVentas() {
         confirmarPasarACredito,
         procederAGuardarVenta,
         confirmarConsumoInterno,
+        cuentasDelClienteConSaldo,
         setIncluirCreditoEnPago,
         setAlertaEliminarItemAbierta,
         confirmarEliminarItem,

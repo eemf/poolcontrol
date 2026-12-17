@@ -93,7 +93,8 @@ interface POSDialogsProps {
     manejarConfirmarEliminarCliente: () => void;
     confirmarPasarACredito: (v: Venta) => void;
     procederAGuardarVenta: () => void;
-    confirmarConsumoInterno: () => void;
+    confirmarConsumoInterno: (elegidas?: unknown) => void;
+    cuentasDelClienteConSaldo: (clienteId: string) => Venta[];
     setAlertaEliminarItemAbierta: (val: boolean) => void;
     confirmarEliminarItem: () => void;
     setDialogoTrasladoSucursalAbierto?: (val: boolean) => void;

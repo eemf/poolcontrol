@@ -52,6 +52,7 @@ export function VentasMovil({ v }: { v: V }) {
   const lista = buscando ? todas : credito ? s.ventasACredito : s.ventasPendientes;
   const filtradas = f ? lista.filter((x) => x.nombreCliente.toLowerCase().includes(f) || String(x.idVenta).includes(f)) : lista;
   const total = (l: Venta[]) => l.reduce((t, x) => t + (x.saldo || 0), 0);
+  const saldoMonedas = (l: Venta[]) => l.reduce((t, x) => t + (x.detalles || []).filter((i) => i.esVirtual).reduce((a, i) => a + (i.saldo || 0), 0), 0);
   // Lo que el cliente debe fuera de esta cuenta, separado en crédito propio y saldo trasladado (por artículo o la cuenta entera).
   const deudaDe = (id: string) => s.ventasACredito.filter((x) => x.clienteId === id).reduce((t, x) => {
     const saldo = x.saldo || 0;
@@ -75,7 +76,8 @@ export function VentasMovil({ v }: { v: V }) {
     return [...m.entries()].map(([k, g]) => {
       const cred = g.cuentas.filter((x) => x.estado === 'credito');
       // El total del cliente es solo lo de crédito; si no tiene crédito, se muestra lo abierto.
-      return { k, ...g, nCredito: cred.length, nAbiertas: g.cuentas.length - cred.length, total: cred.length ? total(cred) : total(g.cuentas) };
+      const base = cred.length ? cred : g.cuentas;
+      return { k, ...g, nCredito: cred.length, nAbiertas: g.cuentas.length - cred.length, total: total(base), monedas: saldoMonedas(base) };
     }).sort((p, q2) => (q2.nCredito ? 1 : 0) - (p.nCredito ? 1 : 0) || q2.total - p.total);
   }, [filtradas]);
   const alternar = (k: string) => setAbiertos((p) => { const n = new Set(p); if (n.has(k)) n.delete(k); else n.add(k); return n; });
@@ -122,6 +124,7 @@ export function VentasMovil({ v }: { v: V }) {
             const creditoF = filtradas.filter((x) => x.estado === 'credito');
             const soloCredito = abiertasF.length === 0 && creditoF.length > 0;
             const mixto = abiertasF.length > 0 && creditoF.length > 0;
+            const monedasF = saldoMonedas(filtradas);
             return (
               <div className="mt-3">
                 <div className="flex items-end justify-between gap-3">
@@ -138,6 +141,11 @@ export function VentasMovil({ v }: { v: V }) {
                     <Users className="h-4 w-4" />Por cliente
                   </button>
                 </div>
+                {/* De ese total, cuánto es de monedas (enteras) y cuánto de consumo. */}
+                <p className="mt-1 flex items-center gap-3 text-[14px] font-semibold tabular-nums">
+                  <span className="flex items-center gap-1.5" aria-label="Monedas"><Coins className="h-4 w-4 text-[#B26A00]" />Q{Math.round(monedasF)}<span className="font-normal text-[#5A6B85]">monedas</span></span>
+                  <span className="flex items-center gap-1.5" aria-label="Consumo"><ShoppingBag className="h-4 w-4 text-[#0B7C77]" />{q(Math.max(0, total(filtradas) - monedasF))}<span className="font-normal text-[#5A6B85]">consumo</span></span>
+                </p>
                 {mixto && (
                   <p className="mt-0.5 text-[12.5px] text-[#5A6B85] tabular-nums">
                     Abiertas <b className="text-[#14284B]">{q(total(abiertasF))}</b> · Crédito <b className="text-[#B26A00]">{q(total(creditoF))}</b>
@@ -163,7 +171,7 @@ export function VentasMovil({ v }: { v: V }) {
           </div>
           {/* El total y, a su lado, cuánto de ese saldo es de monedas (enteras) y cuánto de consumo. */}
           {(() => {
-            const monedas = lista.reduce((t, x) => t + (x.detalles || []).filter((i) => i.esVirtual).reduce((a, i) => a + (i.saldo || 0), 0), 0);
+            const monedas = saldoMonedas(lista);
             const consumo = Math.max(0, total(lista) - monedas);
             return (
               <div className="mt-4 flex items-end justify-between gap-3">
@@ -201,7 +209,14 @@ export function VentasMovil({ v }: { v: V }) {
                       {[g.nCredito && `${g.nCredito} a crédito`, g.nAbiertas && `${g.nAbiertas} ${g.nAbiertas === 1 ? 'abierta' : 'abiertas'}`].filter(Boolean).join(' · ')}
                     </span>
                   </span>
-                  <span className={cn('text-[16px] font-bold tabular-nums shrink-0', g.nCredito > 0 && 'text-[#B26A00]')}>{q(g.total)}</span>
+                  {/* Total del cliente y, debajo, cuánto es de monedas (enteras) y cuánto de consumo. */}
+                  <span className="shrink-0 text-right leading-tight">
+                    <span className={cn('block text-[16px] font-bold tabular-nums', g.nCredito > 0 && 'text-[#B26A00]')}>{q(g.total)}</span>
+                    <span className="mt-1 flex items-center justify-end gap-2 text-[12.5px] font-semibold tabular-nums text-[#5A6B85]">
+                      <span className="flex items-center gap-1" aria-label="Monedas"><Coins className="h-3.5 w-3.5 text-[#B26A00]" />Q{Math.round(g.monedas)}</span>
+                      <span className="flex items-center gap-1" aria-label="Consumo"><ShoppingBag className="h-3.5 w-3.5 text-[#0B7C77]" />{q(Math.max(0, g.total - g.monedas))}</span>
+                    </span>
+                  </span>
                 </button>
                 {abierto && <div className="pl-6">{g.cuentas.map((x) => <FilaCuenta key={x.id} {...filaProps} x={x} />)}</div>}
               </div>
