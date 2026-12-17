@@ -12,9 +12,19 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 502,
+    build: 503,
     fecha: "2026-12-16",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b503",
+    descripcion: "Agrupar cuentas por cliente al buscar",
+    cambios: ["Al buscar cuentas, el botón Por cliente agrupa las cuentas de cada cliente con su total; al tocarlo se despliegan", "La lista de ventas móvil se dividió en archivos más pequeños"],
+  },
+  {
+    version: "2.0.0",
+    build: 502,
+    fecha: "2026-12-16",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b502",
     descripcion: "Monedas y consumo junto al total de cuentas",
