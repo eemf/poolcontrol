@@ -221,6 +221,16 @@ export function useVentas() {
                 cantidad: 1,
                 subtotal: r.monto,
               }));
+            } else if (Array.isArray(detalles.itemsPagados) && detalles.itemsPagados.length > 0) {
+              // Pago: los productos que se saldaron y cuánto se aplicó a cada uno.
+              items = detalles.itemsPagados.map((it: any) => ({
+                nombre: it.nombre || 'Producto',
+                cantidad: Number(it.cantidad) || 0, // 0: pago anterior que no guardó la cantidad
+                subtotal: it.monto,
+                totalItem: typeof it.subtotal === 'number' ? it.subtotal : undefined,
+                precioUnitario: typeof it.precio === 'number' ? it.precio : undefined,
+                saldoItem: typeof it.saldo === 'number' ? it.saldo : undefined,
+              }));
             } else if (detalles.productoEliminado) {
               items = [{
                 nombre: detalles.productoEliminado,
@@ -242,6 +252,9 @@ export function useVentas() {
               fecha,
               usuarioNombre: data.usuarioNombre || 'Operador',
               items,
+              ventaDocId: detalles.ventaDocId || detalles.ventaPrincipalId || undefined,
+              totalCuenta: typeof detalles.totalVenta === 'number' ? detalles.totalVenta : undefined,
+              saldoRestante: typeof detalles.saldoRestante === 'number' ? detalles.saldoRestante : undefined,
             });
           });
 

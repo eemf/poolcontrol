@@ -13,6 +13,10 @@ export interface ItemMovimientoPOS {
   cantidad: number;
   precioUnitario?: number;
   subtotal?: number;
+  /** Pagos: total del producto en la cuenta, para ver si se pagó completo o solo una parte. */
+  totalItem?: number;
+  /** Pagos: lo que le quedó pendiente al producto después del pago (0 = pagado completo). */
+  saldoItem?: number;
 }
 
 export interface MovimientoRecientePOS {
@@ -28,5 +32,10 @@ export interface MovimientoRecientePOS {
   fecha: Date;
   usuarioNombre?: string;
   items?: ItemMovimientoPOS[];
+  /** Documento de la cuenta, para consultar su saldo cuando el registro no lo guardó. */
+  ventaDocId?: string;
+  /** Pagos: total de la cuenta y lo que quedó pendiente después de este pago. */
+  totalCuenta?: number;
+  saldoRestante?: number;
 }
 

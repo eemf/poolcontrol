@@ -410,7 +410,10 @@ export async function procesarPagoVenta(
                     cliente: ventaActual.nombreCliente,
                     montoPagado: totalPagadoGlobal,
                     metodoPago: metodoDePago,
-                    itemsPagados: resumenSaldados.map(i => ({ nombre: i.nombreProducto, monto: i.montoAplicado }))
+                    // Para saber después si el pago liquidó la cuenta o fue parcial.
+                    totalVenta: ventaActual.total,
+                    saldoRestante: nuevoSaldoActual,
+                    itemsPagados: resumenSaldados.map(i => ({ idDetalle: i.idDetalle, nombre: i.nombreProducto, cantidad: i.cantidad, precio: i.cantidad ? (i.subtotalItem ?? 0) / i.cantidad : i.subtotalItem, monto: i.montoAplicado, subtotal: i.subtotalItem, saldo: 0 }))
                 }
             }, transaction);
         }
@@ -715,6 +718,7 @@ export async function procesarPagoUnificado(
         });
 
         // --- PROCESAMIENTO VENTAS CRÉDITO ---
+        const saldadosCredito: any[] = [];
         for (const vDoc of ventasCreditoDocs) {
             const vData = vDoc.data() as Venta;
             let totalPagadoVenta = 0;
@@ -776,6 +780,7 @@ export async function procesarPagoUnificado(
                 clienteNombre: vData.nombreCliente, montoTotalPagado: totalPagadoVenta, ventaTotal: vData.total, 
                 metodoPago: metodoDePago, usuarioId, itemsSaldados: saldadosVenta, grupoPagoId
             });
+            saldadosCredito.push(...saldadosVenta);
         }
 
         aplicarActualizacionTraslados(transaction, trasladosSnapsUnificado, montosPorTrasladoUnificado);
@@ -816,8 +821,19 @@ export async function procesarPagoUnificado(
                 ventaPrincipalId,
                 clienteId,
                 metodoDePago,
+                cliente: ventaPrincipal.nombreCliente,
+                idVenta: ventaPrincipal.idVenta,
                 totalPagadoPrincipal,
-                ventasCreditoAfectadas: ventasCreditoDocs.length
+                ventasCreditoAfectadas: ventasCreditoDocs.length,
+                totalVenta: ventaPrincipal.total,
+                saldoRestante: nuevoSaldoPrincipal,
+                montoPagado: [...saldadosPrincipal, ...saldadosCredito].reduce((t, i) => t + (i.montoAplicado || 0), 0),
+                // Lo que se pagó, producto por producto (con su cuenta si viene de crédito).
+                itemsPagados: [...saldadosPrincipal, ...saldadosCredito].map((i) => ({
+                    nombre: i.idVenta !== ventaPrincipal.idVenta ? `${i.nombreProducto} · cuenta #${i.idVenta}` : i.nombreProducto,
+                    idDetalle: i.idDetalle, cantidad: i.cantidad, precio: i.cantidad ? i.subtotalItem / i.cantidad : i.subtotalItem,
+                    monto: i.montoAplicado, subtotal: i.subtotalItem, saldo: 0,
+                })),
             }
         }, transaction);
     });

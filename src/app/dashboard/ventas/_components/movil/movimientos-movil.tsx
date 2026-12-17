@@ -9,8 +9,13 @@ import { es } from 'date-fns/locale';
 import { HojaMovil } from '@/components/movil/hoja';
 import { q } from '@/components/movil/filas';
 import { cn } from '@/lib/utils';
-import type { MovimientoRecientePOS, TipoMovimientoPOS } from '../../_types/movimiento-pos';
+import type { ItemMovimientoPOS, MovimientoRecientePOS, TipoMovimientoPOS } from '../../_types/movimiento-pos';
+import type { DetalleVenta } from '@/lib/tipos';
 import { fecha, PaginaHoja } from './comun';
+import { FilaPlana } from '@/components/movil/monto-grande';
+import { doc, getDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { useSucursal } from '@/hooks/use-sucursal';
 
 // Cada tipo: icono Lucide y color (verde azulado venta, verde pago, ámbar abono, rojo baja, violeta consumo).
 const TIPO: Record<TipoMovimientoPOS, [Icon, string]> = {
@@ -122,6 +127,8 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
   const items = m.items && m.items.length > 0;
   const texto = m.descripcion || m.titulo;
   const reparto = m.tipo === 'abono' && items; // Abono general: las filas son las cuentas que recibieron el dinero.
+  const cuenta = useCuentaDelPago(m);
+  const filas = completarFilas(m.items || [], cuenta?.detalles);
   return (
     <PaginaHoja atras="Movimientos" titulo="Detalle" onAtras={onAtras}>
       <div className="pt-1 pb-3 text-center">
@@ -132,26 +139,49 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
         <p className="mt-2 text-[14px] text-[#8A97AB]">
           {[m.clienteNombre, m.idVenta && !reparto ? `Cuenta #${m.idVenta}` : null, m.montoTotal && !entra ? 'total de la cuenta' : null].filter(Boolean).join(' · ')}
         </p>
+        {cuenta && (
+          <span className={cn('mt-2.5 inline-flex rounded-full px-3 py-1 text-[13px] font-semibold', cuenta.saldo < 0.01 ? 'bg-[#E4F4EA] text-[#1F8A4C]' : 'bg-[#FDF0D8] text-[#B26A00]')}>
+            {cuenta.saldo < 0.01 ? (cuenta.actual ? 'La cuenta ya está pagada' : 'Cuenta liquidada') : `${cuenta.actual ? 'Hoy la cuenta debe' : 'Pago parcial · quedaron'} ${q(cuenta.saldo)}`}
+          </span>
+        )}
       </div>
 
       {/* Lo principal: los artículos del movimiento o, si no tiene, su descripción completa. */}
       {items ? (
         <section>
-          {m.items!.map((i, k) => (
-            <div key={k} className="flex items-baseline gap-3 py-2.5 border-b border-[#E3E9F4] last:border-0">
-              <span className="flex-1 min-w-0 leading-tight">
-                <span className="block text-[15.5px] font-semibold break-words">{!reparto && <span className="text-[#8A97AB] tabular-nums font-medium">{i.cantidad}× </span>}{i.nombre}</span>
-                {i.precioUnitario !== undefined && <span className="block text-[12.5px] text-[#8A97AB]">{q(i.precioUnitario)} c/u</span>}
-              </span>
-              {i.subtotal !== undefined && <span className="text-[15.5px] font-semibold tabular-nums">{q(i.subtotal)}</span>}
+          <div className="divide-y divide-[#EEF1F6]">
+            {filas.map((i, k) => {
+              const pago = m.tipo === 'pago';
+              // Bajo el nombre: en pagos, si el producto quedó pagado o con saldo; en lo demás, sus unidades.
+              const estado = pago && i.saldoItem !== undefined
+                ? (i.saldoItem > 0.009 ? [`Saldo ${q(i.saldoItem)}`, 'text-[#B26A00]'] : ['Pagado', 'text-[#1F8A4C]'])
+                : !reparto && i.cantidad > 0 ? [`${i.cantidad} ${i.cantidad === 1 ? 'unidad' : 'unidades'}`, 'text-[#8A97AB]'] : null;
+              // Bajo el monto: cantidad × precio.
+              const precio = !reparto && i.cantidad > 0 && i.precioUnitario !== undefined ? `${i.cantidad} × ${q(i.precioUnitario)}` : null;
+              return (
+                <div key={k} className="flex items-center gap-3 py-2.5">
+                  <span className="flex-1 min-w-0 leading-tight">
+                    <span className="block text-[15px] font-semibold break-words">{i.nombre}</span>
+                    {estado && <span className={cn('block mt-0.5 text-[12.5px] font-medium', estado[1])}>{estado[0]}</span>}
+                  </span>
+                  <span className="shrink-0 text-right leading-tight">
+                    {i.subtotal !== undefined && <span className="block text-[15px] font-bold tabular-nums">{q(i.subtotal)}</span>}
+                    {precio && <span className="block mt-0.5 text-[12.5px] text-[#8A97AB] tabular-nums">{precio}</span>}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          {/* Pago: cuánto era la cuenta, cuánto se pagó y cuánto quedó. */}
+          {m.tipo === 'pago' && cuenta && !cuenta.actual && cuenta.total !== undefined ? (
+            <div>
+              <FilaPlana t="Total de la cuenta" v={q(cuenta.total)} />
+              <FilaPlana t="Pagado en este movimiento" v={q(totalItems)} clase="text-[#1F8A4C]" />
+              <FilaPlana t={cuenta.saldo < 0.01 ? 'Cuenta liquidada' : 'Quedó pendiente'} v={q(cuenta.saldo)} clase={cuenta.saldo < 0.01 ? 'text-[#1F8A4C]' : 'text-[#B26A00]'} fuerte />
             </div>
-          ))}
-          {totalItems > 0 && (
-            <div className="flex items-baseline justify-between py-2.5 border-t border-dashed border-[#C5CFDD]">
-              <span className="text-[14px] font-semibold text-[#5A6B85]">{m.tipo === 'productos_agregados' ? 'Agregado en este movimiento' : reparto ? 'Abonado' : 'Total'}</span>
-              <span className="text-[16px] font-bold tabular-nums">{q(totalItems)}</span>
-            </div>
-          )}
+          ) : totalItems > 0 ? (
+            <FilaPlana t={m.tipo === 'productos_agregados' ? 'Agregado en este movimiento' : reparto ? 'Abonado' : m.tipo === 'pago' ? 'Pagado' : 'Total'} v={q(totalItems)} fuerte />
+          ) : null}
         </section>
       ) : texto ? (
         <p className="py-2 text-center text-[16px] font-medium leading-snug break-words">{texto}</p>
@@ -170,4 +200,43 @@ function DetalleMovimiento({ m, onAtras }: { m: MovimientoRecientePOS; onAtras: 
       )}
     </PaginaHoja>
   );
+}
+
+/**
+ * Estado de la cuenta de un pago: lo guardado en el registro (total y saldo que quedó) o, en pagos anteriores que no lo
+ * guardaron, el saldo de hoy leído de la cuenta (`actual`).
+ */
+function useCuentaDelPago(m: MovimientoRecientePOS): { total?: number; saldo: number; actual: boolean; detalles?: DetalleVenta[] } | null {
+  const firestore = useFirestore();
+  const { sucursalId } = useSucursal();
+  const [hoy, setHoy] = useState<{ total?: number; saldo: number; detalles?: DetalleVenta[] } | null>(null);
+  const guardado = m.saldoRestante !== undefined;
+  useEffect(() => {
+    setHoy(null);
+    if (m.tipo !== 'pago' || guardado || !m.ventaDocId || !firestore || !sucursalId) return;
+    let vivo = true;
+    getDoc(doc(firestore, `sucursales/${sucursalId}/ventas`, m.ventaDocId))
+      .then((d) => { if (vivo && d.exists()) setHoy({ total: d.data().total, saldo: Number(d.data().saldo) || 0, detalles: d.data().detalles }); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [m.id, m.tipo, m.ventaDocId, guardado, firestore, sucursalId]);
+  if (m.tipo !== 'pago') return null;
+  if (guardado) return { total: m.totalCuenta, saldo: m.saldoRestante!, actual: false };
+  return hoy ? { ...hoy, actual: true } : null;
+}
+
+/**
+ * Pagos anteriores que no guardaron cantidad, precio ni saldo por producto: se completan con los productos de la
+ * cuenta (mismo nombre, cada uno una sola vez). El saldo es el de hoy.
+ */
+function completarFilas(items: ItemMovimientoPOS[], detalles?: DetalleVenta[]): ItemMovimientoPOS[] {
+  if (!detalles?.length) return items;
+  const libres = [...detalles];
+  return items.map((i) => {
+    if (i.cantidad > 0 && i.saldoItem !== undefined) return i;
+    const k = libres.findIndex((d) => d.nombreProducto === i.nombre);
+    if (k < 0) return i;
+    const [d] = libres.splice(k, 1);
+    return { ...i, cantidad: i.cantidad || d.cantidad, precioUnitario: i.precioUnitario ?? d.precioUnitario, totalItem: i.totalItem ?? d.subtotal, saldoItem: i.saldoItem ?? (Number(d.saldo) || 0) };
+  });
 }
