@@ -12,9 +12,35 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 512,
+    build: 514,
     fecha: "2026-12-16",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b514",
+    descripcion: "Barra de navegación de Android con el color de la app",
+    cambios: [
+      "La app se dibuja detrás de la barra de navegación de Android para que tome el color de la barra inferior en claro y en oscuro",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 513,
+    fecha: "2026-12-16",
+    estado: "publicada_anterior",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b513",
+    descripcion: "Panel maestro: inicio con gráficos y barra inferior igual a la de sucursal",
+    cambios: [
+      "Inicio del panel maestro con ingreso mensual en barra, anillo de sucursales activas, columnas de usuarios por sucursal y barra de planes",
+      "Vencimientos de cada sucursal con barra de días restantes",
+      "La barra inferior del panel maestro usa los mismos colores que la de la sucursal en modo oscuro",
+    ],
+  },
+  {
+    version: "2.0.0",
+    build: 512,
+    fecha: "2026-12-16",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b512",
     descripcion: "Barras de Android con el color del fondo en modo oscuro",

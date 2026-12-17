@@ -24,6 +24,9 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
+  // La app se dibuja también detrás de la barra de navegación de Android: ahí se ve el color de la barra inferior
+  // de la app (azul en claro, oscuro en modo oscuro). Las barras ya dejan su espacio con env(safe-area-inset-bottom).
+  viewportFit: 'cover',
   // El color de las barras de Android (theme-color) se pone en el <head> de abajo: cambia con el modo oscuro.
   // El teclado se pone encima de la app en vez de achicarla: la barra inferior queda quieta debajo de él.
   // Las hojas siguen sobre el teclado porque se colocan con el área visible (--app-vv-height, dialog.tsx).

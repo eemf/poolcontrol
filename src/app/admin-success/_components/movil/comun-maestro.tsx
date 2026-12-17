@@ -89,7 +89,7 @@ export function BarraMaestroMovil() {
         const activa = href === '/admin-success' ? pathname === href : pathname.startsWith(href);
         return (
           <Link key={href} href={href} aria-current={activa ? 'page' : undefined}
-            className={cn('flex flex-col items-center gap-1 pt-1 transition-colors', activa ? 'text-[#2DD4BF]' : 'text-[#A9B8D0]')}>
+            className={cn('pestana-movil flex flex-col items-center gap-1 pt-1 transition-colors', activa ? 'text-[#2DD4BF]' : 'text-[#A9B8D0]')}>
             <I size={23} strokeWidth={activa ? 2.3 : 1.75} />
             <span className={cn('text-[11px] leading-tight', activa ? 'font-bold' : 'font-medium')}>{texto}</span>
           </Link>
