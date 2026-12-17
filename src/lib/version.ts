@@ -12,9 +12,19 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 501,
+    build: 502,
     fecha: "2026-12-16",
     estado: "publicada_actual",
+    tipo: "Compilación",
+    tagGit: "v2.0.0-b502",
+    descripcion: "Monedas y consumo junto al total de cuentas",
+    cambios: ["El total de cuentas abiertas y a crédito muestra a su lado cuánto es de monedas y cuánto de consumo"],
+  },
+  {
+    version: "2.0.0",
+    build: 501,
+    fecha: "2026-12-16",
+    estado: "publicada_anterior",
     tipo: "Compilación",
     tagGit: "v2.0.0-b501",
     descripcion: "Monedas sin decimales",

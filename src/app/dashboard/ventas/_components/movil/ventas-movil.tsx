@@ -134,10 +134,23 @@ export function VentasMovil({ v }: { v: V }) {
               );
             })}
           </div>
-          <div className="mt-4">
-            <p className="text-[13.5px] text-[#5A6B85]">{credito ? 'Deuda en cuentas a crédito' : 'Por cobrar en cuentas abiertas'}</p>
-            <p className={cn('text-[40px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.03em]', credito && 'text-[#B26A00]')}>{q(total(lista))}</p>
-          </div>
+          {/* El total y, a su lado, cuánto de ese saldo es de monedas (enteras) y cuánto de consumo. */}
+          {(() => {
+            const monedas = lista.reduce((t, x) => t + (x.detalles || []).filter((i) => i.esVirtual).reduce((a, i) => a + (i.saldo || 0), 0), 0);
+            const consumo = Math.max(0, total(lista) - monedas);
+            return (
+              <div className="mt-4 flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[13.5px] text-[#5A6B85]">{credito ? 'Deuda en cuentas a crédito' : 'Por cobrar en cuentas abiertas'}</p>
+                  <p className={cn('text-[40px] leading-[1.05] font-extrabold tabular-nums tracking-[-0.03em]', credito && 'text-[#B26A00]')}>{q(total(lista))}</p>
+                </div>
+                <div className="shrink-0 pb-1 space-y-1 text-[14px] font-semibold tabular-nums text-right">
+                  <p className="flex items-center justify-end gap-1.5" aria-label="Monedas"><Coins className="h-4 w-4 text-[#B26A00]" />Q{Math.round(monedas)}</p>
+                  <p className="flex items-center justify-end gap-1.5" aria-label="Consumo"><ShoppingBag className="h-4 w-4 text-[#0B7C77]" />{q(consumo)}</p>
+                </div>
+              </div>
+            );
+          })()}
         </>
       )}
 
