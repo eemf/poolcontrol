@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   outputFileTracingRoot: path.join(__dirname),
   // Solo en desarrollo: permite abrir el servidor desde el teléfono (Wi-Fi local o túnel temporal de Cloudflare).
-  allowedDevOrigins: ['192.168.1.17', '*.trycloudflare.com'],
+  allowedDevOrigins: ['192.168.1.*', '*.trycloudflare.com'],
   experimental: {
     optimizePackageImports: ['lucide-react', 'date-fns', 'recharts'],
   },

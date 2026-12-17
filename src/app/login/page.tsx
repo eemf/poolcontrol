@@ -35,8 +35,9 @@ import { cn } from '@/lib/utils'
 import { LoginMovil } from './_components/login-movil'
 
 const loginSchema = z.object({
-  email: z.string().email({ message: "Introduce un correo electrónico válido." }),
-  password: z.string().min(1, { message: "La contraseña es obligatoria." }),
+  email: z.string().trim().email({ message: "Introduce un correo electrónico válido." }),
+  // Sin espacios sobrantes: los teclados del teléfono a veces añaden uno al inicio o al final.
+  password: z.string().trim().min(1, { message: "La contraseña es obligatoria." }),
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
@@ -108,8 +109,16 @@ export default function LoginPage() {
       
       let errorMessage = "Las credenciales son incorrectas. Por favor, inténtalo de nuevo.";
       
-      if (error.code === 'auth/user-disabled') {
-          errorMessage = "Esta cuenta ha sido deshabilitada.";
+      // Cada causa con su mensaje; las demás muestran el código para poder diagnosticarlas.
+      const mensajes: Record<string, string> = {
+        'auth/user-disabled': "Esta cuenta ha sido deshabilitada.",
+        'auth/too-many-requests': "Demasiados intentos fallidos. Espera unos minutos o restablece la contraseña.",
+        'auth/network-request-failed': "Sin conexión con el servidor. Revisa el internet e inténtalo de nuevo.",
+        'auth/invalid-email': "El correo no tiene un formato válido.",
+      };
+      if (mensajes[error.code]) errorMessage = mensajes[error.code];
+      else if (error.code && error.code !== 'auth/invalid-credential' && error.code !== 'auth/wrong-password' && error.code !== 'auth/user-not-found') {
+        errorMessage = `No se pudo iniciar sesión (${error.code}).`;
       }
 
       toast({

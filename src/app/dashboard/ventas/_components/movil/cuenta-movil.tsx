@@ -6,6 +6,7 @@ import type { LucideIcon } from '@/components/movil/iconos';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
 import { q } from '@/components/movil/filas';
+const qDec = q;
 import { usePermissions } from '@/hooks/use-permissions';
 import { cn } from '@/lib/utils';
 import { CAMPO } from '@/components/movil/campos';
@@ -143,6 +144,7 @@ export function CuentaMovil({ v, venta, onCerrar, onAgregar, onTrasladar, onSucu
 /** Una parte de la cuenta: su nombre y un anillo con lo ya pagado (lleno en verde = todo pagado). Debajo del nombre, lo que falta (ámbar) o el total ya pagado (verde), sin palabras. */
 function Parte({ nombre, total, falta }: { nombre: string; total: number; falta: number }) {
   const listo = falta <= 0.001;
+  const q = nombre === 'Monedas' ? (n: number) => `Q${Math.round(n)}` : qDec; // Las monedas son enteras.
   const pagado = Math.min(1, Math.max(0, (total - falta) / total));
   const r = 11, c = 2 * Math.PI * r;
   return (
@@ -150,6 +152,7 @@ function Parte({ nombre, total, falta }: { nombre: string; total: number; falta:
       <div className="leading-tight text-right">
         <p className="text-[12px] text-[#8A97AB]">{nombre}</p>
         <p className={cn('text-[14px] font-bold tabular-nums', listo ? 'text-[#1F8A4C]' : 'text-[#B26A00]')}>{q(listo ? total : falta)}</p>
+        {!listo && total - falta > 0.001 && <p className="text-[11.5px] text-[#1F8A4C] tabular-nums">Abonado {q(total - falta)} de {q(total)}</p>}
       </div>
       <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0 -rotate-90" aria-label={listo ? `${nombre} pagado` : `${nombre}: pagado ${Math.round(pagado * 100)}%`}>
         <circle cx="14" cy="14" r={r} fill="none" stroke={listo ? '#1F8A4C' : '#FDF0D8'} strokeWidth="4" />

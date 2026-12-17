@@ -4,7 +4,7 @@ import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Vacio } from '@/components/movil/vacio';
 import { ArrowRightLeft, ChevronRight, Search, FileClock, History, Plus } from '@/components/movil/iconos';
-import { CreditCard, Gift, HandCoins, ReceiptText, ShoppingBag, Trash2, Wallet, XCircle, Zap, type LucideIcon as Icon } from '@/components/movil/iconos';
+import { Coins, CreditCard, Gift, HandCoins, ReceiptText, ShoppingBag, Trash2, Wallet, XCircle, Zap, type LucideIcon as Icon } from '@/components/movil/iconos';
 import { format, formatDistanceToNowStrict, isThisYear, isToday, isYesterday } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { HojaMovil } from '@/components/movil/hoja';
@@ -156,6 +156,13 @@ export function VentasMovil({ v }: { v: V }) {
             const extra = deuda.credito + deuda.traslado > 0.001;
             const traslado = x.esTrasladoCuenta || x.detalles?.some((i) => i.esTrasladoCuenta);
             const IconoCuenta = esCredito ? CreditCard : ReceiptText;
+            // Monedas y consumo: lo que falta y lo ya abonado de cada parte; se muestra si hay monedas o algún abono.
+            const partes = ([[true, 'Monedas', Coins, 'text-[#B26A00]'], [false, 'Consumo', ShoppingBag, 'text-[#0B7C77]']] as const).map(([virtual, nombre, I, color]) => {
+              const items = (x.detalles || []).filter((i) => !!i.esVirtual === virtual);
+              const total = items.reduce((t, i) => t + (i.subtotal || 0), 0), falta = items.reduce((t, i) => t + (i.saldo || 0), 0);
+              return { nombre, I, color, total, abonado: Math.max(0, total - falta) };
+            }).filter((p) => p.total > 0.001);
+            const verPartes = partes.some((p) => p.nombre === 'Monedas') || partes.some((p) => p.abonado > 0.001);
             return (
               <button key={x.id} type="button" onClick={() => setCuentaId(x.id)} className={cn('w-full flex items-center gap-4 px-5 py-3 text-left active:bg-[#F4F7FB] transition-colors duration-700', nueva && 'bg-[#F2FAF9]')}>
                 <IconoCuenta className="h-5 w-5 shrink-0 text-[#5A6B85]" strokeWidth={1.75} />
@@ -174,6 +181,18 @@ export function VentasMovil({ v }: { v: V }) {
                     {deuda.credito > 0.001 && <span className="inline-flex items-center gap-0.5 shrink-0 font-semibold text-[#B26A00]" aria-label="Crédito"><CreditCard className="h-3.5 w-3.5" />{q(deuda.credito)}</span>}
                     {deuda.traslado > 0.001 && <span className="inline-flex items-center gap-0.5 shrink-0 font-semibold text-[#6B4FBB]" aria-label="Traslado"><ArrowRightLeft className="h-3.5 w-3.5" />{q(deuda.traslado)}</span>}
                   </span>
+                  {/* Abonado/total de cada parte en una sola línea; lo abonado en verde. */}
+                  {verPartes && (
+                    <span className="flex items-center gap-3 text-[12.5px] text-[#5A6B85] mt-0.5 tabular-nums">
+                      {partes.map(({ nombre, I, color, total, abonado }) => (
+                        <span key={nombre} className="inline-flex items-center gap-1 shrink-0" aria-label={`${nombre}: abonado ${q(abonado)} de ${q(total)}`}>
+                          <I className={cn('h-3.5 w-3.5', color)} />
+                          {/* Las monedas son enteras: sin decimales. */}
+                          {(() => { const f = nombre === 'Monedas' ? (n: number) => `Q${Math.round(n)}` : q; return <span><span className="font-semibold text-[#1F8A4C]">{f(abonado)}</span>/{f(total)}</span>; })()}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   {/* De dónde viene un traslado, en su propia línea para que el nombre de la sucursal se lea completo. */}
                   {esCredito && traslado && (
                     <span className="block text-[13px] text-[#6B4FBB] mt-0.5 break-words">Traslado{origenDe(x) ? ` de ${origenDe(x)}` : ''}</span>
