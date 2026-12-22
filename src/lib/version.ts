@@ -12,13 +12,14 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 785,
+    build: 786,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b785",
+    tagGit: "v2.0.0-b786",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Barra superior: el total de Tarjeta se oculta cuando es 0 y aparece al haber ventas con tarjeta.",
       "Punto de venta: el contenedor de cuentas crece con todas sus cuentas y la venta se queda a la vista al bajar.",
       "Punto de venta: el último movimiento va en el encabezado, junto a los accesos directos.",
       "Punto de venta: al desplegar una cuenta la lista se desplaza sola para mostrar el detalle.",
