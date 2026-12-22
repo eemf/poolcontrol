@@ -22,10 +22,10 @@ export function PuntoVentaEscritorio({ v }: { v: V }) {
   const abrirMov = () => v.setDialogoMovimientosAbierto(true);
   return (
     <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-5 font-body">
-      <EncabezadoAcento titulo="Punto de venta" descripcion="Ventas, cuentas abiertas y créditos." icono={ShoppingCart} accesos={<AccesosPOS />} />
+      <EncabezadoAcento titulo="Punto de venta" descripcion="Ventas, cuentas abiertas y créditos." icono={ShoppingCart} accesos={<AccesosPOS ultima={v.ultimaAccion} onMovimientos={abrirMov} />} />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <VentaPanel f={v.formProps} c={v.cartProps} />
-        <CuentasPOS p={v.accountsProps} ultima={v.ultimaAccion} onMovimientos={abrirMov} />
+        <CuentasPOS p={v.accountsProps} />
       </div>
       <PagoDividido {...d} />
       {/* POSDialogs queda solo por compatibilidad: todos sus diálogos se reemplazan aquí. */}

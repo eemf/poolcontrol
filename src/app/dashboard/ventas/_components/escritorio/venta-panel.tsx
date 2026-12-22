@@ -102,7 +102,7 @@ export function VentaPanel({ f, c }: { f: F; c: V['cartProps'] }) {
     </button>
   );
   return (
-    <section className="flex flex-col gap-4 rounded-[22px] bg-[#1e1e1e] p-5">
+    <section className="flex flex-col gap-4 rounded-[22px] bg-[#1e1e1e] p-5 lg:sticky lg:top-0">
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="mb-1.5 text-[13px] font-medium text-slate-400">Cliente</p>

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowRightLeft, Banknote, Building2, Coins, CreditCard, Gift, Loader2, PackagePlus, ClipboardList, ShoppingBag, UserPlus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -90,8 +90,16 @@ export function FilaCuenta({ x, p, buscando, abierta, onAbrir, deudaDe, origenDe
   const partes = partesDe(x);
   const verPartes = partes.some((q) => q.nombre === 'Monedas') || partes.some((q) => q.abonado > 0.001);
   const Icono = esCredito ? CreditCard : ClipboardList;
+  const li = useRef<HTMLLIElement>(null);
+  // Al desplegarla se desplaza hasta que se vea el detalle (o su inicio, si no cabe). Espera a que pase
+  // el tiempo del doble clic: si la fila se moviera antes, el segundo clic caería en otra cuenta.
+  useEffect(() => {
+    if (!abierta) return;
+    const t = setTimeout(() => li.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 300);
+    return () => clearTimeout(t);
+  }, [abierta]);
   return (
-    <li className={cn('relative rounded-[18px] transition-colors duration-700 before:pointer-events-none before:absolute before:inset-x-4 before:-top-px before:h-px before:bg-slate-500/20 first:before:hidden', s.idVentaActiva === x.id ? 'bg-sky-500/10 ring-1 ring-inset ring-sky-500/60' : abierta ? 'bg-[#252526]' : nueva ? 'bg-teal-500/10' : 'hover:bg-[#252526]')}>
+    <li ref={li} className={cn('relative rounded-[18px] transition-colors duration-700 before:pointer-events-none before:absolute before:inset-x-4 before:-top-px before:h-px before:bg-slate-500/20 first:before:hidden', s.idVentaActiva === x.id ? 'bg-sky-500/10 ring-1 ring-inset ring-sky-500/60' : abierta ? 'bg-[#252526]' : nueva ? 'bg-teal-500/10' : 'hover:bg-[#252526]')}>
       <button type="button" onClick={() => { onAbrir(); if (!esCredito) a.handleTap(x); }} onDoubleClick={esCredito ? undefined : () => a.manejarClickEditar(x)} aria-expanded={abierta}
         className="flex w-full items-center gap-4 px-4 py-3 text-left">
         <Icono className="h-5 w-5 shrink-0 text-slate-400" strokeWidth={1.75} />

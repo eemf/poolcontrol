@@ -6,8 +6,6 @@ import { cn } from '@/lib/utils';
 import type { Venta } from '@/lib/tipos';
 import { BLANCO, Ilustracion, qq } from '@/app/dashboard/mesas/_components/escritorio/cobro-piezas';
 import { FilaCuenta, type Deuda } from './fila-cuenta';
-import { UltimoMovimiento } from './ultima-operacion';
-import type { MovimientoRecientePOS } from '../../_types/movimiento-pos';
 import type { V } from './comun';
 
 type P = V['accountsProps'];
@@ -15,7 +13,7 @@ const total = (l: Venta[]) => l.reduce((t, x) => t + (x.saldo || 0), 0);
 const saldoMonedas = (l: Venta[]) => l.reduce((t, x) => t + (x.detalles || []).filter((i) => i.esVirtual).reduce((a, i) => a + (i.saldo || 0), 0), 0);
 
 /** Cuentas con el diseño móvil: pestañas Abiertas/Crédito, la cifra grande con monedas y consumo, y la lista plana. */
-export function CuentasPOS({ p, ultima, onMovimientos }: { p: P; ultima: MovimientoRecientePOS | null; onMovimientos: () => void }) {
+export function CuentasPOS({ p }: { p: P }) {
   const { state: s, actions: a, refs } = p;
   const [abierta, setAbierta] = useState<string | null>(null);
   const [agrupar, setAgrupar] = useState(false);
@@ -58,7 +56,7 @@ export function CuentasPOS({ p, ultima, onMovimientos }: { p: P; ultima: Movimie
   const tabs = [['pendientes', 'Abiertas', s.ventasPendientes.length], ['credito', 'Crédito', s.ventasACredito.length]] as const;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[22px] bg-[#1e1e1e] p-4 lg:h-[calc(100dvh-12.5rem)]">
+    <section className="flex flex-col gap-3 rounded-[22px] bg-[#1e1e1e] p-4">
       <div className="flex items-center gap-2">
         {buscando ? (
           <label className="relative block flex-1">
@@ -104,7 +102,7 @@ export function CuentasPOS({ p, ultima, onMovimientos }: { p: P; ultima: Movimie
         </div>
       </div>
 
-      <h3 className="px-1 text-[12.5px] font-medium text-slate-500">{buscando ? (f ? 'Resultados' : 'Todas las cuentas') : 'Cuentas'}</h3>
+      {buscando && <h3 className="px-1 text-[12.5px] font-medium text-slate-500">{f ? 'Resultados' : 'Todas las cuentas'}</h3>}
       {filtradas.length === 0 ? (
         <div className="flex min-h-[220px] flex-1 flex-col">
           <Ilustracion compacto icono={credito ? <CreditCard className="h-7 w-7" /> : <FileClock className="h-7 w-7" />} tono={credito ? 'amber' : 'sky'}
@@ -112,7 +110,7 @@ export function CuentasPOS({ p, ultima, onMovimientos }: { p: P; ultima: Movimie
             texto={f ? `Nada coincide con «${s.filtroCuentas}».` : credito ? 'Las cuentas que pases a crédito aparecerán aquí.' : 'Guarda una venta para abrir la primera.'} />
         </div>
       ) : (
-        <ul className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+        <ul className="-mx-1 px-1">
           {buscando && agrupar ? grupos.map((g) => {
             const on = grupoAbierto.has(g.k);
             return (
@@ -137,7 +135,6 @@ export function CuentasPOS({ p, ultima, onMovimientos }: { p: P; ultima: Movimie
           }) : filtradas.map(fila)}
         </ul>
       )}
-      {ultima && !buscando && <UltimoMovimiento u={ultima} onAbrir={onMovimientos} />}
     </section>
   );
 }

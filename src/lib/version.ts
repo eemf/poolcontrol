@@ -12,13 +12,16 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 779,
+    build: 785,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b779",
+    tagGit: "v2.0.0-b785",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Punto de venta: el contenedor de cuentas crece con todas sus cuentas y la venta se queda a la vista al bajar.",
+      "Punto de venta: el último movimiento va en el encabezado, junto a los accesos directos.",
+      "Punto de venta: al desplegar una cuenta la lista se desplaza sola para mostrar el detalle.",
       "Barra superior: el campo de venta rápida usa los mismos colores que el buscador de cliente del POS.",
       "Barra superior: el campo de venta rápida usa un tono más claro para distinguirse de la barra.",
       "Hover unificado: las listas y filas que usaban tonos con transparencia o fuera de la paleta ahora usan los tonos oficiales, que también se ven bien en modo claro.",
