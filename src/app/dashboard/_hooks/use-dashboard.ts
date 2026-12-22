@@ -280,5 +280,6 @@ export function useDashboard() {
     chartDataSemanal,
     chartDataEstaciones,
     chartDataMensual,
+    mesas: mesas ?? [],
   };
 }

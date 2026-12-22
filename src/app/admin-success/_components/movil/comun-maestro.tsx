@@ -62,7 +62,7 @@ export function Segmento<T extends string>({ opciones, valor, onChange }: { opci
 /** Fila de acción dentro de una hoja (icono, texto y, si es peligrosa, en rojo). */
 export function FilaAccion({ icono: I, texto, sub, peligro, onClick }: { icono: LucideIcon; texto: string; sub?: string; peligro?: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={cn('w-full min-h-[52px] px-4 py-2.5 flex items-center gap-3 text-left active:bg-[#EDF1F7]', peligro && 'text-[#C0392B]')}>
+    <button type="button" onClick={onClick} className={cn('w-full min-h-[52px] px-4 py-2.5 flex items-center gap-3 text-left active:opacity-70', peligro && 'text-[#C0392B]')}>
       <I className={cn('h-5 w-5 shrink-0', !peligro && 'text-[#5A6B85]')} strokeWidth={1.9} />
       <span className="flex-1 min-w-0 leading-tight">
         <span className="block text-[15.5px] font-semibold">{texto}</span>

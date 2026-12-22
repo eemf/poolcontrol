@@ -133,7 +133,7 @@ export function useCierreCaja() {
       });
       toast({ title: "Caja Inicializada", description: "El turno de caja ha sido abierto exitosamente." });
     } catch (e: any) {
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "No se pudo abrir la caja", description: e.message, variant: "destructive" });
     } finally {
       setInicializando(false);
     }
@@ -142,7 +142,7 @@ export function useCierreCaja() {
   const manejarCierre = useCallback(async () => {
     setProcesandoCierre(true);
     if (!firestore || !sucursalId || !estadoCaja || !fechaInicioPeriodo || typeof efectivoFinalContado !== 'number' || typeof cajaSiguienteTurno !== 'number' || !cuentaDestinoId) {
-      toast({ title: 'Error', description: 'Faltan datos para realizar el cierre.', variant: 'destructive'});
+      toast({ title: 'Faltan datos para el cierre', description: 'Faltan datos para realizar el cierre.', variant: 'destructive'});
       setProcesandoCierre(false);
       return;
     }
@@ -165,7 +165,7 @@ export function useCierreCaja() {
         usuarioEmail: user?.email || '',
       });
       
-      toast({ title: 'Éxito', description: 'El cierre de caja se realizó correctamente. Se ha iniciado un nuevo período.' });
+      toast({ title: 'Cierre de caja realizado', description: 'El cierre de caja se realizó correctamente. Se ha iniciado un nuevo período.' });
       setEfectivoFinalContado('');
       setCajaSiguienteTurno('');
       setObservaciones('');

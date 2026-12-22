@@ -23,6 +23,9 @@ import { Card, CardContent } from '@/components/ui/card'
 import { toDate } from '@/lib/firebase/servicios/utils'
 import { GlobalTableAlarm } from './_components/global-table-alarm'
 import { BarraInferiorMovil } from '@/app/components/barra-inferior-movil'
+import { BarraSuperior } from '@/app/components/escritorio/barra-superior'
+import { MenuLateral } from '@/app/components/escritorio/menu-lateral'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export default function LayoutDashboard({
   children,
@@ -34,6 +37,7 @@ export default function LayoutDashboard({
   const pathname = usePathname()
   const { firestore, auth } = useFirebase();
   const { sucursalId, isLoading: isLoadingSucursalId } = useSucursal();
+  const esMovil = useIsMobile();
 
   // --- Monitoreo de Suscripción ---
   const sucursalRef = useMemoFirebase(() => 
@@ -91,9 +95,10 @@ export default function LayoutDashboard({
 
   useEffect(() => {
     if (!isUserLoading && !user) {
-      router.push('/login')
+      // Se guarda la página para volver a ella si la sesión seguía abierta (p. ej. al recargar).
+      router.push(`/login?volver=${encodeURIComponent(pathname)}`)
     }
-  }, [user, isUserLoading, router])
+  }, [user, isUserLoading, router, pathname])
 
   if (isUserLoading || !user || isLoadingSucursalId) {
     return (
@@ -149,7 +154,9 @@ export default function LayoutDashboard({
 
   return (
     <SidebarProvider className="h-[100dvh] flex flex-col overflow-hidden">
-      <Header />
+      {/* Escritorio: barra y menú nuevos; teléfono: la franja de caja y el menú de siempre. */}
+      <div className="hidden md:block"><BarraSuperior /></div>
+      <div className="md:hidden"><Header /></div>
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
         {subInfo.isExpiringSoon && (
             <div className="bg-amber-100 dark:bg-amber-900/30 border-b border-amber-200 dark:border-amber-800 p-2 text-center flex items-center justify-center gap-3 animate-in slide-in-from-top duration-500">
@@ -161,9 +168,12 @@ export default function LayoutDashboard({
         )}
 
         <div className="flex flex-1 overflow-hidden">
-            <Sidebar>
-                <DashboardNav />
-            </Sidebar>
+            <div className="relative hidden w-[68px] shrink-0 md:block"><MenuLateral estilo="azul" auto /></div>
+            {esMovil && (
+              <Sidebar>
+                  <DashboardNav />
+              </Sidebar>
+            )}
             <main 
                 className="flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6"
                 onClick={handleInitialInteraction}

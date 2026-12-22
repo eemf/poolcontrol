@@ -1,6 +1,7 @@
 
 'use client';
 
+import { SignoQ } from '@/components/ui/signo-q';
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -158,9 +159,7 @@ export function POSForm({ refs, state, actions }: POSFormProps) {
                     Precio (Q)
                   </Label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-sky-400">
-                      Q
-                    </span>
+                    <SignoQ className="inset-y-1.5 w-8 text-[13px]" />
                     <InputNumero
                       id="item-manual-precio"
                       ref={refs.itemManualPrecioRef}

@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Clock, Timer, Play, Users, Gamepad2, Dices, Loader2 } from 'lucide-react';
+import { Clock, Timer, Play, Users, Gamepad2, Dices, Loader2, Hand } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { HojaMovil, Interruptor, Opciones, Seccion } from '@/components/movil/hoja';
@@ -45,6 +45,9 @@ interface StartSessionDialogProps {
   onStart: () => void | Promise<void>;
   numControles: number;
   setNumControles: (val: number) => void;
+  /** Opcional: si se pasa, en mesas de billar se elige cuántos guantes se entregan. */
+  numGuantes?: number;
+  setNumGuantes?: (val: number) => void;
 }
 
 export function StartSessionDialog({
@@ -60,8 +63,11 @@ export function StartSessionDialog({
   onStart,
   numControles,
   setNumControles,
+  numGuantes,
+  setNumGuantes,
 }: StartSessionDialogProps) {
   const isConsola = selectedTable?.tipoDeMesa === 'Consola';
+  const conGuantes = !isConsola && numGuantes !== undefined && !!setNumGuantes;
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -95,6 +101,11 @@ export function StartSessionDialog({
         {isConsola && (
           <Seccion titulo="Controles">
             <Opciones columnas={4} valor={numControles} onChange={setNumControles} opciones={[1, 2, 3, 4].map((n) => ({ valor: n, texto: String(n) }))} />
+          </Seccion>
+        )}
+        {conGuantes && (
+          <Seccion titulo="Guantes">
+            <Opciones columnas={5} valor={numGuantes!} onChange={setNumGuantes!} opciones={[0, 1, 2, 3, 4].map((n) => ({ valor: n, texto: n ? String(n) : 'Ninguno' }))} />
           </Seccion>
         )}
         <Seccion
@@ -163,6 +174,22 @@ export function StartSessionDialog({
             </div>
           )}
 
+          {conGuantes && (
+            <div className="space-y-2">
+              <Label className="text-xs font-medium text-slate-200 ml-1 flex items-center gap-1.5">
+                <Hand className="h-3.5 w-3.5 text-amber-400" /> Guantes entregados
+              </Label>
+              <div className="grid grid-cols-5 gap-2">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <Button key={n} type="button" onClick={() => setNumGuantes!(n)}
+                    className={cn('rounded-full font-semibold h-9 transition-all', numGuantes === n ? 'bg-sky-600 hover:bg-sky-500 text-white shadow-sm' : 'bg-[#252526] hover:bg-[#2e2e2e] text-slate-200 border border-[#2e2e2e]')}>
+                    {n || 'Ninguno'}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Selección de Modo de Juego */}
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -172,7 +199,7 @@ export function StartSessionDialog({
                 'flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all',
                 modoJuego === 'libre'
                   ? 'border-sky-500 bg-sky-500/15 text-sky-400 shadow-sm'
-                  : 'border-[#2e2e2e] bg-[#252526] text-slate-300 hover:bg-[#2e2e2e]/60'
+                  : 'border-[#2e2e2e] bg-[#252526] text-slate-300 hover:bg-[#313131]'
               )}
             >
               <Clock className="h-5 w-5" />
@@ -185,7 +212,7 @@ export function StartSessionDialog({
                 'flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all',
                 modoJuego === 'definido'
                   ? 'border-sky-500 bg-sky-500/15 text-sky-400 shadow-sm'
-                  : 'border-[#2e2e2e] bg-[#252526] text-slate-300 hover:bg-[#2e2e2e]/60'
+                  : 'border-[#2e2e2e] bg-[#252526] text-slate-300 hover:bg-[#313131]'
               )}
             >
               <Timer className="h-5 w-5" />

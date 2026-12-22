@@ -1,5 +1,6 @@
 'use client';
 
+import { SignoQ } from '@/components/ui/signo-q';
 import React, { useState, useEffect } from 'react';
 import type { Mesa } from '@/lib/tipos';
 import type { TipoPagoAnticipadoMesa, ParteCobro } from '@/lib/firebase/servicios/mesas';
@@ -265,15 +266,13 @@ function BillingDialogEscritorio({
                 </div>
                 {isEditingCost ? (
                   <div className="relative mt-0.5">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-sky-400">
-                      Q
-                    </span>
+                    <SignoQ className="inset-y-1.5 w-8 text-[13px]" />
                     <InputNumero
                       value={editableCost}
                       onChange={(e) =>
                         setEditableCost(e.target.value === '' ? '' : Number(e.target.value))
                       }
-                      className="h-8 pl-7 pr-3 text-sm font-bold rounded-full bg-[#1e1e1e] border-[#2e2e2e] text-slate-100"
+                      className="text-center h-8 pl-10 pr-4 text-sm font-bold rounded-full bg-[#1e1e1e] border-[#2e2e2e] text-slate-100"
                       autoFocus
                       onFocus={(e) => e.target.select()}
                       onBlur={() => setIsEditingCost(false)}

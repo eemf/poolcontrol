@@ -96,11 +96,15 @@ export function usePermisosConfig() {
           permisos: Array.from(rolPermisos),
         });
       }
-      toast({ title: 'Éxito', description: 'Rol guardado correctamente.' });
+      toast({
+        title: editingRol ? 'Rol actualizado' : 'Rol creado',
+        description: `«${rolNombre.trim()}» se guardó con ${rolPermisos.size} ${rolPermisos.size === 1 ? 'permiso' : 'permisos'}.`,
+        variant: 'success',
+      });
       setIsRolModalOpen(false);
       resetForm();
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo guardar el rol', description: error.message, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -122,12 +126,17 @@ export function usePermisosConfig() {
   const confirmarEliminarRol = useCallback(async () => {
     if (!firestore || !sucursalId || !rolToDelete) return;
     setLoading(true);
+    const nombreEliminado = rolToDelete.nombre;
     try {
       await deleteDoc(doc(firestore, `sucursales/${sucursalId}/roles`, (rolToDelete as any).id));
-      toast({ title: 'Éxito', description: 'El rol ha sido eliminado.' });
+      toast({
+        title: 'Rol eliminado',
+        description: `«${nombreEliminado}» ya no existe en esta sucursal; quienes lo tenían pierden sus permisos.`,
+        variant: 'success',
+      });
       setRolToDelete(null);
     } catch (e: any) {
-      toast({ title: 'Error', description: e.message, variant: 'destructive' });
+      toast({ title: 'No se pudo eliminar el rol', description: e.message, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -144,16 +153,36 @@ export function usePermisosConfig() {
         await updateDoc(userRef, {
           roles: hasRol ? arrayRemove(rolId) : arrayUnion(rolId),
         });
+        const nombreRol = roles?.find((r) => (r as any).id === rolId)?.nombre || 'El rol';
         toast({
-          title: 'Información Actualizada',
-          description: 'Los roles del usuario han sido actualizados.',
+          title: hasRol ? 'Rol quitado' : 'Rol asignado',
+          description: hasRol
+            ? `${nombreRol} ya no aplica a este usuario; pierde los permisos que solo venían de ese rol.`
+            : `Ahora tiene los permisos de ${nombreRol}.`,
+          variant: 'success',
         });
       } catch (e: any) {
-        toast({ title: 'Error', description: e.message, variant: 'destructive' });
+        toast({ title: 'No se pudieron actualizar los roles', description: e.message, variant: 'destructive' });
       }
     },
-    [firestore, sucursalId, toast]
+    [firestore, sucursalId, toast, roles]
   );
+
+  /** Guarda de una vez los permisos marcados en el detalle de un rol. */
+  const guardarPermisosRol = useCallback(async (rol: Rol, permisos: string[]) => {
+    if (!firestore || !sucursalId) return false;
+    setLoading(true);
+    try {
+      await updateDoc(doc(firestore, `sucursales/${sucursalId}/roles`, (rol as any).id), { permisos });
+      toast({ title: 'Permisos guardados', description: `«${rol.nombre}» ahora tiene ${permisos.length} ${permisos.length === 1 ? 'permiso' : 'permisos'}. Quienes lo tengan lo verán al recargar.`, variant: 'success' });
+      return true;
+    } catch (e: any) {
+      toast({ title: 'No se pudieron guardar los permisos', description: e.message || 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' });
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, [firestore, sucursalId, toast]);
 
   const modalForm = useMemo(
     () => ({
@@ -190,6 +219,7 @@ export function usePermisosConfig() {
     manejarGuardarRol,
     confirmarEliminarRol,
     toggleRolAUsuario,
+    guardarPermisosRol,
     handleCloseModal,
   };
 }

@@ -15,6 +15,9 @@ const ToastViewport = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Viewport
     ref={ref}
+    // Al cerrar un aviso, Radix pasa el foco a la zona de avisos y ahí pausa todos los temporizadores;
+    // se suelta ese foco para que los siguientes avisos sí se cierren solos.
+    onFocus={(e) => { if (e.target === e.currentTarget) e.currentTarget.blur() }}
     className={cn(
       "fixed bottom-0 left-0 z-[100] flex max-h-screen w-full flex-col p-4 md:max-w-[420px]",
       // Teléfono: avisos arriba, como las notificaciones de iOS
@@ -27,15 +30,15 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-xl border p-6 pr-8 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-left-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-[20px] border border-[#2e2e2e] bg-[#252526] p-4 pr-10 text-slate-50 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)] transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-left-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
   {
     variants: {
       variant: {
-        default: "border-sky-500/50 bg-sky-500/10 backdrop-blur-md text-sky-950 dark:text-sky-50 shadow-sky-500/10",
-        destructive: "border-red-500/50 bg-red-500/10 backdrop-blur-md text-red-950 dark:text-red-50 shadow-red-500/10",
-        success: "border-emerald-500/50 bg-emerald-500/10 backdrop-blur-md text-emerald-950 dark:text-emerald-50 shadow-emerald-500/10",
-        warning: "border-amber-500/50 bg-amber-500/10 backdrop-blur-md text-amber-950 dark:text-amber-50 shadow-amber-500/10",
-        info: "border-sky-500/50 bg-sky-500/10 backdrop-blur-md text-sky-950 dark:text-sky-50 shadow-sky-500/10",
+        default: "",
+        destructive: "",
+        success: "",
+        warning: "",
+        info: "",
       },
       // Teléfono (siempre claro): tarjeta blanca esmerilada que baja desde arriba y se descarta deslizando hacia arriba
       movil: {
@@ -52,8 +55,10 @@ const toastVariants = cva(
 const Toast = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> &
-    VariantProps<typeof toastVariants>
->(({ className, variant, movil, children, ...props }, ref) => {
+    VariantProps<typeof toastVariants> & { icono?: React.ElementType }
+>(({ className, variant, movil, icono, children, onPause, onResume, ...props }, ref) => {
+  // La línea de tiempo se detiene cuando Radix pausa el cierre (ratón encima, foco o ventana sin foco).
+  const [pausado, setPausado] = React.useState(false)
   // Color del icono en el teléfono (cuadro tipo icono de app)
   const fondoMovil = {
     default: "max-md:bg-[#0B7C77]",
@@ -62,7 +67,16 @@ const Toast = React.forwardRef<
     destructive: "max-md:bg-[#C0392B]",
     warning: "max-md:bg-[#E8A33D]",
   }[variant || "default"];
-  const Icon = {
+  // Escritorio: línea de tiempo del color del aviso; dura lo mismo que el mensaje (5 s por omisión) y se pausa al pasar el ratón.
+  const barra = {
+    default: "bg-sky-400", info: "bg-sky-400", success: "bg-emerald-400", destructive: "bg-rose-400", warning: "bg-amber-400",
+  }[variant || "default"];
+  const duracion = props.duration ?? 5000;
+  // Escritorio: el icono toma el color del aviso (en el teléfono va blanco sobre el círculo de color).
+  const colorIcono = {
+    default: "md:text-sky-400", info: "md:text-sky-400", success: "md:text-emerald-400", destructive: "md:text-rose-400", warning: "md:text-amber-400",
+  }[variant || "default"];
+  const Icon = icono || {
     default: Info,
     success: CheckCircle2,
     destructive: XCircle,
@@ -74,14 +88,21 @@ const Toast = React.forwardRef<
     <ToastPrimitives.Root
       ref={ref}
       className={cn(toastVariants({ variant, movil }), className)}
+      onPause={() => { setPausado(true); onPause?.() }}
+      onResume={() => { setPausado(false); onResume?.() }}
       {...props}
     >
-      <div className="flex gap-4 max-md:gap-3 items-center w-full">
+      <div className="flex gap-3.5 max-md:gap-3 items-center w-full">
         <span className={cn("shrink-0 max-md:h-[38px] max-md:w-[38px] max-md:rounded-full max-md:flex max-md:items-center max-md:justify-center max-md:text-white", fondoMovil)}>
-          <Icon className="h-8 w-8 max-md:h-5 max-md:w-5" />
+          <Icon className={cn("h-7 w-7 max-md:h-5 max-md:w-5", colorIcono)} strokeWidth={1.8} />
         </span>
         <div className="flex-1 min-w-0">{children}</div>
       </div>
+      {duracion !== Infinity && (
+        <span aria-hidden className="absolute inset-x-0 bottom-0 !m-0 h-[3px] bg-[#1e1e1e] max-md:hidden">
+          <span className={cn("block h-full origin-left rounded-r-full", barra)} style={{ animation: `aviso-tiempo ${duracion}ms linear forwards`, animationPlayState: pausado ? "paused" : "running" }} />
+        </span>
+      )}
     </ToastPrimitives.Root>
   )
 })
@@ -109,7 +130,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "max-md:hidden absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100",
+      "max-md:hidden absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 transition-colors hover:bg-[#313131] hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
       className
     )}
     toast-close=""
@@ -127,7 +148,7 @@ const ToastTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Title
     ref={ref}
-    className={cn("text-sm font-bold leading-tight max-md:text-[15px] max-md:font-semibold max-md:text-[#14284B]", className)}
+    className={cn("text-[14px] font-bold leading-snug text-slate-50 max-md:text-[15px] max-md:font-semibold max-md:text-[#14284B]", className)}
     {...props}
   />
 ))
@@ -139,7 +160,7 @@ const ToastDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
-    className={cn("text-xs opacity-90 leading-normal max-md:text-[13.5px] max-md:leading-snug max-md:opacity-100 max-md:text-[#5A6B85]", className)}
+    className={cn("text-[13px] leading-snug text-slate-400 max-md:text-[13.5px] max-md:leading-snug max-md:opacity-100 max-md:text-[#5A6B85]", className)}
     {...props}
   />
 ))

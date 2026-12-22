@@ -1,5 +1,6 @@
 'use client';
 
+import { SignoQ } from '@/components/ui/signo-q';
 import React, { useState, useEffect } from 'react';
 import type { Mesa, Producto, Preparacion } from '@/lib/tipos';
 import type { AutocompleteOption } from '@/components/ui/autocomplete-input';
@@ -278,9 +279,7 @@ function ConsumptionDialogEscritorio({
                       Precio (Q)
                     </Label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-sky-400">
-                        Q
-                      </span>
+                      <SignoQ className="inset-y-1.5 w-8 text-[13px]" />
                       <InputNumero
                         id="item-manual-precio"
                         ref={itemManualPrecioRef}
@@ -292,7 +291,7 @@ function ConsumptionDialogEscritorio({
                         }
                         onFocus={(e) => e.target.select()}
                         placeholder="0.00"
-                        className="pl-7 pr-3 h-10"
+                        className="text-center pl-10 pr-4 h-10"
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                             e.preventDefault();

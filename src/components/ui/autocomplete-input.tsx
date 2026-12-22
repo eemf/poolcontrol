@@ -26,6 +26,8 @@ interface AutocompleteInputProps extends Omit<React.ComponentPropsWithoutRef<'in
   onCreateNew?: (inputValue: string) => Promise<string | null | undefined | void>;
   onEnterKey?: () => void;
   onOptionAction?: (option: AutocompleteOption) => void;
+  /** Contenido fijo a la derecha del campo (p. ej. un interruptor); la lista de opciones ocupa también su ancho. */
+  sufijo?: React.ReactNode;
 }
 
 export const AutocompleteInput = React.forwardRef<
@@ -45,6 +47,7 @@ export const AutocompleteInput = React.forwardRef<
   onFocus,
   onBlur,
   onOptionAction,
+  sufijo,
   ...props
 }, ref) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -201,7 +204,8 @@ export const AutocompleteInput = React.forwardRef<
   const hasContentToShow = filteredOptions.length > 0 || showCreateOption;
 
   return (
-    <div className="relative w-full" ref={containerRef}>
+    <div className={cn("relative w-full", sufijo && "flex items-center")} ref={containerRef}>
+      <div className="relative min-w-0 flex-1">
       {Icon && (
         <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
       )}
@@ -241,6 +245,8 @@ export const AutocompleteInput = React.forwardRef<
           <X className="h-4 w-4" />
         </button>
       )}
+      </div>
+      {sufijo}
       {isOpen && hasContentToShow && (
         <div className="absolute top-full z-50 mt-1.5 w-full rounded-2xl border border-[#2e2e2e] bg-[#1e1e1e] text-slate-200 shadow-2xl outline-none animate-in fade-in-0 zoom-in-95 overflow-hidden">
           <ScrollArea className="max-h-60">

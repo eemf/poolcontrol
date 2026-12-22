@@ -290,7 +290,7 @@ export function useHistorialVentas() {
       toast({ title: "Venta Anulada", description: `La venta #${ventaAAnular.idVenta} ha sido anulada exitosamente.` });
       setVentaAAnular(null);
     } catch (e: any) {
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "No se pudo anular la venta", description: e.message, variant: "destructive" });
     } finally {
       setProcesandoAnulacion(false);
     }
@@ -305,7 +305,7 @@ export function useHistorialVentas() {
       toast({ title: "Método Actualizado", description: `El pago ahora está registrado como ${nuevoMetodo}.` });
       setPagoACambiar(null);
     } catch (e: any) {
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "No se pudo cambiar el método de pago", description: e.message, variant: "destructive" });
     } finally {
       setProcesandoCambioMetodo(false);
     }

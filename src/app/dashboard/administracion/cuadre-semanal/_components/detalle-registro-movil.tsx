@@ -15,7 +15,7 @@ import { LISTA } from '@/components/movil/campos';
 /** Registro del cuadre semanal que se abre en detalle (el mismo que la fila, con el documento original en `raw`). */
 export type RegistroDetalle = { tipo: string; titulo: string; sub: string; monto: number; marcado: boolean; entra: boolean; raw?: any };
 
-const fechaLarga = (x: any) => {
+export const fechaLarga = (x: any) => {
   const t = x?.toDate ? format(x.toDate(), "EEEE d 'de' MMMM, h:mm a", { locale: es }) : '';
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
@@ -41,7 +41,7 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
 }
 
 /** Artículos con cantidad, costo unitario y subtotal (compras, traslados de mercancía y cuentas trasladadas). */
-function Articulos({ titulo, items }: { titulo: string; items: { nombre: string; cantidad?: number; unitario?: number; total: number; nota?: string }[] }) {
+function Articulos({ titulo, items }: { titulo: string; items: Articulo[] }) {
   if (!items.length) return null;
   return (
     <Grupo titulo={`${titulo} (${items.length})`}>
@@ -60,12 +60,16 @@ function Articulos({ titulo, items }: { titulo: string; items: { nombre: string;
   );
 }
 
-/** Pagos con tarjeta hechos durante el turno del cierre (misma consulta que en escritorio). */
-function PagosTarjeta({ firestore, sucursalId, inicio, fin }: { firestore: any; sucursalId: string; inicio: any; fin: any }) {
+/** Pagos con tarjeta hechos durante el turno del cierre (misma consulta en móvil y escritorio). */
+export function usePagosTarjeta(firestore: any, sucursalId: string, inicio: any, fin: any) {
   const consulta = useMemoFirebase(() => (firestore && sucursalId && inicio && fin
     ? query(collection(firestore, `sucursales/${sucursalId}/pagos`), where('fecha', '>=', inicio), where('fecha', '<=', fin), where('metodoPago', '==', 'Tarjeta'))
     : null), [firestore, sucursalId, inicio, fin]);
-  const { data: pagos, isLoading } = useCollection<Pago>(consulta);
+  return useCollection<Pago>(consulta);
+}
+
+function PagosTarjeta({ firestore, sucursalId, inicio, fin }: { firestore: any; sucursalId: string; inicio: any; fin: any }) {
+  const { data: pagos, isLoading } = usePagosTarjeta(firestore, sucursalId, inicio, fin);
   if (isLoading) return <EsqueletoLista filas={3} />;
   if (!pagos?.length) return <p className="text-center text-[14px] text-[#8A97AB] py-3">No hay pagos con tarjeta en este turno.</p>;
   return (
@@ -83,64 +87,63 @@ function PagosTarjeta({ firestore, sucursalId, inicio, fin }: { firestore: any; 
   );
 }
 
-function Contenido({ r, firestore, sucursalId }: { r: RegistroDetalle; firestore: any; sucursalId: string }) {
+export type Fila = { t: string; v?: React.ReactNode; fuerte?: boolean; tono?: 'bueno' | 'malo' };
+export type Articulo = { nombre: string; cantidad?: number; unitario?: number; total: number; nota?: string };
+/** Lo que muestra el detalle de un registro: filas de datos, artículos o los pagos con tarjeta del turno. */
+export type Bloque = { titulo: string; filas?: Fila[]; articulos?: Articulo[]; tarjeta?: { inicio: any; fin: any } };
+
+export function bloquesRegistro(r: RegistroDetalle): Bloque[] {
   const d = r.raw || {};
   switch (r.tipo) {
     case 'ingresoEfectivo':
-      return (
-        <Grupo titulo="Cierre de caja">
-          <Linea t="Efectivo inicial" v={q(d.efectivoInicial)} />
-          <Linea t="Mesas" v={q(d.totalIngresoMesas)} />
-          <Linea t="Venta de monedas" v={q(d.totalVentaMonedas)} />
-          <Linea t="Consumo" v={q(d.totalVentaConsumo)} />
-          <Linea t="Tarjeta" v={d.pagosTarjeta ? q(d.pagosTarjeta) : undefined} />
-          <Linea t="Efectivo esperado" v={q(d.efectivoEsperado)} />
-          <Linea t="Efectivo contado" v={q(d.efectivoFinalContado)} />
-          <Linea t="Diferencia" v={d.diferencia ? q(d.diferencia) : undefined} clase={d.diferencia < 0 ? 'text-[#C0392B]' : 'text-[#1F8A4C]'} />
-          <Linea t="Queda para el siguiente turno" v={q(d.cajaSiguienteTurno)} />
-          <Linea t="Liquidado" v={q(d.totalLiquidado)} fuerte />
-        </Grupo>
-      );
+      return [{ titulo: 'Cierre de caja', filas: [
+        { t: 'Efectivo inicial', v: q(d.efectivoInicial) }, { t: 'Mesas', v: q(d.totalIngresoMesas) }, { t: 'Venta de monedas', v: q(d.totalVentaMonedas) },
+        { t: 'Consumo', v: q(d.totalVentaConsumo) }, { t: 'Tarjeta', v: d.pagosTarjeta ? q(d.pagosTarjeta) : undefined },
+        { t: 'Efectivo esperado', v: q(d.efectivoEsperado) }, { t: 'Efectivo contado', v: q(d.efectivoFinalContado) },
+        { t: 'Diferencia', v: d.diferencia ? q(d.diferencia) : undefined, tono: d.diferencia < 0 ? 'malo' : 'bueno' },
+        { t: 'Queda para el siguiente turno', v: q(d.cajaSiguienteTurno) }, { t: 'Liquidado', v: q(d.totalLiquidado), fuerte: true },
+      ] }];
     case 'ingresoTragamonedas':
-      return (
-        <Grupo titulo="Cuadre de tragamonedas">
-          <Linea t="Máquinas" v={d.maquinas?.length || undefined} />
-          <Linea t="Existencia siguiente" v={d.existenciaSiguiente !== undefined ? q(d.existenciaSiguiente) : undefined} />
-          <Linea t="Ganancia a trasladar" v={q(d.gananciaATrasladar)} fuerte />
-        </Grupo>
-      );
+      return [{ titulo: 'Cuadre de tragamonedas', filas: [
+        { t: 'Máquinas', v: d.maquinas?.length || undefined },
+        { t: 'Existencia siguiente', v: d.existenciaSiguiente !== undefined ? q(d.existenciaSiguiente) : undefined },
+        { t: 'Ganancia a trasladar', v: q(d.gananciaATrasladar), fuerte: true },
+      ] }];
     case 'ingresoTarjeta':
-      return <PagosTarjeta firestore={firestore} sucursalId={sucursalId} inicio={d.inicioDelPeriodo} fin={d.fecha} />;
+      return [{ titulo: 'Pagos con tarjeta', tarjeta: { inicio: d.inicioDelPeriodo, fin: d.fecha } }];
     case 'ingresoTraslado':
-      return <Articulos titulo="Mercancía despachada" items={(d.items || []).map((i: any) => ({ nombre: i.nombreProducto, cantidad: i.cantidad, unitario: i.costoUnitario, total: i.costoTotal || i.cantidad * i.costoUnitario }))} />;
+      return [{ titulo: 'Mercancía despachada', articulos: (d.items || []).map((i: any) => ({ nombre: i.nombreProducto, cantidad: i.cantidad, unitario: i.costoUnitario, total: i.costoTotal || i.cantidad * i.costoUnitario })) }];
     case 'compra':
-      return <Articulos titulo="Artículos" items={(d.items || []).map((i: any) => ({ nombre: i.nombreProducto, cantidad: i.tipo === 'producto' ? i.cantidad : undefined, unitario: i.tipo === 'producto' ? i.costoUnitario : undefined, nota: i.tipo === 'producto' ? undefined : 'Gasto directo', total: (i.cantidad || 1) * (i.costoUnitario || 0) }))} />;
+      return [{ titulo: 'Artículos', articulos: (d.items || []).map((i: any) => ({ nombre: i.nombreProducto, cantidad: i.tipo === 'producto' ? i.cantidad : undefined, unitario: i.tipo === 'producto' ? i.costoUnitario : undefined, nota: i.tipo === 'producto' ? undefined : 'Gasto directo', total: (i.cantidad || 1) * (i.costoUnitario || 0) })) }];
     case 'gasto':
-      return (
-        <Grupo titulo="Gasto">
-          <Linea t="Descripción" v={d.descripcion} />
-          <Linea t="Categoría" v={d.categoria} />
-          <Linea t="Número" v={d.idGasto ? `#${d.idGasto}` : undefined} />
-        </Grupo>
-      );
+      return [{ titulo: 'Gasto', filas: [{ t: 'Descripción', v: d.descripcion }, { t: 'Categoría', v: d.categoria }, { t: 'Número', v: d.idGasto ? `#${d.idGasto}` : undefined }] }];
     case 'ingresoTrasladoCuenta':
     case 'egresoTrasladoCuenta':
-      return (
-        <>
-          <Grupo titulo="Cuenta trasladada">
-            <Linea t="De" v={`${d.sucursalOrigenNombre} · cuenta #${d.idVentaOrigen}`} />
-            <Linea t="A" v={`${d.sucursalDestinoNombre} · cuenta #${d.idVentaDestino}`} />
-            <Linea t="Monto trasladado" v={q(d.montoTrasladado)} />
-            <Linea t="Cobrado en destino" v={q(d.montoPagadoEnDestino)} />
-            <Linea t="Ya liquidado" v={q(r.tipo === 'ingresoTrasladoCuenta' ? d.montoLiquidadoIngresoOrigen : d.montoLiquidadoEgresoDestino)} />
-            <Linea t="Estado" v={d.estadoCobro === 'pagado' ? 'Pagada completa' : d.estadoCobro === 'parcial' ? 'Abono parcial' : 'Pendiente'} />
-          </Grupo>
-          <Articulos titulo="Productos" items={(d.detallesSnapshot || []).map((i: any) => ({ nombre: i.nombreProducto, cantidad: i.cantidad, unitario: i.precioUnitario, total: i.subtotal ?? i.cantidad * i.precioUnitario }))} />
-        </>
-      );
+      return [
+        { titulo: 'Cuenta trasladada', filas: [
+          { t: 'De', v: `${d.sucursalOrigenNombre} · cuenta #${d.idVentaOrigen}` }, { t: 'A', v: `${d.sucursalDestinoNombre} · cuenta #${d.idVentaDestino}` },
+          { t: 'Monto trasladado', v: q(d.montoTrasladado) }, { t: 'Cobrado en destino', v: q(d.montoPagadoEnDestino) },
+          { t: 'Ya liquidado', v: q(r.tipo === 'ingresoTrasladoCuenta' ? d.montoLiquidadoIngresoOrigen : d.montoLiquidadoEgresoDestino) },
+          { t: 'Estado', v: d.estadoCobro === 'pagado' ? 'Pagada completa' : d.estadoCobro === 'parcial' ? 'Abono parcial' : 'Pendiente' },
+        ] },
+        { titulo: 'Productos', articulos: (d.detallesSnapshot || []).map((i: any) => ({ nombre: i.nombreProducto, cantidad: i.cantidad, unitario: i.precioUnitario, total: i.subtotal ?? i.cantidad * i.precioUnitario })) },
+      ];
     default:
-      return null;
+      return [];
   }
+}
+/** Si la fila solo decía la fecha, ya va en el encabezado; si dice más (gasto, sucursal), se muestra. */
+export const SUB_VISIBLE = (tipo: string) => !['ingresoEfectivo', 'ingresoTragamonedas', 'ingresoTarjeta', 'ingresoTraslado', 'compra'].includes(tipo);
+export const cuandoRegistro = (r: RegistroDetalle | null) => { const d = r?.raw || {}; return fechaLarga(d.fecha || d.fechaEnvio || d.fechaTraslado); };
+
+function Contenido({ r, firestore, sucursalId }: { r: RegistroDetalle; firestore: any; sucursalId: string }) {
+  return (
+    <>
+      {bloquesRegistro(r).map((b) => b.tarjeta ? <PagosTarjeta key={b.titulo} firestore={firestore} sucursalId={sucursalId} inicio={b.tarjeta.inicio} fin={b.tarjeta.fin} />
+        : b.articulos ? <Articulos key={b.titulo} titulo={b.titulo} items={b.articulos} />
+        : <Grupo key={b.titulo} titulo={b.titulo}>{b.filas!.map((l) => <Linea key={l.t} t={l.t} v={l.v} fuerte={l.fuerte} clase={l.tono === 'malo' ? 'text-[#C0392B]' : l.tono === 'bueno' ? 'text-[#1F8A4C]' : undefined} />)}</Grupo>)}
+    </>
+  );
 }
 
 /** Hoja con el detalle de un registro del cuadre semanal; desde aquí también se marca o se quita. */
@@ -148,16 +151,15 @@ export function HojaDetalleRegistro({ r, onCerrar, onMarcar, firestore, sucursal
   r: RegistroDetalle | null; onCerrar: () => void; onMarcar: () => void; firestore: any; sucursalId: string;
 }) {
   const d = r?.raw || {};
-  const cuando = d.fecha || d.fechaEnvio || d.fechaTraslado;
   return (
-    <HojaMovil open={!!r} onOpenChange={(o) => !o && onCerrar()} titulo={r?.titulo || 'Detalle'} sub={fechaLarga(cuando)}
+    <HojaMovil open={!!r} onOpenChange={(o) => !o && onCerrar()} titulo={r?.titulo || 'Detalle'} sub={cuandoRegistro(r)}
       accion={r ? { texto: r.marcado ? 'Quitar del cuadre' : 'Marcar para el cuadre', onClick: onMarcar, tono: r.marcado ? 'peligro' : undefined } : undefined}>
       {r && (
         <>
           <div className="text-center">
             <p className={cn('text-[34px] leading-none font-extrabold tabular-nums tracking-[-0.03em]', r.entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{r.entra ? '+' : '−'}{q(r.monto)}</p>
             {/* Si la fila solo decía la fecha, ya va en el encabezado; si dice más (gasto, sucursal), se muestra. */}
-            {!['ingresoEfectivo', 'ingresoTragamonedas', 'ingresoTarjeta', 'ingresoTraslado', 'compra'].includes(r.tipo) && <p className="mt-1.5 text-[13.5px] text-[#8A97AB]">{r.sub}</p>}
+            {SUB_VISIBLE(r.tipo) && <p className="mt-1.5 text-[13.5px] text-[#8A97AB]">{r.sub}</p>}
           </div>
           <Contenido r={r} firestore={firestore} sucursalId={sucursalId} />
           {(d.observaciones || d.observacionesEnvio) && (

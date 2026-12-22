@@ -2,13 +2,11 @@
 
 import { Trash2 } from 'lucide-react'
 import { ModalConfirmacion, BotonVolverArriba } from '@/components/comunes'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { usePromociones } from './_hooks/use-promociones'
-import { EncabezadoPromociones } from './_components/EncabezadoPromociones'
-import { ListaPromociones } from './_components/ListaPromociones'
-import { ModalPromocion } from './_components/ModalPromocion'
 import { PromocionesMovil } from './_components/promociones-movil'
 import { FormularioPromocionMovil } from './_components/formulario-promocion-movil'
-import { useIsMobile } from '@/hooks/use-mobile'
+import { PromocionesEscritorio } from './_components/escritorio/promociones-escritorio'
 
 /**
  * Página de mantenimiento de promociones, combos y descuentos por volumen de la sucursal.
@@ -16,101 +14,35 @@ import { useIsMobile } from '@/hooks/use-mobile'
 export default function PaginaPromociones() {
   const h = usePromociones()
   const movil = useIsMobile()
-  const {
-    isMounted,
-    cargando,
-    cargandoProductos,
-    promociones,
-    totalItems,
-    conteos,
-    searchTerm,
-    setSearchTerm,
-    filtroEstado,
-    setFiltroEstado,
-    filtroTipo,
-    setFiltroTipo,
-    currentPage,
-    setCurrentPage,
-    itemsPerPage,
-    setItemsPerPage,
-    totalPages,
-    productosElegibles,
-    mapaProductos,
-    isModalOpen,
-    editingPromo,
-    promoToDelete,
-    setPromoToDelete,
-    loading,
-    form,
-    setForm,
-    abrirNuevaPromocion,
-    abrirEditarPromocion,
-    cerrarModal,
-    handleSubmit,
-    handleToggleActiva,
-    handleDelete,
-  } = h
 
-  if (!isMounted) return null
+  if (!h.isMounted) return null
+
+  if (!movil) {
+    return (
+      <>
+        <PromocionesEscritorio h={h} />
+        <BotonVolverArriba threshold={150} />
+      </>
+    )
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-2">
-      {movil ? <PromocionesMovil h={h} /> : <>
-      <EncabezadoPromociones onNuevaPromocion={abrirNuevaPromocion} />
-
-      <ListaPromociones
-        promociones={promociones}
-        totalItems={totalItems}
-        cargando={cargando}
-        conteos={conteos}
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        filtroEstado={filtroEstado}
-        onFiltroEstadoChange={setFiltroEstado}
-        filtroTipo={filtroTipo}
-        onFiltroTipoChange={setFiltroTipo}
-        mapaProductos={mapaProductos}
-        onToggleActiva={handleToggleActiva}
-        onEditar={abrirEditarPromocion}
-        onEliminar={setPromoToDelete}
-        paginacion={{
-          paginaActual: currentPage,
-          itemsPorPagina: itemsPerPage,
-          totalPaginas: totalPages,
-          onPaginaChange: setCurrentPage,
-          onItemsPorPaginaChange: setItemsPerPage,
-        }}
-      />
-      </>}
-
-      {movil ? <FormularioPromocionMovil h={h} /> : <ModalPromocion
-        abierto={isModalOpen}
-        onClose={cerrarModal}
-        editando={!!editingPromo}
-        onSubmit={handleSubmit}
-        procesando={loading}
-        form={form}
-        setForm={setForm}
-        productosElegibles={productosElegibles}
-        cargandoProductos={cargandoProductos}
-      />}
-
+      <PromocionesMovil h={h} />
+      <FormularioPromocionMovil h={h} />
       <ModalConfirmacion
-        open={!!promoToDelete}
-        onOpenChange={(o) => !o && setPromoToDelete(null)}
+        open={!!h.promoToDelete}
+        onOpenChange={(o) => !o && h.setPromoToDelete(null)}
         tipo="destructivo"
         swalTipo="error"
         titulo="¿Eliminar promoción?"
-        subtitulo={`Se eliminará permanentemente "${promoToDelete?.nombre || ''}". Los precios del catálogo no se verán afectados.`}
+        subtitulo={`Se eliminará permanentemente "${h.promoToDelete?.nombre || ''}". Los precios del catálogo no se verán afectados.`}
         textoCancelar="Cancelar"
         textoConfirmar="Sí, eliminar"
         iconoConfirmar={Trash2}
-        procesando={loading}
-        onConfirmar={handleDelete}
+        procesando={h.loading}
+        onConfirmar={h.handleDelete}
       />
-
-      {!movil && <BotonVolverArriba threshold={150} />}
     </div>
   )
 }
-

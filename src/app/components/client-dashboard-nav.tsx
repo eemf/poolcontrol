@@ -6,12 +6,12 @@ import { UserNav } from "./user-nav"
 import { LogOut } from "lucide-react"
 import * as React from "react"
 import { 
-  Boxes, Dices, LayoutGrid, ShoppingCart, Home, Settings, ChevronDown, 
+  Boxes, Dices, LayoutGrid, ShoppingCart, History, Home, Settings, ChevronDown, 
   Palette, Contact, UserCheck, ShieldCheck, Package, DollarSign, 
   TableProperties,
   Truck, Scale, HandCoins, Landmark, BookUser, CalendarDays, 
   Calendar, PiggyBank, FileClock, MonitorCheck, Ghost, Layers, Moon, Wrench, Bell, Eraser, Layout, ChevronUp, Building2, Info,
-  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type, FlaskConical, PanelTop
+  BarChart3, ArrowLeftRight, Sliders, MessageSquare, Percent, Type, FlaskConical, PanelTop, ReceiptText, Users
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -121,7 +121,20 @@ export const navItems: NavItemType[] = [
     icon: FlaskConical,
     iconColor: 'text-violet-400',
     items: [
-      { href: '/dashboard/pruebas/barra-informacion', label: 'Barra de Información', icon: PanelTop, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/traslados', label: 'Traslados', icon: ArrowLeftRight, iconColor: 'text-cyan-400' },
+      { href: '/dashboard/pruebas/gastos', label: 'Gastos', icon: ReceiptText, iconColor: 'text-amber-400' },
+      { href: '/dashboard/pruebas/promociones', label: 'Promociones', icon: Percent, iconColor: 'text-emerald-400' },
+      { href: '/dashboard/pruebas/cuentas', label: 'Cuentas', icon: BookUser, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/permisos', label: 'Permisos', icon: ShieldCheck, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/roles', label: 'Roles', icon: ShieldCheck, iconColor: 'text-cyan-400' },
+      { href: '/dashboard/pruebas/usuarios', label: 'Usuarios', icon: Users, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/mesas', label: 'Mesas', icon: LayoutGrid, iconColor: 'text-emerald-400' },
+      { href: '/dashboard/pruebas/tragamonedas', label: 'Tragamonedas', icon: Dices, iconColor: 'text-amber-400' },
+      { href: '/dashboard/pruebas/fuente', label: 'Tamaño de fuente', icon: Type, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/acerca-de', label: 'Acerca de', icon: Info, iconColor: 'text-cyan-400' },
+      { href: '/dashboard/pruebas/barra-superior', label: 'Barra superior', icon: PanelTop, iconColor: 'text-sky-400' },
+      { href: '/dashboard/pruebas/mensajes', label: 'Mensajes de sistema', icon: MessageSquare, iconColor: 'text-emerald-400' },
+      { href: '/dashboard/pruebas/menu-cuenta', label: 'Menú de cuenta', icon: Users, iconColor: 'text-sky-400' },
     ]
   },
 

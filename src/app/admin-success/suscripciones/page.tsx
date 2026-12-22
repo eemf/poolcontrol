@@ -14,10 +14,10 @@ export default function PaginaSuscripcionesMaestra() {
     if (movil) return <SuscripcionesMovil h={admin} />;
 
     return (
-        <div className="space-y-6 font-body">
+        <div className="space-y-6 font-body pb-4">
             <PageHeader
-                title="Gestión de Suscripciones"
-                description="Administra el acceso, pagos y vigencia de todas las sucursales."
+                title="Suscripciones"
+                description="Pagos, vencimiento y acceso de cada sucursal."
                 icon={CalendarClock}
             />
 

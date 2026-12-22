@@ -1,5 +1,6 @@
 'use client';
 
+import { SignoQ } from '@/components/ui/signo-q';
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -225,7 +226,7 @@ export function POSDialogs({ state, actions, refs }: POSDialogsProps) {
                     key={detalle.idDetalle}
                     className={cn(
                       'flex justify-between items-center py-2.5 px-2 transition-colors',
-                      !esVentaCredito && 'cursor-pointer hover:bg-[#1e1e1e]/60 rounded-lg',
+                      !esVentaCredito && 'cursor-pointer hover:bg-[#2e2e2e] rounded-lg',
                       esVentaCredito && 'opacity-90'
                     )}
                     onClick={
@@ -524,9 +525,7 @@ export function POSDialogs({ state, actions, refs }: POSDialogsProps) {
                       Monto a Recibir (Q)
                     </Label>
                     <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-sky-400 pointer-events-none">
-                        Q
-                      </span>
+                      <SignoQ className="w-9 text-[14px]" />
                       <InputNumero
                         id="monto-abono"
                         ref={refs.abonoInputRef}
@@ -541,7 +540,7 @@ export function POSDialogs({ state, actions, refs }: POSDialogsProps) {
                           }
                         }}
                         placeholder="0.00"
-                        className="h-9 pl-8 pr-4 text-xs font-semibold text-center tabular-nums"
+                        className="h-9 pl-11 pr-4 text-xs font-semibold text-center tabular-nums"
                         autoFocus
                         onFocus={(e) => e.target.select()}
                       />

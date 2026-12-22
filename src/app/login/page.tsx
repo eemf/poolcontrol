@@ -10,29 +10,10 @@ import { SESION_ACTIVA_KEY, RECORDAR_SESION_KEY } from '@/firebase/provider'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Dices, Loader2, Eye, EyeOff } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { cn } from '@/lib/utils'
 import { LoginMovil } from './_components/login-movil'
+import { LoginEscritorio } from './_components/login-escritorio'
 
 const loginSchema = z.object({
   email: z.string().trim().email({ message: "Introduce un correo electrónico válido." }),
@@ -45,7 +26,6 @@ type LoginFormValues = z.infer<typeof loginSchema>
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
   const [loginInitiated, setLoginInitiated] = useState(false);
   const router = useRouter()
   const { auth } = useFirebase()
@@ -65,7 +45,11 @@ export default function LoginPage() {
   // Redirect if user is already logged in and their role is determined
   useEffect(() => {
     if (!isUserLoading && user) {
-        if (isAdmin) {
+        // Si llegó aquí desde una página del panel con la sesión aún abierta, regresa a esa página.
+        const volver = new URLSearchParams(window.location.search).get('volver');
+        if (volver && volver.startsWith('/dashboard')) {
+            router.replace(volver);
+        } else if (isAdmin) {
             router.replace('/admin-success');
         } else {
             router.replace('/dashboard');
@@ -143,88 +127,5 @@ export default function LoginPage() {
   if (user) return null;
   if (movil) return <LoginMovil form={form} cargando={loading} onSubmit={onSubmit} />
 
-  return (
-    <div className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="w-full max-w-sm shadow-xl rounded-2xl border-muted/60">
-        <CardHeader className="text-center pb-2">
-          <Dices className="mx-auto h-12 w-12 text-primary" />
-          <CardTitle className="mt-4 text-2xl font-headline font-bold">Pool Control</CardTitle>
-          <CardDescription className="font-body">Inicia sesión para administrar tu sucursal</CardDescription>
-        </CardHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} noValidate autoComplete="off">
-            <CardContent className="space-y-4 pt-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="space-y-1">
-                    <FormLabel className="text-xs font-semibold ml-1">Correo electrónico</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="usuario@sucursal.com"
-                        className="rounded-full h-11"
-                        disabled={loading}
-                        autoComplete="off"
-                        data-lpignore="true"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="text-[0.625rem] ml-1" />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem className="space-y-1">
-                    <FormLabel className="text-xs font-semibold ml-1">Contraseña</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          type={showPassword ? "text" : "password"}
-                          placeholder="••••••"
-                          className="rounded-full h-11 pr-10"
-                          disabled={loading}
-                          autoComplete="new-password"
-                          data-lpignore="true"
-                          {...field}
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full text-muted-foreground hover:bg-transparent"
-                          onClick={() => setShowPassword(!showPassword)}
-                          tabIndex={-1}
-                        >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </Button>
-                      </div>
-                    </FormControl>
-                    <FormMessage className="text-[0.625rem] ml-1" />
-                  </FormItem>
-                )}
-              />
-              <label className="flex items-center gap-2 ml-1 text-xs font-semibold cursor-pointer select-none">
-                <input type="checkbox" disabled={loading} {...form.register('recordar')} className="h-4 w-4 accent-sky-600" />
-                Mantener sesión abierta
-              </label>
-            </CardContent>
-            <CardFooter className="pt-2 pb-8">
-              <Button type="submit" className="w-full rounded-full h-11 font-bold shadow-lg shadow-primary/20" disabled={loading}>
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Verificando...
-                  </>
-                ) : 'Ingresar al sistema'}
-              </Button>
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
-    </div>
-  )
+  return <LoginEscritorio form={form} cargando={loading} onSubmit={onSubmit} />
 }

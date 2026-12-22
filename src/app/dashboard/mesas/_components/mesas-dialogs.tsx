@@ -2,6 +2,10 @@
 
 import React from 'react';
 import { BillingDialog } from './billing-dialog';
+import { CobroDividido } from './escritorio/cobro-dividido';
+import { ConsumoDividido } from './escritorio/consumo-dividido';
+import { TrasladoDividido } from './escritorio/traslado-dividido';
+import { TiempoDividido } from './escritorio/tiempo-dividido';
 import { ConsumptionDialog } from './consumption-dialog';
 import { TransferDialog } from './transfer-dialog';
 import { TimeAdjustDialog } from './time-adjust-dialog';
@@ -14,9 +18,20 @@ import type { UseMesasReturn } from '../_hooks/use-mesas';
 interface MesasDialogsProps {
   mesas: UseMesasReturn;
   iMobile: boolean;
+  /** Escritorio: usa el cobro en estilo «Dividido» en lugar del diálogo de siempre. */
+  cobroDividido?: boolean;
+  /** Escritorio: usa el consumo en estilo «Dividido». */
+  consumoDividido?: boolean;
+  /** Escritorio: usa el traslado en estilo «Dividido». */
+  trasladoDividido?: boolean;
+  /** Escritorio: usa añadir tiempo en estilo «Dividido». */
+  tiempoDividido?: boolean;
 }
 
-export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
+export function MesasDialogs({ mesas, iMobile, cobroDividido, consumoDividido, trasladoDividido, tiempoDividido }: MesasDialogsProps) {
+  const Cobro = cobroDividido && !iMobile ? CobroDividido : BillingDialog;
+  const Consumo = consumoDividido && !iMobile ? ConsumoDividido : ConsumptionDialog;
+  const Traslado = trasladoDividido && !iMobile ? TrasladoDividido : TransferDialog;
   const { firestore } = useFirebase();
 
   const {
@@ -112,7 +127,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
 
   return (
     <>
-      <BillingDialog
+      <Cobro
         isOpen={isCobroModalOpen}
         onOpenChange={(o) => {
           setIsCobroModalOpen(o);
@@ -156,7 +171,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         procesandoDivision={procesandoDivision}
       />
 
-      <ConsumptionDialog
+      <Consumo
         isOpen={isConsumoModalOpen}
         onOpenChange={(open) => {
           if (!open) {
@@ -201,7 +216,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         isMobile={iMobile}
       />
 
-      <TransferDialog
+      <Traslado
         isOpen={isTrasladoModalOpen}
         onOpenChange={setIsTrasladoModalOpen}
         mesaParaTraslado={mesaParaTraslado}
@@ -214,6 +229,20 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         serverOffset={mesas.serverOffset || 0}
       />
 
+      {tiempoDividido && !iMobile ? (
+        <TiempoDividido
+          isOpen={isAjusteTiempoModalOpen}
+          onOpenChange={setIsAjusteTiempoModalOpen}
+          mesaParaAjuste={mesaParaAjuste}
+          tiempoParaAnadir={tiempoParaAnadir}
+          setTiempoParaAnadir={setTiempoParaAnadir}
+          pagarTiempoAnadido={pagarTiempoAnadido}
+          setPagarTiempoAnadido={setPagarTiempoAnadido}
+          onConfirm={handleConfirmarAjusteTiempo}
+          processingAjuste={processingAjuste}
+          tarifas={mesas.tarifasData ?? undefined}
+        />
+      ) : (
       <TimeAdjustDialog
         isOpen={isAjusteTiempoModalOpen}
         onOpenChange={setIsAjusteTiempoModalOpen}
@@ -225,6 +254,7 @@ export function MesasDialogs({ mesas, iMobile }: MesasDialogsProps) {
         onConfirm={handleConfirmarAjusteTiempo}
         processingAjuste={processingAjuste}
       />
+      )}
 
       {/* Confirmación Eliminar Consumo Guardado (Línea 1 Antigravity + SweetAlert2) */}
       <ModalConfirmacion

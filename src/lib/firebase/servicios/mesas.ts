@@ -32,7 +32,7 @@ const formatMsToTime = (ms: number): string => {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 };
 
-const calcularCosto = (segundos: number, tarifa: Tarifa, numControles: number = 0): number => {
+export const calcularCosto = (segundos: number, tarifa: Tarifa, numControles: number = 0): number => {
     if (!tarifa || segundos <= 0) return 0;
     
     const baseControles = tarifa.controlesBase || 0;
@@ -111,10 +111,11 @@ interface IniciarSesionParams {
   duracionDefinida: number;
   tarifa: Tarifa;
   numControles?: number;
+  numGuantes?: number;
   serverOffset?: number;
 }
 
-export async function iniciarSesion({ firestore, sucursalId, usuarioId, mesaId, numeroMesa, modoJuego, pagadoDeContado, duracionDefinida, tarifa, numControles = 0, serverOffset = 0 }: IniciarSesionParams) {
+export async function iniciarSesion({ firestore, sucursalId, usuarioId, mesaId, numeroMesa, modoJuego, pagadoDeContado, duracionDefinida, tarifa, numControles = 0, numGuantes = 0, serverOffset = 0 }: IniciarSesionParams) {
     const sid = validarSucursal(sucursalId);
     const mesaRef = doc(firestore, `sucursales/${sid}/mesas_de_billar`, mesaId);
     
@@ -136,6 +137,7 @@ export async function iniciarSesion({ firestore, sucursalId, usuarioId, mesaId, 
             ajustesDeTiempo: [], 
             alarmaAck: false, 
             numControles: numControles,
+            numGuantes,
             tiempoDefinido: modoJuego === 'definido' ? duracionDefinida * 60 : null,
             alquilerPagado: pagadoDeContado,
             montoACobrar: (modoJuego === 'definido' && !pagadoDeContado) ? costo : null,
@@ -394,7 +396,7 @@ export async function pasarACuenta(firestore: Firestore, sucursalId: string, usu
         }
         
         transaction.set(corrDetalleDoc.ref, { correlativo: siguienteIdDetalle - 1 }, { merge: true });
-        transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, horaFin: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, clienteId: null, nombreCliente: null, consumos: [], ajustesDeTiempo: [], alarmaAck: false, numControles: 0, idVentaPrepagada: null });
+        transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, horaFin: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, clienteId: null, nombreCliente: null, consumos: [], ajustesDeTiempo: [], alarmaAck: false, numControles: 0, numGuantes: 0, idVentaPrepagada: null });
 
         registrarAuditoria(firestore, sid, {
             usuarioId,
@@ -528,7 +530,7 @@ export async function procesarVentaTiempoDeMesa(firestore: Firestore, sucursalId
                 });
 
                 transaction.set(corrDetalleRef, { correlativo: idD - 1 }, { merge: true });
-                transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, ajustesDeTiempo: [], alarmaAck: false, numControles: 0, idVentaPrepagada: null });
+                transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, ajustesDeTiempo: [], alarmaAck: false, numControles: 0, numGuantes: 0, idVentaPrepagada: null });
 
                 registrarAuditoria(firestore, sid, {
                     usuarioId,
@@ -610,7 +612,7 @@ export async function procesarVentaTiempoDeMesa(firestore: Firestore, sucursalId
             }
         }
         
-        transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, ajustesDeTiempo: [], alarmaAck: false, numControles: 0, idVentaPrepagada: null });
+        transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, ajustesDeTiempo: [], alarmaAck: false, numControles: 0, numGuantes: 0, idVentaPrepagada: null });
         transaction.set(doc(firestore, `sucursales/${sid}/correlativos`, 'ventas'), { correlativo: idV }, { merge: true }); 
         transaction.set(doc(firestore, `sucursales/${sid}/correlativos`, 'pagos'), { correlativo: idP }, { merge: true }); 
         transaction.set(doc(firestore, `sucursales/${sid}/correlativos`, 'ventas_detalles'), { correlativo: idD - 1 }, { merge: true });
@@ -885,8 +887,8 @@ export async function trasladarMesa(firestore: Firestore, sucursalId: string, me
     if (oData.estado !== 'ocupado') throw new Error("La estación de origen ya no está activa.");
     if (dD.data()?.estado !== 'disponible') throw new Error("La estación de destino ya no está libre.");
 
-    transaction.update(dR, { estado: 'ocupado', horaInicio: oData.horaInicio, horaFin: oData.horaFin, modoJuego: oData.modoJuego, tiempoDefinido: oData.tiempoDefinido, alquilerPagado: oData.alquilerPagado, montoACobrar: oData.montoACobrar, clienteId: oData.clienteId, nombreCliente: oData.nombreCliente, consumos: oData.consumos || [], ajustesDeTiempo: oData.ajustesDeTiempo || [], alarmaAck: oData.alarmaAck || false, numControles: oData.numControles || 0, idVentaPrepagada: oData.idVentaPrepagada || null });
-    transaction.update(oR, { estado: 'disponible', horaInicio: null, horaFin: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, clienteId: null, nombreCliente: null, consumos: [], ajustesDeTiempo: [], alarmaAck: false, numControles: 0, idVentaPrepagada: null });
+    transaction.update(dR, { estado: 'ocupado', horaInicio: oData.horaInicio, horaFin: oData.horaFin, modoJuego: oData.modoJuego, tiempoDefinido: oData.tiempoDefinido, alquilerPagado: oData.alquilerPagado, montoACobrar: oData.montoACobrar, clienteId: oData.clienteId, nombreCliente: oData.nombreCliente, consumos: oData.consumos || [], ajustesDeTiempo: oData.ajustesDeTiempo || [], alarmaAck: oData.alarmaAck || false, numControles: oData.numControles || 0, numGuantes: oData.numGuantes || 0, idVentaPrepagada: oData.idVentaPrepagada || null });
+    transaction.update(oR, { estado: 'disponible', horaInicio: null, horaFin: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, clienteId: null, nombreCliente: null, consumos: [], ajustesDeTiempo: [], alarmaAck: false, numControles: 0, numGuantes: 0, idVentaPrepagada: null });
 
     registrarAuditoria(firestore, sid, {
         usuarioId: usuarioId || 'sistema',
@@ -1143,7 +1145,7 @@ export async function procesarCobroDividido(
         transaction.set(cD, { correlativo: nD - 1 }, { merge: true });
 
         // Mismos campos que libera la división por partes (handlePagoDivisionLocal).
-        transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, ajustesDeTiempo: [], alarmaAck: false, numControles: 0, idVentaPrepagada: null });
+        transaction.update(mesaRef, { estado: 'disponible', horaInicio: null, modoJuego: null, tiempoDefinido: null, alquilerPagado: false, montoACobrar: null, ajustesDeTiempo: [], alarmaAck: false, numControles: 0, numGuantes: 0, idVentaPrepagada: null });
     });
 }
 

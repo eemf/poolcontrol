@@ -116,7 +116,7 @@ export function useCuadreTragamonedasCierre() {
         gananciaATrasladar: Number(gananciaATrasladar) || 0,
         observaciones,
       })
-      toast({ title: "Éxito", description: "El cuadre de tragamonedas se ha realizado correctamente." })
+      toast({ title: "Cuadre de tragamonedas listo", description: "El cuadre de tragamonedas se ha realizado correctamente." })
       setMontosManuales({})
       setObservaciones('')
       setGananciaATrasladar(0)
@@ -124,7 +124,7 @@ export function useCuadreTragamonedasCierre() {
       setEfectivoSiguientePeriodo('')
     } catch (error) {
       console.error("Error realizando cuadre:", error)
-      toast({ title: "Error", description: "No se pudo finalizar el cuadre.", variant: "destructive" })
+      toast({ title: "No se pudo cerrar el cuadre", description: "No se pudo finalizar el cuadre.", variant: "destructive" })
     } finally {
       setProcesando(false)
       setAlertaAbierta(false)

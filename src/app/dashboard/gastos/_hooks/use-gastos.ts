@@ -116,7 +116,7 @@ export function useGastos() {
     e.preventDefault();
     if (!firestore || !user || !sucursalId || !descripcion || !monto || Number(monto) <= 0) {
       toast({
-        title: 'Error',
+        title: 'Faltan datos del gasto',
         description: 'Completa los campos obligatorios con montos válidos.',
         variant: 'destructive',
       });
@@ -160,12 +160,12 @@ export function useGastos() {
       });
 
       toast({
-        title: 'Éxito',
+        title: 'Gasto guardado',
         description: `Gasto ${editingGasto ? 'actualizado' : 'registrado'} correctamente.`,
       });
       setIsModalOpen(false);
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo guardar el gasto', description: error.message, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -178,10 +178,10 @@ export function useGastos() {
     try {
       const gastoRef = doc(firestore, `sucursales/${sucursalId}/gastos`, gastoToDelete.docId);
       await deleteDoc(gastoRef);
-      toast({ title: 'Éxito', description: 'Gasto eliminado.' });
+      toast({ title: 'Gasto eliminado', description: 'Gasto eliminado.' });
       setGastoToDelete(null);
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo eliminar el gasto', description: error.message, variant: 'destructive' });
     } finally {
       setLoading(false);
     }

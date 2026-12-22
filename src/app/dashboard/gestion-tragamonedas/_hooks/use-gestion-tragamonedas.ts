@@ -201,7 +201,7 @@ export function useGestionTragamonedas() {
       } catch (err: any) {
         console.error(`Error registrando ${tipo}:`, err);
         toast({
-          title: 'Error',
+          title: 'No se pudo registrar',
           description: err.message || `No se pudo registrar la ${tipo}.`,
           variant: 'destructive',
         });
@@ -247,7 +247,7 @@ export function useGestionTragamonedas() {
         });
       } catch (err: any) {
         toast({
-          title: 'Error',
+          title: 'No se pudo anular la transacción',
           description: err.message || 'No se pudo anular la transacción.',
           variant: 'destructive',
         });

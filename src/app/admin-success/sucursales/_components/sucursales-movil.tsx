@@ -8,7 +8,7 @@ import { Vacio } from '@/components/movil/vacio';
 import { RaizMaestro, BarraTitulo, FilaAccion } from '../../_components/movil/comun-maestro';
 import { FormularioSucursalMovil } from './formulario-sucursal-movil';
 import type { useSucursalesAdmin, SucursalConDocId } from '../_hooks/use-sucursales-admin';
-import { GRUPO } from '@/components/movil/campos';
+import { LISTA } from '@/components/movil/campos';
 import { cn } from '@/lib/utils';
 
 type H = ReturnType<typeof useSucursalesAdmin>;
@@ -45,7 +45,7 @@ export function SucursalesMovil({ h }: { h: H }) {
 
       <HojaMovil open={!!sel} onOpenChange={(o) => !o && setSel(null)} titulo={sel?.nombre || ''} sub={sel?.direccion || undefined}
         accion={{ texto: 'Entrar a la sucursal', onClick: () => sel && h.handleLoginAsSucursal(sel) }}>
-        <div className={cn('shrink-0', GRUPO)}>
+        <div className={cn('shrink-0', LISTA)}>
           <FilaAccion icono={Pencil} texto="Editar sucursal" sub="Nombre, dirección y módulos" onClick={() => { const s = sel; setSel(null); h.handleOpenModal(s); }} />
           <FilaAccion icono={Trash2} texto="Eliminar sucursal" peligro onClick={() => { const s = sel; setSel(null); h.setSucursalToDelete(s); }} />
         </div>

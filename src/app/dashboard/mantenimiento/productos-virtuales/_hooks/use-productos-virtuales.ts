@@ -126,6 +126,7 @@ export function useProductosVirtuales() {
       incluirEnCompras,
     };
 
+    let nuevoNumero = 0;
     try {
       if (editingProduct) {
         const ref = doc(
@@ -145,6 +146,7 @@ export function useProductosVirtuales() {
           );
           const corrSnap = await transaction.get(corrRef);
           const nuevoId = (corrSnap.data()?.correlativo || 0) + 1;
+          nuevoNumero = nuevoId;
           transaction.set(
             doc(firestore, `sucursales/${sucursalId}/productos_virtuales`, nuevoId.toString()),
             { ...dataToSave, idProductoVirtual: nuevoId }
@@ -152,10 +154,12 @@ export function useProductosVirtuales() {
           transaction.set(corrRef, { correlativo: nuevoId }, { merge: true });
         });
       }
-      toast({ title: 'Éxito', description: 'Catálogo actualizado.' });
+      toast(editingProduct
+        ? { title: 'Cambios guardados', description: `«${nombre}» quedó actualizado en el catálogo.` }
+        : { title: 'Producto agregado', description: `«${nombre}» ya está en el catálogo con el #${nuevoNumero}.` });
       setIsModalOpen(false);
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo guardar el producto', description: error.message || 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -169,10 +173,10 @@ export function useProductosVirtuales() {
       await deleteDoc(
         doc(firestore, `sucursales/${sucursalId}/productos_virtuales`, productToDelete.docId)
       );
-      toast({ title: 'Éxito', description: 'Producto eliminado.' });
+      toast({ title: 'Producto eliminado', description: `«${productToDelete.nombre}» salió del catálogo.` });
       setProductToDelete(null);
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo eliminar el producto', description: error.message || 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' });
     } finally {
       setLoading(false);
     }

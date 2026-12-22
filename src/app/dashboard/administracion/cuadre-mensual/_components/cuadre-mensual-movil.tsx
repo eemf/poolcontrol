@@ -14,9 +14,8 @@ import { CAMPO } from '@/components/movil/campos';
 import { FilaPlana } from '@/components/movil/monto-grande';
 import { Opciones } from '@/app/dashboard/control-pagos/_components/movil/comun-pagos';
 import { HojaHistorialMensual } from '../historial/_components/historial-mensual-movil';
-import type { useCuadreMensual } from '../_hooks/use-cuadre-mensual';
+import { totalesMes, type M } from './totales-mes';
 
-type M = ReturnType<typeof useCuadreMensual>;
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
 
 /** Cuadre mensual en el teléfono: marca los cuadres semanales que cierran el mes, revisa el balance y procesa. */
@@ -32,18 +31,11 @@ export function CuadreMensualMovil({ m }: { m: M }) {
     return () => document.body.classList.remove(...clases);
   }, []);
 
-  const lista = m.cuadresSemanales || [];
+  const { lista, n, filas, entra, sale } = totalesMes(m);
   const r = m.resumenMensual;
-  const n = m.selectedCuadres.size;
   const todos = lista.length > 0 && n === lista.length;
   const cuentas = m.cuentas || [];
   const nombreCuenta = (id: string) => cuentas.find((c) => c.id === id)?.nombre || 'Elegir';
-  // Suma todo lo de las semanas marcadas (el resumen del hook solo trae efectivo, tarjeta, compras y gastos).
-  const sel = lista.filter((c) => m.selectedCuadres.has(c.id)).map((c) => c.resumen);
-  const sum = (k: keyof (typeof sel)[number]) => sel.reduce((a, x) => Math.round((a + Math.round((Number(x[k]) || 0) * 100) / 100) * 100) / 100, 0);
-  const t = { tg: sum('totalIngresosTragamonedas'), tr: sum('totalIngresosTraslados'), ci: sum('totalIngresosTrasladosCuentas'), ce: sum('totalEgresosTrasladosCuentas') };
-  const entra = r.totalIngresosEfectivo + r.totalIngresosTarjeta + t.tg + t.tr + t.ci;
-  const sale = r.totalCompras + r.totalGastos + t.ce;
 
   return (
     <div style={{ fontFamily: 'var(--font-texto)' }}
@@ -126,14 +118,7 @@ export function CuadreMensualMovil({ m }: { m: M }) {
 
       <HojaMovil open={calculo} onOpenChange={setCalculo} titulo="Cálculo del mes" sub={`${n} ${n === 1 ? 'semana marcada' : 'semanas marcadas'}`}>
         <div>
-          {r.totalIngresosEfectivo > 0 && <FilaPlana t="Efectivo" v={q(r.totalIngresosEfectivo)} />}
-          {r.totalIngresosTarjeta > 0 && <FilaPlana t="Tarjeta" v={q(r.totalIngresosTarjeta)} />}
-          {t.tg > 0 && <FilaPlana t="Tragamonedas" v={q(t.tg)} />}
-          {t.tr > 0 && <FilaPlana t="Traslados" v={q(t.tr)} />}
-          {t.ci > 0 && <FilaPlana t="Cuentas cobradas en otra sucursal" v={q(t.ci)} />}
-          {r.totalCompras > 0 && <FilaPlana t="Compras" v={`−${q(r.totalCompras)}`} clase="text-[#C0392B]" />}
-          {r.totalGastos > 0 && <FilaPlana t="Gastos" v={`−${q(r.totalGastos)}`} clase="text-[#C0392B]" />}
-          {t.ce > 0 && <FilaPlana t="Cuentas de otra sucursal" v={`−${q(t.ce)}`} clase="text-[#C0392B]" />}
+          {filas.map((f) => <FilaPlana key={f.t} t={f.t} v={f.sale ? `−${q(f.v)}` : q(f.v)} clase={f.sale ? 'text-[#C0392B]' : undefined} />)}
           <FilaPlana t="Balance calculado" v={qN(r.balanceNeto)} />
           <FilaPlana t="Liquidado en las semanas" v={qN(r.balanceLiquidado)} fuerte />
         </div>

@@ -1,16 +1,11 @@
 'use client'
 
-import { SurfaceCard, PillTabs } from "@/components/comunes"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import {
-  Building2, Loader2, UserCheck, ArrowLeftRight, KeyRound, Edit, Trash2, Layers, ShieldCheck, Mail
-} from "lucide-react"
+import { useState } from "react"
+import { ArrowLeftRight, Building2, Check, KeyRound, Loader2, Mail, Pencil, Search, Trash2, UserCheck } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { SucursalMaestro, UsuarioConDocId } from "../_hooks/use-usuarios-maestro"
+
+type Filtro = 'todos' | 'global' | 'base'
 
 interface ListaUsuariosMaestroProps {
   usuarios: UsuarioConDocId[]
@@ -22,273 +17,140 @@ interface ListaUsuariosMaestroProps {
   isLoading: boolean
   searchTerm: string
   onSearchChange: (val: string) => void
-  filtroAcceso: 'todos' | 'global' | 'base'
-  onFiltroAccesoChange: (val: 'todos' | 'global' | 'base') => void
+  filtroAcceso: Filtro
+  onFiltroAccesoChange: (val: Filtro) => void
   conteos: { todos: number; global: number; base: number }
   onEditar: (usuario: UsuarioConDocId) => void
   onEliminar: (usuario: UsuarioConDocId) => void
   onCambiarPassword: (usuario: UsuarioConDocId) => void
 }
 
-export function ListaUsuariosMaestro({
-  usuarios,
-  sucursales,
-  selectedSucursalId,
-  selectedSucursalNombre,
-  onSucursalChange,
-  isLoadingSucursales,
-  isLoading,
-  searchTerm,
-  onSearchChange,
-  filtroAcceso,
-  onFiltroAccesoChange,
-  conteos,
-  onEditar,
-  onEliminar,
-  onCambiarPassword,
-}: ListaUsuariosMaestroProps) {
-  const getRolBadge = (rol: string) => {
-    const r = (rol || '').toLowerCase()
-    if (r === 'admin' || r === 'administrador') {
-      return 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
-    }
-    if (r === 'cajero') {
-      return 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
-    }
-    return 'bg-slate-500/20 text-slate-300 border border-slate-500/30'
-  }
+const iniciales = (n: string) => (n || 'U').split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase()
 
-  const getInitials = (name: string) => {
-    return (name || 'U')
-      .split(' ')
-      .filter(Boolean)
-      .map(n => n[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase()
-  }
-
-  const sucursalSelect = (className?: string) => (
-    <Select value={selectedSucursalId} onValueChange={onSucursalChange} disabled={isLoadingSucursales}>
-      <SelectTrigger
-        className={cn(
-          "rounded-full h-10 sm:h-11 border-[#2e2e2e] bg-[#252526] hover:bg-[#313131] text-xs text-slate-100 shrink-0",
-          className
-        )}
-      >
-        <div className="flex items-center gap-2 truncate">
-          <Building2 className="h-3.5 w-3.5 text-sky-400 shrink-0" />
-          <SelectValue placeholder={isLoadingSucursales ? "Cargando..." : "Elegir sucursal..."} />
-        </div>
-      </SelectTrigger>
-      <SelectContent className="bg-[#1e1e1e] border-[#2e2e2e] text-slate-100 font-body">
-        {sucursales.map(s => (
-          <SelectItem key={s.id} value={s.id} className="text-xs">{s.nombre}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
+/**
+ * Usuarios del panel maestro en escritorio, con la misma idea de la ficha de Sucursales: arriba se elige la
+ * sucursal y el filtro de acceso; abajo la lista corta de usuarios a la izquierda y la ficha del elegido a la
+ * derecha, con su rol, sus sucursales autorizadas y sus acciones.
+ */
+export function ListaUsuariosMaestro(p: ListaUsuariosMaestroProps) {
+  const { usuarios, sucursales, selectedSucursalId, onSucursalChange, isLoading, searchTerm, onSearchChange, filtroAcceso, onFiltroAccesoChange, conteos } = p
+  const [id, setId] = useState<string | null>(null)
+  const u = usuarios.find((x) => x.docId === id) ?? usuarios[0]
+  const filtros: [Filtro, string, number][] = [['todos', 'Todos', conteos.todos], ['global', 'Multi-sucursal', conteos.global], ['base', 'Solo base', conteos.base]]
 
   return (
-    <SurfaceCard variant="panel" className="p-4 sm:p-5 space-y-4 font-body">
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-        <div className="hidden sm:block shrink-0">
-          {sucursalSelect("w-[210px]")}
-        </div>
+    <section className="rounded-3xl bg-[#1e1e1e] border border-[#2e2e2e] overflow-hidden font-body">
+      {/* Sucursal */}
+      <nav aria-label="Sucursal" className="flex flex-wrap items-center gap-1.5 px-6 pt-5">
+        {sucursales.map((s) => (
+          <button key={s.id} type="button" onClick={() => onSucursalChange(s.id)} aria-current={s.id === selectedSucursalId}
+            className={cn('h-9 px-4 rounded-full inline-flex items-center gap-2 text-[13.5px] transition-colors',
+              s.id === selectedSucursalId ? 'bg-sky-600 text-white font-semibold' : 'bg-[#252526] border border-[#2e2e2e] text-slate-300 hover:bg-[#313131]')}>
+            <Building2 className="h-4 w-4" />{s.nombre}
+          </button>
+        ))}
+        {p.isLoadingSucursales && <Loader2 className="h-4 w-4 animate-spin text-sky-400" />}
+      </nav>
 
-        <div className="flex-1 min-w-0">
-          <PillTabs
-            value={filtroAcceso}
-            onValueChange={(v) => onFiltroAccesoChange(v as 'todos' | 'global' | 'base')}
-            searchValue={searchTerm}
-            onSearchChange={onSearchChange}
-            searchPlaceholder="Buscar por nombre, email o rol..."
-            collapsibleMobileTabs
-            hasActiveExtraFilter={Boolean(selectedSucursalId)}
-            mobileExtraContent={sucursalSelect("w-full")}
-            tabs={[
-              {
-                id: 'todos',
-                label: 'Todos',
-                icon: Layers,
-                count: conteos.todos,
-                badgeVariant: filtroAcceso === 'todos' ? 'white' : 'slate',
-              },
-              {
-                id: 'global',
-                label: 'Multi-sucursal',
-                icon: ArrowLeftRight,
-                count: conteos.global,
-                badgeVariant: filtroAcceso === 'global' ? 'white' : 'emerald',
-              },
-              {
-                id: 'base',
-                label: 'Solo base',
-                icon: ShieldCheck,
-                count: conteos.base,
-                badgeVariant: filtroAcceso === 'base' ? 'white' : 'amber',
-              },
-            ]}
-          />
+      {/* Filtro y búsqueda */}
+      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <div role="tablist" className="flex items-center gap-5">
+          {filtros.map(([f, texto, n]) => (
+            <button key={f} role="tab" type="button" aria-selected={filtroAcceso === f} onClick={() => onFiltroAccesoChange(f)}
+              className={cn('relative h-9 text-[14px] transition-colors', filtroAcceso === f ? 'font-semibold text-slate-100' : 'text-slate-400 hover:text-slate-200')}>
+              {texto} <span className="tabular-nums text-slate-400">{n}</span>
+              {filtroAcceso === f && <span className="absolute -bottom-[1px] inset-x-0 h-[2px] rounded-full bg-[#0078D4]" />}
+            </button>
+          ))}
         </div>
-      </div>
+        <label className="relative w-full sm:w-80">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+          <input value={searchTerm} onChange={(e) => onSearchChange(e.target.value)} placeholder="Buscar por nombre, correo o rol" aria-label="Buscar usuario"
+            className="w-full h-9 rounded-full bg-[#252526] border border-[#2e2e2e] pl-10 pr-4 text-[13.5px] text-slate-100 placeholder:text-slate-500 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/30" />
+        </label>
+      </header>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center h-64 space-y-3 text-slate-400">
-          <Loader2 className="h-10 w-10 animate-spin text-sky-400" />
-          <span className="text-xs">Cargando usuarios...</span>
-        </div>
+        <div className="flex items-center justify-center gap-3 h-48 border-t border-[#2e2e2e] text-[13px] text-slate-400"><Loader2 className="h-5 w-5 animate-spin text-sky-400" />Cargando usuarios…</div>
       ) : !selectedSucursalId ? (
-        <div className="flex flex-col items-center justify-center text-center py-12 rounded-xl border border-dashed border-[#2e2e2e] bg-[#252526]/50 px-4">
-          <UserCheck className="h-10 w-10 mb-3 text-slate-500" />
-          <p className="font-semibold text-base text-slate-200">Selecciona una sucursal</p>
-          <p className="text-xs text-slate-400 mt-1">Elige una sucursal para ver y administrar sus usuarios.</p>
-        </div>
-      ) : usuarios.length > 0 ? (
-        <Accordion type="single" collapsible className="w-full space-y-2.5">
-          {usuarios.map((usuario) => (
-            <AccordionItem
-              value={usuario.docId}
-              key={usuario.docId}
-              className="rounded-xl border border-[#2e2e2e] hover:border-[#383838] bg-[#252526] transition-all overflow-hidden shadow-sm"
-            >
-              <AccordionTrigger className="px-3.5 py-3 sm:px-4 sm:py-3.5 hover:no-underline hover:bg-[#2e2e2e]/30 transition-colors data-[state=open]:border-b data-[state=open]:border-[#2e2e2e]">
-                <div className="flex-1 flex items-center justify-between gap-3 text-left pr-1.5 sm:pr-2.5 min-w-0">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Avatar className="h-9 w-9 sm:h-10 sm:w-10 border border-sky-500/20 shrink-0">
-                      <AvatarFallback className="bg-sky-500/10 text-sky-400 font-bold text-xs">
-                        {getInitials(usuario.nombre)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex flex-col gap-0.5">
-                      <p className="font-bold text-sm sm:text-base text-slate-100 truncate">
-                        {usuario.nombre}
-                      </p>
-                      <p className="text-[0.6875rem] text-slate-400 truncate flex items-center gap-1">
-                        <Mail className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{usuario.email}</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <Badge className={cn('rounded-full font-semibold px-2.5 py-0.5 text-[0.625rem]', getRolBadge(usuario.rol))}>
-                      {usuario.rol}
-                    </Badge>
-                    {usuario.accesoGlobal && (
-                      <Badge className="hidden sm:inline-flex rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[0.625rem] font-semibold px-2.5 py-0.5 gap-1">
-                        <ArrowLeftRight className="h-2.5 w-2.5" />
-                        Multi-sucursal
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </AccordionTrigger>
-
-              <AccordionContent className="p-3.5 sm:p-4 bg-[#1e1e1e]">
-                <div className="space-y-3.5">
-                  <div className="bg-[#252526] border border-[#2e2e2e] rounded-xl p-3 space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-                      <Building2 className="h-3.5 w-3.5 text-sky-400 shrink-0" />
-                      <span>Sucursales autorizadas</span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {(() => {
-                        if (!usuario.accesoGlobal) {
-                          const sucBase = sucursales.find(s => s.id === usuario.sucursalId)
-                          return (
-                            <Badge className="rounded-full bg-[#1e1e1e] text-slate-300 border border-[#2e2e2e] text-[0.6875rem] font-medium">
-                              Únicamente sucursal base ({sucBase?.nombre || selectedSucursalNombre})
-                            </Badge>
-                          )
-                        }
-
-                        const permitidas = usuario.sucursalesPermitidas
-                        const esTodas = !permitidas || permitidas.length === 0 || permitidas.length >= sucursales.length
-
-                        if (esTodas) {
-                          return (
-                            <>
-                              <Badge className="rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[0.6875rem] font-semibold">
-                                Todas las sucursales ({sucursales.length})
-                              </Badge>
-                              {sucursales.map(s => (
-                                <Badge key={s.id} className="rounded-full bg-[#1e1e1e] text-slate-300 border border-[#2e2e2e] text-[0.625rem] font-medium">
-                                  {s.nombre}
-                                </Badge>
-                              ))}
-                            </>
-                          )
-                        }
-
-                        return permitidas.map((sId) => {
-                          const suc = sucursales.find(s => s.id === sId)
-                          const esBase = sId === usuario.sucursalId
-                          return (
-                            <Badge
-                              key={sId}
-                              className={cn(
-                                "rounded-full text-[0.6875rem] font-medium flex items-center gap-1.5",
-                                esBase
-                                  ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold"
-                                  : "bg-[#1e1e1e] text-slate-300 border border-[#2e2e2e]"
-                              )}
-                            >
-                              <span>{suc?.nombre || `Sucursal ${sId}`}</span>
-                              {esBase && <span className="text-[0.5625rem] bg-sky-600 text-white px-1.5 py-0 rounded-full">Base</span>}
-                            </Badge>
-                          )
-                        })
-                      })()}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-nowrap items-center justify-end gap-2 pt-3 border-t border-[#2e2e2e]">
-                    <Button
-                      size="sm"
-                      title="Modificar contraseña"
-                      aria-label="Modificar contraseña"
-                      className="rounded-full h-8 w-8 sm:w-auto sm:px-4 p-0 text-xs font-semibold bg-[#252526] hover:bg-[#313131] text-slate-200 border border-[#2e2e2e] shadow-sm shrink-0"
-                      onClick={() => onCambiarPassword(usuario)}
-                    >
-                      <KeyRound className="h-3.5 w-3.5 sm:mr-1.5 text-sky-400" />
-                      <span className="hidden sm:inline">Contraseña</span>
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="rounded-full h-8 px-4 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm"
-                      onClick={() => onEditar(usuario)}
-                    >
-                      <Edit className="mr-1.5 h-3.5 w-3.5" />
-                      Editar
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="rounded-full h-8 px-4 text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shadow-sm"
-                      onClick={() => onEliminar(usuario)}
-                    >
-                      <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                      Eliminar
-                    </Button>
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <Vacio titulo="Elige una sucursal" texto="Toca una sucursal de arriba para ver a su personal." />
+      ) : !u ? (
+        <Vacio titulo={searchTerm || filtroAcceso !== 'todos' ? 'Ningún usuario coincide' : 'Esta sucursal no tiene usuarios'}
+          texto={searchTerm || filtroAcceso !== 'todos' ? 'Cambia el filtro o la búsqueda.' : 'Usa «Nuevo usuario» para agregar al primero.'} />
       ) : (
-        <div className="flex flex-col items-center justify-center text-center py-12 rounded-xl border border-dashed border-[#2e2e2e] bg-[#252526]/50 px-4">
-          <UserCheck className="h-10 w-10 mb-3 text-slate-500" />
-          <p className="font-semibold text-base text-slate-200">
-            {searchTerm || filtroAcceso !== 'todos' ? "Sin resultados" : "No hay usuarios registrados en esta sucursal"}
-          </p>
-          <p className="text-xs text-slate-400 mt-1">
-            {searchTerm || filtroAcceso !== 'todos' ? "Prueba ajustando los filtros o la búsqueda." : "Haz clic en 'Añadir Usuario' para empezar."}
-          </p>
+        <div className="grid grid-cols-[300px_minmax(0,1fr)] min-h-[440px] border-t border-[#2e2e2e]">
+          <nav aria-label="Usuarios" className="border-r border-[#2e2e2e] py-3">
+            {usuarios.map((x) => {
+              const activo = x.docId === u.docId
+              return (
+                <button key={x.docId} type="button" onClick={() => setId(x.docId)} aria-current={activo}
+                  className={cn('relative w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors', activo ? 'bg-[#252526]' : 'hover:bg-[#252526]')}>
+                  {activo && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0078D4]" />}
+                  <span className="h-9 w-9 shrink-0 rounded-full bg-sky-500/10 text-sky-400 grid place-items-center text-[12px] font-bold">{iniciales(x.nombre)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block text-[14px] truncate', activo ? 'font-semibold text-slate-100' : 'text-slate-300')}>{x.nombre}</span>
+                    <span className="block text-[12px] text-slate-400 truncate">{x.rol}{x.accesoGlobal ? ', multi-sucursal' : ''}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </nav>
+          <Ficha u={u} {...p} />
         </div>
       )}
-    </SurfaceCard>
+    </section>
   )
 }
 
+function Ficha({ u, sucursales, selectedSucursalNombre, onEditar, onEliminar, onCambiarPassword }: { u: UsuarioConDocId } & ListaUsuariosMaestroProps) {
+  const permitidas = u.sucursalesPermitidas
+  const todas = !permitidas || permitidas.length === 0 || permitidas.length >= sucursales.length
+  const lista = !u.accesoGlobal ? [u.sucursalId] : todas ? sucursales.map((s) => s.id) : permitidas!
+  const nombre = (sid: string) => sucursales.find((s) => s.id === sid)?.nombre || (sid === u.sucursalId ? selectedSucursalNombre : `Sucursal ${sid}`)
+
+  return (
+    <section className="p-8">
+      <header className="flex items-start justify-between gap-6">
+        <div className="flex items-center gap-4 min-w-0">
+          <span className="h-14 w-14 shrink-0 rounded-full bg-sky-500/10 text-sky-400 grid place-items-center text-[18px] font-bold">{iniciales(u.nombre)}</span>
+          <div className="min-w-0">
+            <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em] text-slate-50 truncate">{u.nombre}</h2>
+            <p className="mt-1 flex items-center gap-1.5 text-[14px] text-slate-400 truncate"><Mail className="h-4 w-4 shrink-0" />{u.email}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button type="button" onClick={() => onEliminar(u)} title="Eliminar usuario" aria-label={`Eliminar ${u.nombre}`} className="h-9 w-9 rounded-full grid place-items-center text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 transition-colors"><Trash2 className="h-4 w-4" /></button>
+          <button type="button" onClick={() => onCambiarPassword(u)} className="h-9 px-3.5 rounded-full inline-flex items-center gap-2 bg-[#252526] border border-[#2e2e2e] hover:bg-[#313131] text-[13px] font-semibold text-slate-200"><KeyRound className="h-4 w-4" />Contraseña</button>
+          <button type="button" onClick={() => onEditar(u)} className="h-9 px-4 rounded-full inline-flex items-center gap-2 bg-sky-600 hover:bg-[#0078D4] text-white text-[13px] font-semibold"><Pencil className="h-4 w-4" />Editar</button>
+        </div>
+      </header>
+
+      <dl className="mt-7 grid grid-cols-3 gap-6 border-y border-[#2e2e2e] py-5">
+        <div><dt className="text-[12.5px] text-slate-400">Rol</dt><dd className="mt-1 text-[17px] font-semibold text-slate-100 capitalize">{u.rol || 'Sin rol'}</dd></div>
+        <div><dt className="text-[12.5px] text-slate-400">Acceso</dt><dd className={cn('mt-1 text-[17px] font-semibold flex items-center gap-1.5', u.accesoGlobal ? 'text-emerald-400' : 'text-slate-100')}>{u.accesoGlobal && <ArrowLeftRight className="h-4 w-4" />}{u.accesoGlobal ? 'Multi-sucursal' : 'Solo su sucursal'}</dd></div>
+        <div><dt className="text-[12.5px] text-slate-400">Sucursal base</dt><dd className="mt-1 text-[17px] font-semibold text-slate-100 truncate">{nombre(u.sucursalId)}</dd></div>
+      </dl>
+
+      <h3 className="mt-6 text-[14px] font-semibold text-slate-200">Puede entrar a {lista.length === 1 ? '1 sucursal' : `${lista.length} sucursales`}</h3>
+      <ul className="mt-2 max-w-md divide-y divide-[#2e2e2e]">
+        {lista.map((sid) => (
+          <li key={sid} className="flex items-center gap-2.5 py-2.5 text-[14px] text-slate-300">
+            <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+            <span className="flex-1 truncate">{nombre(sid)}</span>
+            {sid === u.sucursalId && <span className="text-[12px] font-semibold text-sky-400">Base</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Vacio({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <div className="border-t border-[#2e2e2e] px-6 py-14 text-center">
+      <UserCheck className="mx-auto h-8 w-8 text-slate-500" />
+      <p className="mt-3 text-[15px] font-semibold text-slate-100">{titulo}</p>
+      <p className="mt-1 text-[13px] text-slate-400">{texto}</p>
+    </div>
+  )
+}

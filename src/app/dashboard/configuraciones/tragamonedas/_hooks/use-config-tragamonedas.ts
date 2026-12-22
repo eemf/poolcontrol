@@ -87,7 +87,7 @@ export function useConfigTragamonedas() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!firestore || !user || !sucursalId || !formState.nombre) {
-      toast({ title: "Error", description: "El nombre de la máquina es obligatorio.", variant: "destructive" })
+      toast({ title: "Falta el nombre", description: "Escribe cómo se llama la máquina, por ejemplo «Máquina 5».", variant: "destructive" })
       return
     }
     setLoading(true)
@@ -133,11 +133,13 @@ export function useConfigTragamonedas() {
           transaction.set(generalesRef, generalesData)
         })
       }
-      toast({ title: "Éxito", description: `Máquina ${editingMaquina ? 'actualizada' : 'creada'} correctamente.` })
+      toast(editingMaquina
+        ? { title: "Máquina guardada", description: `Los cambios de «${formState.nombre}» quedaron guardados.` }
+        : { title: "Máquina creada", description: `«${formState.nombre}» ya aparece en Tragamonedas para registrar movimientos.` })
       handleCloseModal()
     } catch (error: any) {
       console.error("Error guardando máquina:", error)
-      toast({ title: "Error", description: error.message || "No se pudo guardar la máquina.", variant: "destructive" })
+      toast({ title: "No se pudo guardar la máquina", description: error.message || "Revisa tu conexión e inténtalo de nuevo.", variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -149,10 +151,10 @@ export function useConfigTragamonedas() {
     const maquinaRef = doc(firestore, `sucursales/${sucursalId}/tragamonedas`, maquinaToDelete.docId)
     try {
       await deleteDoc(maquinaRef)
-      toast({ title: "Éxito", description: "Máquina eliminada correctamente." })
+      toast({ title: "Máquina eliminada", description: `«${maquinaToDelete.nombre}» ya no aparece en Tragamonedas.` })
     } catch (error: any) {
       console.error("Error eliminando máquina:", error)
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo eliminar la máquina", description: error.message, variant: "destructive" })
     } finally {
       setMaquinaToDelete(null)
     }

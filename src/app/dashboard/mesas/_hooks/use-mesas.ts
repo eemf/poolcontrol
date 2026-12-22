@@ -84,6 +84,7 @@ export function useMesas() {
   const [selectedInterval, setSelectedInterval] = useState(30);
   const [pagadoDeContado, setPagadoDeContado] = useState(false);
   const [numControles, setNumControles] = useState(2);
+  const [numGuantes, setNumGuantes] = useState(0);
 
   // Estados Form Cobro
   const [tiempoJugadoFinal, setTiempoJugadoFinal] = useState('');
@@ -388,7 +389,7 @@ export function useMesas() {
         }
       });
 
-      toast({ title: 'Éxito', description: 'Consumo guardado correctamente.' });
+      toast({ title: 'Consumo guardado', description: 'Consumo guardado correctamente.' });
       setHasSavedConsumo(true);
       setIsConsumoManual(false);
       setDescripcionConsumoManual('');
@@ -396,7 +397,7 @@ export function useMesas() {
       setCantidadConsumo(1);
       setIsConsumoModalOpen(false);
     } catch (e: any) { 
-      toast({ title: "Error", description: e.message, variant: 'destructive' }); 
+      toast({ title: "No se pudo guardar el consumo", description: e.message, variant: 'destructive' }); 
     } finally { 
       setProcessingConsumption(false); 
     }
@@ -459,16 +460,18 @@ export function useMesas() {
         duracionDefinida: modoJuego === 'definido' ? selectedInterval : 0, 
         tarifa: tarifaMesa as Tarifa, 
         numControles: selectedTable.tipoDeMesa === 'Consola' ? numControles : 0, 
+        numGuantes: selectedTable.tipoDeMesa === 'Consola' ? 0 : numGuantes,
         serverOffset: serverOffset || 0 
       });
       toast({ title: `${selectedTable.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} ${selectedTable.numeroMesa} iniciada` });
     } catch (e: any) { 
-      toast({ title: 'Error', description: e.message, variant: 'destructive' }); 
+      toast({ title: 'No se pudo iniciar el tiempo', description: e.message, variant: 'destructive' }); 
     } finally { 
       setIsStartModalOpen(false); 
       setSelectedTable(null); 
+      setNumGuantes(0);
     }
-  }, [selectedTable, firestore, user, tarifasData, sucursalId, modoJuego, pagadoDeContado, selectedInterval, numControles, serverOffset, toast]);
+  }, [selectedTable, firestore, user, tarifasData, sucursalId, modoJuego, pagadoDeContado, selectedInterval, numControles, numGuantes, serverOffset, toast]);
 
   const handleFinalizarSinCosto = useCallback(async () => {
     if (!tableToCharge || !firestore || !user || !sucursalId || processingCharge) return;
@@ -481,7 +484,7 @@ export function useMesas() {
       setNumeroDePartes(null); 
       setCurrentDivisionStep(null);
     } catch (e: any) { 
-      toast({ title: "Error", description: e.message, variant: 'destructive'}); 
+      toast({ title: "No se pudo finalizar", description: e.message, variant: 'destructive'}); 
     } finally { 
       setProcessingCharge(false); 
     }
@@ -498,7 +501,7 @@ export function useMesas() {
       setNumeroDePartes(null); 
       setCurrentDivisionStep(null);
     } catch (e: any) { 
-      toast({ title: "Error", description: e.message, variant: "destructive"}); 
+      toast({ title: "No se pudo cobrar", description: e.message, variant: "destructive"}); 
     } finally { 
       setProcessingCharge(false); 
     }
@@ -527,7 +530,7 @@ export function useMesas() {
       setNumeroDePartes(null);
       setCurrentDivisionStep(null);
     } catch (e: any) {
-      toast({ title: 'Error', description: e.message, variant: 'destructive' });
+      toast({ title: 'No se pudo registrar el pago anticipado', description: e.message, variant: 'destructive' });
     } finally {
       setProcessingCharge(false);
     }
@@ -538,13 +541,13 @@ export function useMesas() {
     setProcessingCharge(true);
     try {
       await pasarACuenta(firestore, sucursalId, user.uid, tableToCharge, Number(editableCost) || 0, consumoFijoModal, clienteId, serverOffset || 0);
-      toast({ title: 'Éxito', description: 'Añadido a cuenta del cliente.' });
+      toast({ title: 'Pasado a la cuenta del cliente', description: 'Añadido a cuenta del cliente.' });
       setIsCobroModalOpen(false); 
       setTableToCharge(null); 
       setNumeroDePartes(null); 
       setCurrentDivisionStep(null);
     } catch (e: any) { 
-      toast({ title: 'Error', description: e.message, variant: 'destructive' }); 
+      toast({ title: 'No se pudo pasar a la cuenta', description: e.message, variant: 'destructive' }); 
     } finally { 
       setProcessingCharge(false); 
     }
@@ -704,10 +707,10 @@ export function useMesas() {
     setProcessingTraslado(true);
     try {
       await trasladarMesa(firestore!, sucursalId, mesaParaTraslado.id, mesaDestinoId, user?.uid);
-      toast({ title: "Éxito", description: `${mesaParaTraslado.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} trasladada correctamente.` });
+      toast({ title: "Traslado de mesa listo", description: `${mesaParaTraslado.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} trasladada correctamente.` });
       setIsTrasladoModalOpen(false);
     } catch (e: any) { 
-      toast({ title: "Error", description: e.message, variant: "destructive" }); 
+      toast({ title: "No se pudo trasladar", description: e.message, variant: "destructive" }); 
     } finally { 
       setProcessingTraslado(false); 
     }
@@ -721,7 +724,7 @@ export function useMesas() {
       toast({ title: "Tiempo ajustado exitosamente" });
       setIsAjusteTiempoModalOpen(false);
     } catch (e: any) { 
-      toast({ title: "Error", description: e.message, variant: "destructive" }); 
+      toast({ title: "No se pudo ajustar el tiempo", description: e.message, variant: "destructive" }); 
     } finally { 
       setProcessingAjuste(false); 
     }
@@ -732,7 +735,7 @@ export function useMesas() {
     let cli = null;
     if (metodo === 'A Cuenta') {
       const c = clientesData?.find((x: any) => x.id === divisionClienteId);
-      if (!c) { toast({ title: "Error", description: "Cliente no válido.", variant: "destructive" }); return; }
+      if (!c) { toast({ title: "Cliente no válido", description: "Cliente no válido.", variant: "destructive" }); return; }
       cli = { clienteId: divisionClienteId, nombreCliente: c.nombre };
     }
     setProcesandoDivision(true);
@@ -751,6 +754,7 @@ export function useMesas() {
           ajustesDeTiempo: [], 
           alarmaAck: false, 
           numControles: 0, 
+          numGuantes: 0, 
           idVentaPrepagada: null 
         });
         setIsCobroModalOpen(false); 
@@ -762,7 +766,7 @@ export function useMesas() {
         setDivisionClienteId(''); 
       }
     } catch (e: any) { 
-      toast({ title: "Error", description: e.message, variant: "destructive" }); 
+      toast({ title: "No se pudo cobrar la división", description: e.message, variant: "destructive" }); 
     } finally { 
       setProcesandoDivision(false); 
     }
@@ -800,10 +804,10 @@ export function useMesas() {
     setProcesandoEliminacionConsumo(true);
     try {
       await eliminarConsumoMesa(firestore, sucursalId, confirmarEliminarConsumo.mesaId, confirmarEliminarConsumo.consumoId, user?.uid);
-      toast({ title: "Éxito", description: `${confirmarEliminarConsumo.nombre} eliminado.` });
+      toast({ title: "Consumo eliminado", description: `${confirmarEliminarConsumo.nombre} eliminado.` });
       setConfirmarEliminarConsumo(null);
     } catch (e: any) {
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "No se pudo eliminar el consumo", description: e.message, variant: "destructive" });
     } finally {
       setProcesandoEliminacionConsumo(false);
     }
@@ -906,6 +910,8 @@ export function useMesas() {
     setPagadoDeContado,
     numControles,
     setNumControles,
+    numGuantes,
+    setNumGuantes,
     tiempoJugadoFinal,
     editableCost,
     setEditableCost,

@@ -121,6 +121,10 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
                 return;
             }
 
+            // Con «Mantener sesión abierta», se pide guardar los datos de forma permanente: sin esto, Android
+            // trata el almacenamiento como provisional y puede borrarlo (y con él la sesión) cuando falta espacio.
+            if (recordarSesion()) navigator.storage?.persist?.().catch(() => {});
+
             try {
                 // Fetch claims first
                 const idTokenResult = await firebaseUser.getIdTokenResult(true);

@@ -119,11 +119,11 @@ export function useUsuariosSucursal() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!firestore || !sucursalId || !nombre || !email || !rol || (!editingUser && !password)) {
-      toast({ title: "Error", description: "Todos los campos son obligatorios.", variant: "destructive" })
+      toast({ title: "Faltan datos", description: "Escribe el nombre y el correo, elige un rol y, si es nuevo, ponle contraseña.", variant: "destructive" })
       return
     }
     if (!editingUser && password.length < 6) {
-      toast({ title: "Error", description: "La contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
+      toast({ title: "Contraseña muy corta", description: "La contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
       return
     }
     setLoading(true)
@@ -164,7 +164,7 @@ export function useUsuariosSucursal() {
 
         if (password.trim()) {
           if (password.length < 6) {
-            toast({ title: "Error", description: "La nueva contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
+            toast({ title: "Contraseña muy corta", description: "La nueva contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
             setLoading(false)
             return
           }
@@ -207,7 +207,9 @@ export function useUsuariosSucursal() {
       }
 
       await batch.commit()
-      toast({ title: "Éxito", description: `Usuario ${editingUser ? 'actualizado' : 'creado'} correctamente.` })
+      toast(editingUser
+        ? { title: "Usuario guardado", description: `Los datos de ${nombre} quedaron actualizados.` }
+        : { title: "Usuario creado", description: `${nombre} ya puede entrar con ${email}.` })
       setIsModalOpen(false)
       resetForm()
     } catch (error: any) {
@@ -216,10 +218,10 @@ export function useUsuariosSucursal() {
         toast({
           variant: "destructive",
           title: "Correo ya registrado",
-          description: "Este email ya existe en la base de datos global. Contacta al Administrador Maestro.",
+          description: `${email} ya tiene una cuenta en Pool Control. Pide al administrador general que le dé acceso a esta sucursal.`,
         })
       } else {
-        toast({ title: "Error", description: error.message || "No se pudo guardar el usuario.", variant: "destructive" })
+        toast({ title: "No se pudo guardar el usuario", description: error.message || "Revisa tu conexión e inténtalo de nuevo.", variant: "destructive" })
       }
     } finally {
       setLoading(false)
@@ -238,10 +240,10 @@ export function useUsuariosSucursal() {
       batch.delete(userAuthLookupRef)
 
       await batch.commit()
-      toast({ title: "Éxito", description: "Usuario eliminado de la sucursal." })
+      toast({ title: "Usuario eliminado", description: `${userToDelete.nombre} ya no tiene acceso a esta sucursal.` })
       setUserToDelete(null)
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo eliminar el usuario", description: error.message, variant: "destructive" })
     } finally {
       setLoading(false)
     }

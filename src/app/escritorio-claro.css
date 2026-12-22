@@ -1,0 +1,61 @@
+/* Modo claro del escritorio (menú del usuario → Claro). Generado: traduce la paleta oscura oficial de las pantallas
+   de escritorio a una clara. Solo en escritorio; el teléfono tiene su propio modo (movil-oscuro.css). */
+html.light {
+  --ec-fondo: #F3F5F8; --ec-panel: #FFFFFF; --ec-superficie: #F5F7FA; --ec-pista: #E6EAF0; --ec-hover: #EBEFF5;
+  --ec-borde: #E2E7EE; --ec-borde-fuerte: #C9D2DF;
+  --ec-verde: #15803D; --ec-ambar: #B45309; --ec-rojo: #BE123C; --ec-gris: #8A97AB;
+  --ec-texto: #14284B; --ec-texto-2: #34465F; --ec-texto-3: #5A6B85; --ec-texto-4: #8A97AB;
+}
+@media (min-width: 768px) {
+  html.light, html.light body { background-color: var(--ec-fondo); color-scheme: light; }
+  html.light [class~="bg-[#121212]"] { background-color: var(--ec-fondo) !important; }
+  html.light [class~="bg-[#1e1e1e]"] { background-color: var(--ec-panel) !important; }
+  html.light [class~="bg-[#252526]"] { background-color: var(--ec-superficie) !important; }
+  html.light [class~="bg-[#252526]/50"] { background-color: var(--ec-superficie) !important; }
+  html.light [class~="bg-[#252526]/40"] { background-color: var(--ec-superficie) !important; }
+  html.light [class~="bg-[#2e2e2e]"] { background-color: var(--ec-pista) !important; }
+  html.light [class~="bg-[#1e1e1e]/80"] { background-color: var(--ec-panel) !important; }
+  html.light [class~="bg-[#1e1e1e]/50"] { background-color: var(--ec-panel) !important; }
+  html.light [class~="hover:bg-[#313131]"]:hover { background-color: var(--ec-hover) !important; }
+  html.light [class~="hover:bg-[#2e2e2e]"]:hover { background-color: var(--ec-hover) !important; }
+  html.light [class~="hover:bg-[#2e2e2e]/30"]:hover { background-color: var(--ec-hover) !important; }
+  html.light [class~="hover:bg-[#252526]"]:hover { background-color: var(--ec-hover) !important; }
+  html.light [class~="hover:bg-[#1e1e1e]"]:hover { background-color: var(--ec-hover) !important; }
+  html.light [class~="border-[#2e2e2e]"] { border-color: var(--ec-borde) !important; }
+  html.light [class~="divide-[#2e2e2e]"] > :not([hidden]) ~ :not([hidden]) { border-color: var(--ec-borde) !important; }
+  html.light [class~="border-[#3c3c3c]"] { border-color: var(--ec-borde-fuerte) !important; }
+  html.light [class~="border-[#383838]"] { border-color: var(--ec-borde-fuerte) !important; }
+  html.light [class~="border-[#48484a]"] { border-color: var(--ec-borde-fuerte) !important; }
+  html.light [class~="data-[state=open]:border-[#2e2e2e]"][data-state=open] { border-color: var(--ec-borde) !important; }
+  html.light [class~="data-[state=unchecked]:bg-[#313131]"][data-state=unchecked] { background-color: var(--ec-borde-fuerte) !important; }
+  html.light [class~="hover:border-[#383838]"]:hover { border-color: var(--ec-borde-fuerte) !important; }
+  html.light [class~="hover:border-[#3c3c3c]"]:hover { border-color: var(--ec-borde-fuerte) !important; }
+  html.light [class~="text-slate-50"] { color: var(--ec-texto) !important; }
+  html.light [class~="text-slate-100"] { color: var(--ec-texto) !important; }
+  html.light [class~="text-slate-200"] { color: var(--ec-texto) !important; }
+  html.light [class~="text-slate-300"] { color: var(--ec-texto-2) !important; }
+  html.light [class~="text-slate-400"] { color: var(--ec-texto-3) !important; }
+  html.light [class~="text-slate-500"] { color: var(--ec-texto-4) !important; }
+  html.light [class~="text-slate-600"] { color: var(--ec-texto-4) !important; }
+  html.light [class~="text-sky-300"] { color: #0369A1 !important; }
+  html.light [class~="text-sky-400"] { color: #0369A1 !important; }
+  html.light [class~="text-emerald-300"] { color: #047857 !important; }
+  html.light [class~="text-emerald-400"] { color: #047857 !important; }
+  html.light [class~="text-amber-300"] { color: #B45309 !important; }
+  html.light [class~="text-amber-400"] { color: #B45309 !important; }
+  html.light [class~="text-rose-300"] { color: #BE123C !important; }
+  html.light [class~="text-rose-400"] { color: #BE123C !important; }
+  html.light [class~="text-cyan-300"] { color: #0E7490 !important; }
+  html.light [class~="text-cyan-400"] { color: #0E7490 !important; }
+  html.light [class~="text-violet-300"] { color: #6D28D9 !important; }
+  html.light [class~="text-violet-400"] { color: #6D28D9 !important; }
+  html.light [class~="text-blue-400"] { color: #1D4ED8 !important; }
+  html.light [class~="text-red-400"] { color: #B91C1C !important; }
+  html.light [class~="text-yellow-400"] { color: #A16207 !important; }
+  html.light [class~="hover:text-white"]:not([class*="bg-sky"]):not([class*="bg-[#0078D4]"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):hover { color: var(--ec-texto) !important; }
+  html.light [class~="shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]"] { box-shadow: 0 30px 80px -40px rgba(20,40,75,.25) !important; }
+  html.light [class~="text-white"]:not([class*="bg-"]):not(:is([class*="bg-sky"],[class*="bg-[#0078D4]"],[class*="bg-emerald"],[class*="bg-rose"],[class*="bg-amber"],[class*="bg-red"],[class*="bg-blue"],[class*="bg-primary"],[class*="bg-destructive"],[class*="bg-[#0B7C77]"],[class*="bg-violet"],[class*="bg-cyan"],[class*="bg-black"],[role="tooltip"]) *) { color: var(--ec-texto) !important; }
+  html.light .group:hover [class~="group-hover:text-slate-200"] { color: var(--ec-texto) !important; }
+  html.light [class~="hover:text-slate-200"]:hover { color: var(--ec-texto) !important; }
+  html.light [class~="hover:text-slate-100"]:hover { color: var(--ec-texto) !important; }
+}

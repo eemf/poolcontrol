@@ -219,11 +219,11 @@ export function usePromociones() {
 
     const nombreTrim = form.nombre.trim()
     if (!nombreTrim) {
-      toast({ title: 'Error', description: 'Ingresa un nombre para la promoción.', variant: 'destructive' })
+      toast({ title: 'Falta el nombre', description: 'Ingresa un nombre para la promoción.', variant: 'destructive' })
       return
     }
     if (form.productosIds.length === 0) {
-      toast({ title: 'Error', description: 'Selecciona al menos un producto aplicable.', variant: 'destructive' })
+      toast({ title: 'Falta elegir productos', description: 'Selecciona al menos un producto aplicable.', variant: 'destructive' })
       return
     }
 
@@ -240,18 +240,18 @@ export function usePromociones() {
       }
     } else if (form.tipo === 'precio_especial') {
       if (form.precioPromocion === '' || Number(form.precioPromocion) < 0) {
-        toast({ title: 'Error', description: 'Ingresa un precio promocional válido.', variant: 'destructive' })
+        toast({ title: 'Precio inválido', description: 'Ingresa un precio promocional válido.', variant: 'destructive' })
         return
       }
     } else if (form.tipo === 'combo') {
       if (!form.cantidadRequerida || Number(form.cantidadRequerida) <= 0 || form.precioPaquete === '' || Number(form.precioPaquete) < 0) {
-        toast({ title: 'Error', description: 'Completa la cantidad y precio del combo.', variant: 'destructive' })
+        toast({ title: 'Faltan datos del combo', description: 'Completa la cantidad y precio del combo.', variant: 'destructive' })
         return
       }
     } else if (form.tipo === 'porcentaje') {
       const pct = Number(form.porcentajeDescuento)
       if (!pct || pct <= 0 || pct > 100) {
-        toast({ title: 'Error', description: 'El porcentaje debe estar entre 1 y 100.', variant: 'destructive' })
+        toast({ title: 'Porcentaje inválido', description: 'El porcentaje debe estar entre 1 y 100.', variant: 'destructive' })
         return
       }
     }
@@ -285,7 +285,7 @@ export function usePromociones() {
       if (editingPromo) {
         const promoRef = doc(firestore, `sucursales/${sucursalId}/promociones`, editingPromo.docId)
         await updateDoc(promoRef, payload)
-        toast({ title: 'Promoción actualizada', description: `"${nombreTrim}" se actualizó correctamente.` })
+        toast({ title: 'Promoción actualizada', description: `"${nombreTrim}" se actualizó correctamente.`, variant: 'success' })
       } else {
         await runTransaction(firestore, async (transaction) => {
           const corrRef = doc(firestore, `sucursales/${sucursalId}/correlativos`, 'promociones')
@@ -299,12 +299,12 @@ export function usePromociones() {
           })
           transaction.set(corrRef, { correlativo: nuevoId }, { merge: true })
         })
-        toast({ title: 'Promoción creada', description: `"${nombreTrim}" ya está disponible.` })
+        toast({ title: 'Promoción creada', description: `"${nombreTrim}" ya está disponible.`, variant: 'success' })
       }
 
       cerrarModal()
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message || 'No se pudo guardar la promoción.', variant: 'destructive' })
+      toast({ title: 'No se pudo guardar la promoción', description: error.message || 'No se pudo guardar la promoción.', variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -322,9 +322,10 @@ export function usePromociones() {
         toast({
           title: !promo.activa ? 'Promoción activada' : 'Promoción pausada',
           description: `"${promo.nombre}" ahora está ${!promo.activa ? 'activa' : 'pausada'}.`,
+          variant: !promo.activa ? 'success' : 'warning',
         })
       } catch (error: any) {
-        toast({ title: 'Error', description: error.message, variant: 'destructive' })
+        toast({ title: 'No se pudo cambiar la promoción', description: error.message, variant: 'destructive' })
       }
     },
     [firestore, sucursalId, toast]
@@ -335,10 +336,10 @@ export function usePromociones() {
     setLoading(true)
     try {
       await deleteDoc(doc(firestore, `sucursales/${sucursalId}/promociones`, promoToDelete.docId))
-      toast({ title: 'Promoción eliminada', description: `"${promoToDelete.nombre}" fue eliminada.` })
+      toast({ title: 'Promoción eliminada', description: `"${promoToDelete.nombre}" fue eliminada.`, variant: 'success' })
       setPromoToDelete(null)
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' })
+      toast({ title: 'No se pudo eliminar la promoción', description: error.message, variant: 'destructive' })
     } finally {
       setLoading(false)
     }

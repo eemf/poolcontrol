@@ -70,7 +70,7 @@ export function useMantenimientoCuentas() {
     e.preventDefault()
     if (!firestore || !sucursalId) return
     if (!formState.nombre || formState.saldo === '') {
-      toast({ title: "Error", description: "El nombre y el saldo son obligatorios.", variant: "destructive" })
+      toast({ title: "Faltan datos", description: "El nombre y el saldo son obligatorios.", variant: "destructive" })
       return
     }
     setLoading(true)
@@ -81,10 +81,14 @@ export function useMantenimientoCuentas() {
         { ...formState, saldo: Number(formState.saldo) },
         editingCuenta?.id
       )
-      toast({ title: "Éxito", description: `Cuenta ${editingCuenta ? 'actualizada' : 'creada'} correctamente.` })
+      toast({
+        title: editingCuenta ? 'Cuenta actualizada' : 'Cuenta creada',
+        description: `"${formState.nombre.trim()}" se guardó correctamente.`,
+        variant: 'success',
+      })
       setIsModalOpen(false)
     } catch (error: any) {
-      toast({ title: "Error", description: error.message || "No se pudo guardar la cuenta.", variant: "destructive" })
+      toast({ title: 'No se pudo guardar', description: error.message || 'No se pudo guardar la cuenta.', variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -93,12 +97,17 @@ export function useMantenimientoCuentas() {
   const handleDelete = async () => {
     if (!firestore || !cuentaToDelete || !sucursalId) return
     setLoading(true)
+    const nombreEliminada = cuentaToDelete.nombre
     try {
       await eliminarCuenta(firestore, sucursalId, cuentaToDelete.id)
-      toast({ title: "Éxito", description: "La cuenta ha sido eliminada." })
+      toast({
+        title: 'Cuenta eliminada',
+        description: `"${nombreEliminada}" se eliminó correctamente.`,
+        variant: 'success',
+      })
       setCuentaToDelete(null)
     } catch (error: any) {
-      toast({ title: "Error", description: error.message || "No se pudo eliminar la cuenta.", variant: "destructive" })
+      toast({ title: 'No se pudo eliminar', description: error.message || 'No se pudo eliminar la cuenta.', variant: 'destructive' })
     } finally {
       setLoading(false)
     }

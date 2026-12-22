@@ -1,3 +1,4 @@
+import { SignoQ } from '@/components/ui/signo-q';
 import { FormEvent, Dispatch, SetStateAction } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -95,9 +96,7 @@ export function ModalCuenta({
                   Saldo Inicial*
                 </Label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400 text-xs font-bold pointer-events-none">
-                    Q
-                  </span>
+                  <SignoQ className="w-9 text-[14px]" />
                   <InputNumero
                     id="saldo"
                     value={formState.saldo}
@@ -105,7 +104,7 @@ export function ModalCuenta({
                     onFocus={(e) => e.target.select()}
                     required
                     placeholder="0.00"
-                    className="rounded-full h-10 pl-8 pr-3 bg-[#252526] border-[#2e2e2e] text-sm font-bold text-sky-400 tabular-nums"
+                    className="text-center rounded-full h-10 pl-11 pr-4 bg-[#252526] border-[#2e2e2e] text-sm font-bold text-sky-400 tabular-nums"
                   />
                 </div>
               </div>

@@ -1,8 +1,7 @@
 'use client'
 
 import { PageHeader, ModalConfirmacion, BotonVolverArriba } from "@/components/comunes"
-import { Button } from "@/components/ui/button"
-import { UserCheck, PlusCircle, Trash2 } from "lucide-react"
+import { UserCheck, Plus, Trash2 } from "lucide-react"
 import { DialogoCambiarPassword } from "@/components/usuarios/DialogoCambiarPassword"
 import { useUsuariosMaestro } from "./_hooks/use-usuarios-maestro"
 import { ListaUsuariosMaestro } from "./_components/ListaUsuariosMaestro"
@@ -49,20 +48,17 @@ export default function PaginaUsuariosMaestro() {
   if (movil) return <UsuariosMaestroMovil h={h} />
 
   return (
-    <div className="space-y-4 sm:space-y-6 font-body pb-4">
+    <div className="space-y-6 font-body pb-4">
       <PageHeader
-        title="Gestión de Usuarios (Maestro)"
-        description="Administra el personal con acceso al sistema de todas las sucursales."
+        title="Usuarios"
+        description="Personal de cada sucursal, su rol y a qué sucursales puede entrar."
         icon={UserCheck}
         action={
           selectedSucursalId ? (
-            <Button
-              onClick={() => handleOpenModal(null)}
-              className="w-full sm:w-auto rounded-full h-9 px-4 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-md flex items-center justify-center gap-2"
-            >
-              <PlusCircle className="h-4 w-4" />
-              Añadir Usuario
-            </Button>
+            <button type="button" onClick={() => handleOpenModal(null)}
+              className="h-9 px-4 rounded-full inline-flex items-center gap-2 bg-sky-600 hover:bg-[#0078D4] text-white text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300">
+              <Plus className="h-4 w-4" />Nuevo usuario
+            </button>
           ) : undefined
         }
       />

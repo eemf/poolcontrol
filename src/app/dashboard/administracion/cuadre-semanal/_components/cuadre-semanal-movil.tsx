@@ -1,9 +1,7 @@
 'use client';
 
 import { EsqueletoResumen } from '@/components/movil/esqueleto';
-import React, { useEffect, useMemo, useState } from 'react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import React, { useEffect, useState } from 'react';
 import { CalendarCheck, Check, ChevronRight, History } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { CIFRA, fuenteTexto, TITULO } from '@/components/movil/fuentes';
@@ -15,14 +13,9 @@ import { FilaPlana } from '@/components/movil/monto-grande';
 import { Opciones } from '@/app/dashboard/control-pagos/_components/movil/comun-pagos';
 import { HojaHistorialSemanal } from '../historial/_components/historial-semanal-movil';
 import { HojaDetalleRegistro } from './detalle-registro-movil';
-import type { useCuadreSemanal } from '../_hooks/use-cuadre-semanal';
+import { useGruposSemanal, type Grupo, type Item, type S } from './grupos-semanal';
 
-type S = ReturnType<typeof useCuadreSemanal>;
-type Tipo = Parameters<S['handleSelect']>[2];
-type Item = { key: string; id: string; tipo: Tipo; titulo: string; sub: string; monto: number; marcado: boolean; raw?: any };
-type Grupo = { titulo: string; items: Item[] };
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
-const f = (x: any) => (x?.toDate ? format(x.toDate(), 'd MMM · h:mm a', { locale: es }) : '');
 
 /** Cuadre semanal en el teléfono: marca lo que entra y lo que sale; el balance se calcula arriba y se procesa abajo. */
 export function CuadreSemanalMovil({ s }: { s: S }) {
@@ -37,24 +30,7 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
     return () => document.body.classList.remove(...clases);
   }, []);
 
-  // Mismas secciones y orden que en escritorio, para no mezclar efectivo, tarjeta, traslados, compras y gastos.
-  const [entradas, salidas] = useMemo(() => {
-    const en: Grupo[] = [
-      { titulo: 'Efectivo y monedas', items: s.ingresosFisicosPendientes.map((i: any): Item => i.tipoItem === 'tragamonedas'
-        ? { key: `tg-${i.id}`, id: i.id, tipo: 'ingresoTragamonedas', titulo: `Tragamonedas · cuadre #${i.idCuadre}`, sub: f(i.fecha), monto: i.gananciaATrasladar || 0, marcado: s.selectedIngresosTragamonedas.has(i.id), raw: i }
-        : { key: `ef-${i.id}`, id: i.id, tipo: 'ingresoEfectivo', titulo: `Caja · cierre #${i.idCuadre}`, sub: f(i.fecha), monto: i.totalLiquidado || 0, marcado: s.selectedIngresosEfectivo.has(i.id), raw: i }) },
-      { titulo: 'Tarjeta', items: s.ingresosTarjetaPendientes.map((i: any): Item => ({ key: `tj-${i.id}`, id: i.id, tipo: 'ingresoTarjeta', titulo: `Cierre #${i.idCuadre}`, sub: f(i.fecha), monto: i.pagosTarjeta || 0, marcado: s.selectedIngresosTarjeta.has(i.id), raw: i })) },
-      { titulo: 'Traslados por cobrar', items: s.trasladosCobroPendientes.map((t): Item => ({ key: `tr-${t.id}`, id: t.id, tipo: 'ingresoTraslado', titulo: `#TR-${t.idTraslado} a ${t.sucursalDestinoNombre}`, sub: f(t.fechaEnvio), monto: t.costoTotalTraslado || 0, marcado: s.selectedIngresosTraslados.has(t.id), raw: t })) },
-      { titulo: 'Cuentas cobradas en otra sucursal', items: s.ingresosTrasladosCuentasPendientes.map((t: any): Item => ({ key: `ci-${t.id}`, id: t.id, tipo: 'ingresoTrasladoCuenta', titulo: `Cuenta de ${t.clienteDestinoNombre}`, sub: `Cobrada en ${t.sucursalDestinoNombre} · ${f(t.fechaTraslado)}`, monto: Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoIngresoOrigen || 0)), marcado: s.selectedIngresosTrasladosCuentas.has(t.id), raw: t })) },
-    ];
-    const sa: Grupo[] = [
-      { titulo: 'Cuentas de otra sucursal cobradas aquí', items: s.egresosTrasladosCuentasPendientes.map((t: any): Item => ({ key: `ce-${t.id}`, id: t.id, tipo: 'egresoTrasladoCuenta', titulo: `Cuenta de ${t.clienteDestinoNombre}`, sub: `Es de ${t.sucursalOrigenNombre} · ${f(t.fechaTraslado)}`, monto: Math.max(0, (t.montoPagadoEnDestino || 0) - (t.montoLiquidadoEgresoDestino || 0)), marcado: s.selectedEgresosTrasladosCuentas.has(t.id), raw: t })) },
-      { titulo: 'Compras', items: s.comprasPendientes.map((c): Item => ({ key: `co-${c.docId}`, id: c.docId, tipo: 'compra', titulo: `#${c.idCompra} · ${c.proveedorNombre || 'Sin proveedor'}`, sub: f(c.fecha), monto: c.montoTotal || 0, marcado: s.selectedCompras.has(c.docId), raw: c })) },
-      { titulo: 'Gastos', items: s.gastosPendientes.map((g): Item => ({ key: `ga-${g.docId}`, id: g.docId, tipo: 'gasto', titulo: g.descripcion, sub: `Gasto #${g.idGasto} · ${f(g.fecha)}`, monto: g.monto || 0, marcado: s.selectedGastos.has(g.docId), raw: g })) },
-    ];
-    return [en.filter((g) => g.items.length), sa.filter((g) => g.items.length)];
-  }, [s]);
-
+  const [entradas, salidas] = useGruposSemanal(s);
   const marcados = [...entradas, ...salidas].flatMap((g) => g.items).filter((i) => i.marcado).length;
   const tot = s.totalesCalculados;
   const nombreCuenta = (id: string) => s.cuentas.find((c: any) => c.id === id)?.nombre || 'Elegir';

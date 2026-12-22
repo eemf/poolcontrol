@@ -31,20 +31,13 @@ const NOMBRES: Record<string, string> = {
 };
 /** Claves que son montos en quetzales. */
 const ES_DINERO = /saldo|total|monto|costo|precio|abono|efectivo|pago|liquid|cobr|importe|diferencia/i;
-const MARCA: Partial<Record<NonNullable<ItemAuditoriaVisual['tipo']>, [string, string]>> = {
+export const MARCA: Partial<Record<NonNullable<ItemAuditoriaVisual['tipo']>, [string, string]>> = {
   eliminado: ['eliminado', 'text-[#C0392B]'], devuelto: ['devuelto', 'text-[#B26A00]'], ajustado: ['ajuste', 'text-[#0B7C77]'],
 };
 const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/**
- * Detalle de un registro: qué pasó (monto, productos con precio), la venta relacionada con su estado y su historia,
- * quién (nombre, rol, correo), en qué equipo (sistema, navegador, modelo, pantalla), cuándo y los demás datos guardados.
- */
-export function HojaRegistro({ reg, usuario, recuperados, cargando, registros, nombreDe, onAbrir, onCerrar }: {
-  reg: RegistroAuditoria | null; usuario: { nombre: string; rol: string; email: string };
-  recuperados: ItemAuditoriaVisual[] | null; cargando: boolean;
-  registros: RegistroAuditoria[]; nombreDe: (r: RegistroAuditoria) => string; onAbrir: (r: RegistroAuditoria) => void; onCerrar: () => void;
-}) {
+/** Lo que se muestra de un registro, sin repetir datos: compartido por el teléfono y el escritorio. */
+export function analizarRegistro(reg: RegistroAuditoria | null, recuperados: ItemAuditoriaVisual[] | null) {
   const d = (reg?.detalles || {}) as Record<string, unknown>;
   const directos = extraerArticulosDeRegistro(reg);
   const items = directos.length ? directos : recuperados || [];
@@ -62,6 +55,25 @@ export function HojaRegistro({ reg, usuario, recuperados, cargando, registros, n
   const verDescripcion = !venta && !soloMonto && (!items.length || !repetida || !verMonto);
   const extras = Object.entries(d).filter(([k, v]) => !IGNORAR.has(k) && !/id$/i.test(k) && !/metodo/i.test(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object'
     && !(venta && /cliente|saldo|estado|total|cantidaditems/i.test(k)) && !(verMonto && ES_DINERO.test(k) && Number(v) === total));
+  return { items, metodo, total, equipo, disp, venta, verMonto, verDescripcion, extras };
+}
+
+/** Nombre y valor legibles de un dato guardado. */
+export const datoExtra = (k: string, v: unknown): [string, string] => [
+  NOMBRES[k] || mayus(k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()),
+  ES_DINERO.test(k) && !isNaN(Number(v)) ? q(Number(v)) : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v),
+];
+
+/**
+ * Detalle de un registro: qué pasó (monto, productos con precio), la venta relacionada con su estado y su historia,
+ * quién (nombre, rol, correo), en qué equipo (sistema, navegador, modelo, pantalla), cuándo y los demás datos guardados.
+ */
+export function HojaRegistro({ reg, usuario, recuperados, cargando, registros, nombreDe, onAbrir, onCerrar }: {
+  reg: RegistroAuditoria | null; usuario: { nombre: string; rol: string; email: string };
+  recuperados: ItemAuditoriaVisual[] | null; cargando: boolean;
+  registros: RegistroAuditoria[]; nombreDe: (r: RegistroAuditoria) => string; onAbrir: (r: RegistroAuditoria) => void; onCerrar: () => void;
+}) {
+  const { items, metodo, total, equipo, disp, venta, verMonto, verDescripcion, extras } = analizarRegistro(reg, recuperados);
   const [cat, Icono, tono] = catDe(reg?.categoria);
   const vc = useVentaCompleta('Registro', reg?.id);
   const fecha = reg ? toDate(reg.fecha) : new Date();
@@ -135,11 +147,7 @@ export function HojaRegistro({ reg, usuario, recuperados, cargando, registros, n
 
           {extras.length > 0 && (
             <Seccion t="Otros datos guardados">
-              {extras.map(([k, v]) => {
-                const t = k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
-                const valor = ES_DINERO.test(k) && !isNaN(Number(v)) ? q(Number(v)) : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
-                return fila(NOMBRES[k] || mayus(t), valor);
-              })}
+              {extras.map(([k, v]) => fila(...datoExtra(k, v)))}
             </Seccion>
           )}
 

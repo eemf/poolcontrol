@@ -143,10 +143,10 @@ export function useSuscripcionesAdmin() {
                 suscripcion: subActualizada,
             });
 
-            toast({ title: 'Éxito', description: 'Suscripción actualizada correctamente.' });
+            toast({ title: 'Suscripción actualizada', description: 'Suscripción actualizada correctamente.' });
             setEditingSucursal(null);
         } catch (error: any) {
-            toast({ title: 'Error', description: error.message, variant: 'destructive' });
+            toast({ title: 'No se pudo actualizar la suscripción', description: error.message, variant: 'destructive' });
         } finally {
             setLoading(false);
         }
@@ -169,7 +169,7 @@ export function useSuscripcionesAdmin() {
             toast({ title: 'Pago Registrado', description: 'La vigencia ha sido extendida correctamente.' });
             setSucursalParaPago(null);
         } catch (error: any) {
-            toast({ title: 'Error', description: error.message, variant: 'destructive' });
+            toast({ title: 'No se pudo registrar el pago', description: error.message, variant: 'destructive' });
         } finally {
             setLoading(false);
         }
@@ -189,7 +189,7 @@ export function useSuscripcionesAdmin() {
             });
             setSucursalToSuspend(null);
         } catch (error: any) {
-            toast({ title: 'Error', description: error.message, variant: 'destructive' });
+            toast({ title: 'No se pudo cambiar el acceso', description: error.message, variant: 'destructive' });
         } finally {
             setLoading(false);
         }

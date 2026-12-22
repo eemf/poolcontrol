@@ -1,11 +1,10 @@
 'use client'
 
-import { PageHeader, SurfaceCard, PillTabs, ModalConfirmacion, BotonVolverArriba } from "@/components/comunes"
-import { Button } from "@/components/ui/button"
-import { Building, PlusCircle, Loader2, ShieldCheck, Trash2, Layers } from "lucide-react"
+import { PageHeader, ModalConfirmacion, BotonVolverArriba } from "@/components/comunes"
+import { Building, Plus, Loader2, Search, ShieldCheck, Trash2 } from "lucide-react"
 import { useSucursalesAdmin } from "./_hooks/use-sucursales-admin"
-import { ModalSucursal } from "./_components/ModalSucursal"
-import { SucursalCard } from "./_components/SucursalCard"
+import { ModalSucursalColumnas } from "./_components/ModalSucursalColumnas"
+import { FichaSucursales } from "./_components/FichaSucursales"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { SucursalesMovil } from "./_components/sucursales-movil"
 
@@ -35,95 +34,70 @@ export default function PaginaSucursales() {
   } = h;
 
   if (!isMounted) return null;
+  // El teléfono trae su propio formulario (FormularioSucursalMovil) dentro de SucursalesMovil.
   if (movil) return <SucursalesMovil h={h} />;
+  const modalEscritorio = (
+    <ModalSucursalColumnas abierto={isModalOpen} onCerrar={handleCloseModal} editando={editingSucursal}
+      form={formState} setForm={setFormState} onSubmit={handleSubmit} guardando={loading} />
+  );
 
   return (
-    <div className="space-y-4 sm:space-y-6 font-body pb-4">
+    <div className="space-y-6 font-body pb-4">
       <PageHeader
-        title="Gestión de Sucursales"
-        description="Añade, edita y administra las locaciones de tu negocio."
+        title="Sucursales"
+        description="Entra a cada sucursal, edita sus datos y decide qué módulos tiene."
         icon={Building}
         action={
           !hasPermissionError ? (
-            <Button
-              onClick={() => handleOpenModal(null)}
-              className="w-full sm:w-auto rounded-full h-9 px-4 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-md flex items-center justify-center gap-2"
-            >
-              <PlusCircle className="h-4 w-4" />
-              Añadir Sucursal
-            </Button>
+            <button type="button" onClick={() => handleOpenModal(null)}
+              className="h-9 px-4 rounded-full inline-flex items-center gap-2 bg-sky-600 hover:bg-[#0078D4] text-white text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300">
+              <Plus className="h-4 w-4" />Nueva sucursal
+            </button>
           ) : undefined
         }
       />
 
-      <SurfaceCard variant="panel" className="p-4 sm:p-5 space-y-4">
-        <PillTabs
-          value="todas"
-          onValueChange={() => {}}
-          searchValue={searchTerm}
-          onSearchChange={setSearchTerm}
-          searchPlaceholder="Buscar sucursal por nombre o dirección..."
-          collapsibleMobileTabs
-          tabs={[
-            {
-              id: 'todas',
-              label: 'Todas',
-              icon: Layers,
-              count: conteos.todas,
-              badgeVariant: 'white',
-            },
-          ]}
-        />
+      <section className="rounded-3xl bg-[#1e1e1e] border border-[#2e2e2e] overflow-hidden">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+          <p className="text-[14px] text-slate-400">
+            {isLoading ? 'Cargando…' : searchTerm
+              ? `${filteredSucursales.length} de ${conteos.todas} ${conteos.todas === 1 ? 'sucursal' : 'sucursales'}`
+              : `${conteos.todas} ${conteos.todas === 1 ? 'sucursal' : 'sucursales'}`}
+          </p>
+          <label className="relative w-full sm:w-80">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Buscar por nombre o dirección" aria-label="Buscar sucursal"
+              className="w-full h-9 rounded-full bg-[#252526] border border-[#2e2e2e] pl-10 pr-4 text-[13.5px] text-slate-100 placeholder:text-slate-500 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/30" />
+          </label>
+        </header>
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center h-64 space-y-3 text-slate-400">
-            <Loader2 className="h-10 w-10 animate-spin text-sky-400" />
-            <span className="text-xs">Cargando sucursales...</span>
+          <div className="flex items-center justify-center gap-3 h-48 border-t border-[#2e2e2e] text-[13px] text-slate-400">
+            <Loader2 className="h-5 w-5 animate-spin text-sky-400" />Cargando sucursales…
           </div>
         ) : hasPermissionError ? (
-          <div className="flex flex-col items-center justify-center text-center p-10 rounded-xl border border-dashed border-rose-500/30 bg-rose-500/10">
-            <ShieldCheck className="h-10 w-10 mb-3 text-rose-400" />
-            <p className="font-bold text-base text-rose-200">Acceso Denegado</p>
-            <p className="text-xs text-rose-300/80 max-w-sm mt-1">
-              No tienes los permisos necesarios para gestionar las sucursales del sistema.
-            </p>
+          <div className="border-t border-[#2e2e2e] px-6 py-12 text-center">
+            <ShieldCheck className="mx-auto h-8 w-8 text-rose-400" />
+            <p className="mt-3 text-[15px] font-semibold text-slate-100">Sin permiso para gestionar sucursales</p>
+            <p className="mt-1 text-[13px] text-slate-400">Solo el superadministrador puede ver y cambiar esta lista.</p>
           </div>
         ) : filteredSucursales.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredSucursales.map((sucursal) => (
-              <SucursalCard
-                key={sucursal.docId}
-                sucursal={sucursal}
-                onIngresar={handleLoginAsSucursal}
-                onEditar={handleOpenModal}
-                onEliminar={setSucursalToDelete}
-              />
-            ))}
+          <div className="border-t border-[#2e2e2e]">
+            <FichaSucursales sucursales={filteredSucursales} onIngresar={handleLoginAsSucursal} onEditar={handleOpenModal} onEliminar={setSucursalToDelete} sinMarco />
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center text-center py-12 border border-dashed border-[#2e2e2e] rounded-xl bg-[#252526]/50 px-4">
-            <Building className="h-10 w-10 mb-3 text-slate-500" />
-            <p className="font-semibold text-base text-slate-200">
-              {searchTerm ? 'Sin resultados' : 'No hay sucursales'}
-            </p>
-            <p className="text-xs text-slate-400 mt-1">
-              {searchTerm
-                ? 'Prueba ajustando los filtros o el término de búsqueda.'
-                : "Haz clic en 'Añadir Sucursal' para registrar tu primera locación."}
-            </p>
+          <div className="border-t border-[#2e2e2e] px-6 py-12 text-center">
+            <p className="text-[15px] font-semibold text-slate-100">{searchTerm ? `Ninguna sucursal coincide con «${searchTerm}»` : 'Aún no hay sucursales'}</p>
+            <p className="mt-1 text-[13px] text-slate-400">{searchTerm ? 'Revisa el nombre o la dirección.' : 'Crea la primera para empezar a registrar mesas y ventas.'}</p>
+            {searchTerm
+              ? <button type="button" onClick={() => setSearchTerm('')} className="mt-4 h-9 px-4 rounded-full bg-[#252526] border border-[#2e2e2e] hover:bg-[#313131] text-[13px] font-semibold text-slate-200">Quitar búsqueda</button>
+              : <button type="button" onClick={() => handleOpenModal(null)} className="mt-4 h-9 px-4 rounded-full bg-sky-600 hover:bg-[#0078D4] text-[13px] font-semibold text-white">Nueva sucursal</button>}
           </div>
         )}
-      </SurfaceCard>
+      </section>
 
-      <ModalSucursal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        editingSucursal={editingSucursal}
-        formState={formState}
-        setFormState={setFormState}
-        onSubmit={handleSubmit}
-        loading={loading}
-      />
+
+      {modalEscritorio}
 
       <ModalConfirmacion
         open={!!sucursalToDelete}

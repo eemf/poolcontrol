@@ -258,7 +258,7 @@ export function useCuadreSemanal() {
 
   const handleProcess = async () => {
     if (!firestore || !user || !sucursalId || !cuentaOrigenId || !cuentaDestinoId) {
-      toast({ title: "Error", description: "Faltan datos de configuración.", variant: "destructive" });
+      toast({ title: "Faltan datos de configuración", description: "Faltan datos de configuración.", variant: "destructive" });
       return;
     }
     setIsProcessing(true);
@@ -293,7 +293,7 @@ export function useCuadreSemanal() {
 
     try {
       await realizarCuadreSemanal(firestore, sucursalId, data);
-      toast({ title: "Éxito", description: "Cuadre semanal procesado." });
+      toast({ title: "Cuadre semanal procesado", description: "Cuadre semanal procesado." });
       setSelectedIngresosEfectivo(new Set());
       setSelectedIngresosTarjeta(new Set());
       setSelectedIngresosTragamonedas(new Set());

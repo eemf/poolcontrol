@@ -1,22 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import {
-    AlertTriangle,
-    ArrowRight,
-    Building2,
-    CheckCircle2,
-    Clock,
-    HandCoins,
-    Layers,
-    Loader2,
-    Users,
-} from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { SurfaceCard } from '@/components/comunes';
 import { cn } from '@/lib/utils';
 import type { Suscripcion } from '@/lib/tipos';
 import type { SucursalMetricaItem } from '../_hooks/use-dashboard-maestro';
@@ -35,314 +22,174 @@ interface MetricasMaestroProps {
     detalle: SucursalMetricaItem[];
 }
 
-const PLAN_CONFIG: {
-    key: Suscripcion['plan'];
-    label: string;
-    barClass: string;
-    badgeClass: string;
-}[] = [
-    {
-        key: 'Pro',
-        label: 'Plan Pro',
-        barClass: 'bg-sky-500',
-        badgeClass: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
-    },
-    {
-        key: 'Premium',
-        label: 'Plan Premium',
-        barClass: 'bg-emerald-500',
-        badgeClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-    },
-    {
-        key: 'Básico',
-        label: 'Plan Básico',
-        barClass: 'bg-amber-400',
-        badgeClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
-    },
+// Un color por sucursal para la franja de ingresos (se repite si hay más de seis).
+const TONOS = ['#0078D4', '#35C2B8', '#F5B94A', '#B39DFA', '#4ADE80', '#FF6B5E'];
+const PLANES: { key: Suscripcion['plan']; color: string }[] = [
+    { key: 'Básico', color: '#F5B94A' },
+    { key: 'Pro', color: '#0078D4' },
+    { key: 'Premium', color: '#35C2B8' },
 ];
+const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+/** Estado de vigencia de una sucursal: texto, color y cuánto del mes le queda (0–1) para su barra. */
+function vigencia({ activa, suspendida, diasRestantes }: SucursalMetricaItem) {
+    if (!activa) return { texto: suspendida ? 'Suspendida' : 'Vencida', color: 'var(--ec-rojo, #FF6B5E)', resto: 0 };
+    if (diasRestantes === null) return { texto: 'Sin vencimiento', color: 'var(--ec-verde, #4ADE80)', resto: 1 };
+    const resto = Math.max(0, Math.min(1, diasRestantes / 30));
+    if (diasRestantes <= 5) return { texto: diasRestantes === 0 ? 'Vence hoy' : `Vence en ${diasRestantes} ${diasRestantes === 1 ? 'día' : 'días'}`, color: 'var(--ec-ambar, #F5B94A)', resto };
+    return { texto: `${diasRestantes} días`, color: 'var(--ec-verde, #4ADE80)', resto };
+}
+
+/**
+ * Panel Maestro de escritorio. Lo primero es el ingreso mensual y de qué sucursales sale; debajo, cada sucursal
+ * en una fila con su vigencia como barra, y a la derecha planes y vigencia. Sin tarjetas dentro de tarjetas.
+ */
 export function MetricasMaestro({
-    isLoading,
-    loadingUsuarios,
-    totalSucursales,
-    sucursalesActivas,
-    sucursalesAtencion,
-    proximasAVencer,
-    mrrActivo,
-    mrrPotencial,
-    totalUsuarios,
-    planesCount,
-    detalle,
+    isLoading, loadingUsuarios, totalSucursales, sucursalesActivas, sucursalesAtencion, proximasAVencer,
+    mrrActivo, mrrPotencial, totalUsuarios, planesCount, detalle,
 }: MetricasMaestroProps) {
-    const kpis = [
-        {
-            id: 'sucursales',
-            label: 'Sucursales registradas',
-            value: isLoading ? '—' : String(totalSucursales),
-            sub: `${totalSucursales === 1 ? '1 sucursal' : `${totalSucursales} sucursales`} en el sistema`,
-            icon: Building2,
-            iconClass: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
-        },
-        {
-            id: 'activas',
-            label: 'Suscripciones activas',
-            value: isLoading ? '—' : `${sucursalesActivas} / ${totalSucursales}`,
-            sub:
-                sucursalesAtencion > 0
-                    ? `${sucursalesAtencion} requieren atención`
-                    : proximasAVencer > 0
-                      ? `${proximasAVencer} por vencer en ≤ 5 días`
-                      : 'Todas al día',
-            icon: sucursalesAtencion > 0 ? AlertTriangle : CheckCircle2,
-            iconClass:
-                sucursalesAtencion > 0
-                    ? 'bg-amber-500/15 border-amber-500/30 text-amber-400'
-                    : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-        },
-        {
-            id: 'mrr',
-            label: 'Ingreso mensual activo',
-            value: isLoading ? '—' : `Q${mrrActivo.toFixed(2)}`,
-            sub: `Proyectado total: Q${mrrPotencial.toFixed(2)}`,
-            icon: HandCoins,
-            iconClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-        },
-        {
-            id: 'usuarios',
-            label: 'Usuarios globales',
-            value: isLoading || loadingUsuarios ? '—' : String(totalUsuarios),
-            sub: `En ${totalSucursales} ${totalSucursales === 1 ? 'sucursal' : 'sucursales'}`,
-            icon: Users,
-            iconClass: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
-        },
-    ];
+    const aportan = detalle.filter((d) => d.activa && (d.sucursal.suscripcion?.montoAcordado || 0) > 0);
+    const sinCobro = totalSucursales - aportan.length;
 
     return (
-        <div className="space-y-4">
-            {/* Fila de KPIs principales */}
-            <SurfaceCard variant="panel" className="p-4 sm:p-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-                    {kpis.map((kpi) => {
-                        const Icon = kpi.icon;
-                        return (
-                            <div
-                                key={kpi.id}
-                                className="rounded-2xl bg-[#252526] border border-[#2e2e2e] p-4 flex items-start justify-between gap-3"
-                            >
-                                <div className="space-y-1 min-w-0">
-                                    <p className="text-xs font-medium text-slate-400 truncate">
-                                        {kpi.label}
-                                    </p>
-                                    <p className="text-2xl font-bold text-slate-100 tabular-nums tracking-tight">
-                                        {kpi.value}
-                                    </p>
-                                    <p className="text-[0.6875rem] text-slate-400 truncate">{kpi.sub}</p>
-                                </div>
-                                <div
-                                    className={cn(
-                                        'h-10 w-10 rounded-full border flex items-center justify-center shrink-0',
-                                        kpi.iconClass
-                                    )}
-                                >
-                                    <Icon className="h-5 w-5" />
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </SurfaceCard>
-
-            {/* Desglose por sucursal y distribución de planes */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <SurfaceCard variant="panel" className="lg:col-span-2 p-4 sm:p-5 space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
-                                <Clock className="h-4 w-4" />
-                            </div>
-                            <div>
-                                <h2 className="text-sm font-bold text-slate-100">
-                                    Estado por sucursal
-                                </h2>
-                                <p className="text-[0.6875rem] text-slate-400">
-                                    Vigencia, usuarios asignados y cuota mensual
-                                </p>
-                            </div>
-                        </div>
-                        <Button
-                            asChild
-                            variant="outline"
-                            size="sm"
-                            className="h-8 rounded-full px-3.5 bg-[#252526] border-[#2e2e2e] hover:bg-[#313131] text-slate-200 text-xs font-semibold"
-                        >
-                            <Link href="/admin-success/suscripciones">
-                                Ver todo
-                                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                            </Link>
-                        </Button>
+        <div className="space-y-5">
+            {/* Ingreso mensual y de dónde sale */}
+            <section className="rounded-3xl bg-[#1e1e1e] border border-[#2e2e2e] p-7">
+                <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+                    <div>
+                        <p className="text-[13px] text-slate-400">Ingreso mensual de suscripciones activas</p>
+                        <p className="mt-1 text-[46px] leading-none font-bold tabular-nums tracking-[-0.03em] text-slate-50">
+                            {isLoading ? '—' : q(mrrActivo)}
+                        </p>
+                        {!isLoading && mrrPotencial !== mrrActivo && (
+                            <p className="mt-2 text-[13px] text-slate-400">Si todas estuvieran activas: <span className="text-slate-200 font-semibold tabular-nums">{q(mrrPotencial)}</span></p>
+                        )}
                     </div>
+                    <dl className="flex gap-10">
+                        {[
+                            ['Sucursales', isLoading ? '—' : String(totalSucursales)],
+                            ['Activas', isLoading ? '—' : `${sucursalesActivas} de ${totalSucursales}`],
+                            ['Usuarios', isLoading || loadingUsuarios ? '—' : String(totalUsuarios)],
+                        ].map(([t, v]) => (
+                            <div key={t}>
+                                <dt className="text-[13px] text-slate-400">{t}</dt>
+                                <dd className="mt-1 text-[24px] font-bold tabular-nums text-slate-100">{v}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+
+                {!isLoading && mrrActivo > 0 && (
+                    <div className="mt-7">
+                        <div className="flex h-2.5 gap-1 overflow-hidden rounded-full">
+                            {aportan.map((d, i) => (
+                                <span key={d.sucursal.id} title={`${d.sucursal.nombre}: ${q(d.sucursal.suscripcion?.montoAcordado || 0)}`}
+                                    className="h-full"
+                                    style={{ flexGrow: d.sucursal.suscripcion?.montoAcordado || 0, backgroundColor: TONOS[i % TONOS.length] }} />
+                            ))}
+                        </div>
+                        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px]">
+                            {aportan.map((d, i) => (
+                                <li key={d.sucursal.id} className="flex items-center gap-2 text-slate-300">
+                                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: TONOS[i % TONOS.length] }} />
+                                    {d.sucursal.nombre}
+                                    <span className="font-semibold tabular-nums text-slate-100">{q(d.sucursal.suscripcion?.montoAcordado || 0)}</span>
+                                </li>
+                            ))}
+                            {sinCobro > 0 && <li className="text-slate-500">{sinCobro} {sinCobro === 1 ? 'sucursal sin cobro' : 'sucursales sin cobro'}</li>}
+                        </ul>
+                    </div>
+                )}
+            </section>
+
+            <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-5">
+                {/* Sucursales */}
+                <section className="rounded-3xl bg-[#1e1e1e] border border-[#2e2e2e] overflow-hidden">
+                    <header className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
+                        <div>
+                            <h2 className="text-[16px] font-bold text-slate-100">Sucursales</h2>
+                            <p className="text-[13px] text-slate-400">Plan, usuarios, cuota y días de vigencia que les quedan.</p>
+                        </div>
+                        <Link href="/admin-success/suscripciones"
+                            className="h-8 px-3.5 rounded-full inline-flex items-center gap-1 bg-[#252526] border border-[#2e2e2e] hover:bg-[#313131] text-[13px] font-semibold text-slate-200 transition-colors">
+                            Suscripciones<ChevronRight className="h-4 w-4 -mr-1" />
+                        </Link>
+                    </header>
 
                     {isLoading ? (
-                        <div className="py-10 flex justify-center">
-                            <Loader2 className="h-6 w-6 animate-spin text-sky-400" />
-                        </div>
+                        <div className="py-14 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-sky-400" /></div>
                     ) : detalle.length === 0 ? (
-                        <div className="py-10 rounded-2xl bg-[#252526] border border-[#2e2e2e] text-center text-xs text-slate-400">
-                            No hay sucursales registradas.
-                        </div>
+                        <p className="px-6 pb-8 pt-4 text-[14px] text-slate-400">Aún no hay sucursales. Créalas desde Gestión de Sucursales.</p>
                     ) : (
-                        <div className="space-y-2.5">
+                        <ul className="divide-y divide-[#2e2e2e] border-t border-[#2e2e2e]">
                             {detalle.map((item) => {
-                                const {
-                                    sucursal,
-                                    activa,
-                                    suspendida,
-                                    diasRestantes,
-                                    fechaVencimiento,
-                                    userCount,
-                                } = item;
-                                const sub = sucursal.suscripcion;
-                                const porVencer =
-                                    activa &&
-                                    diasRestantes !== null &&
-                                    diasRestantes >= 0 &&
-                                    diasRestantes <= 5;
-
+                                const { sucursal, fechaVencimiento, userCount } = item;
+                                const v = vigencia(item);
                                 return (
-                                    <div
-                                        key={sucursal.id}
-                                        className="rounded-xl bg-[#252526] border border-[#2e2e2e] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-                                    >
+                                    <li key={sucursal.id} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] items-center gap-6 px-6 py-3.5 hover:bg-[#252526] transition-colors">
                                         <div className="min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <p className="text-sm font-semibold text-slate-100 truncate">
-                                                    {sucursal.nombre}
-                                                </p>
-                                                <Badge
-                                                    variant="outline"
-                                                    className="rounded-full bg-[#1e1e1e] border-[#2e2e2e] text-slate-300 text-[0.625rem] font-semibold px-2 py-0"
-                                                >
-                                                    {sub?.plan || 'Sin plan'}
-                                                </Badge>
+                                            <p className="text-[14.5px] font-semibold text-slate-100 truncate">{sucursal.nombre}</p>
+                                            <p className="text-[12.5px] text-slate-400">
+                                                {sucursal.suscripcion?.plan ? `Plan ${sucursal.suscripcion.plan}` : 'Sin plan'}
+                                                <span className="mx-2 text-slate-600">/</span>
+                                                {userCount === null ? 'Contando usuarios…' : `${userCount} ${userCount === 1 ? 'usuario' : 'usuarios'}`}
+                                            </p>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
+                                                <span className="font-semibold" style={{ color: v.color }}>{v.texto}</span>
+                                                <span className="text-slate-500 truncate">{fechaVencimiento ? format(fechaVencimiento, "d 'de' MMM yyyy", { locale: es }) : ''}</span>
                                             </div>
-                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.6875rem] text-slate-400 mt-0.5">
-                                                <span>
-                                                    {userCount !== null
-                                                        ? `${userCount} ${userCount === 1 ? 'usuario' : 'usuarios'}`
-                                                        : 'Cargando usuarios...'}
-                                                </span>
-                                                <span className="text-slate-600">•</span>
-                                                <span>
-                                                    {fechaVencimiento
-                                                        ? `Vence ${format(fechaVencimiento, 'dd MMM, yyyy', { locale: es })}`
-                                                        : 'Sin vencimiento'}
-                                                </span>
+                                            <div className="mt-1.5 h-1.5 rounded-full bg-[#2e2e2e] overflow-hidden">
+                                                <div className="h-full rounded-full" style={{ width: `${Math.max(v.resto * 100, v.resto > 0 ? 4 : 0)}%`, backgroundColor: v.color }} />
                                             </div>
                                         </div>
-
-                                        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                                            <span className="text-xs font-bold text-slate-100 tabular-nums">
-                                                Q{(sub?.montoAcordado || 0).toFixed(2)}
-                                            </span>
-                                            {activa ? (
-                                                porVencer ? (
-                                                    <Badge className="rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[0.6875rem] font-semibold px-2.5 py-0.5">
-                                                        Vence en {diasRestantes}d
-                                                    </Badge>
-                                                ) : (
-                                                    <Badge className="rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[0.6875rem] font-semibold px-2.5 py-0.5">
-                                                        Activa
-                                                    </Badge>
-                                                )
-                                            ) : (
-                                                <Badge className="rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[0.6875rem] font-semibold px-2.5 py-0.5">
-                                                    {suspendida ? 'Suspendida' : 'Vencida'}
-                                                </Badge>
-                                            )}
-                                        </div>
-                                    </div>
+                                        <p className="w-24 text-right text-[14.5px] font-bold tabular-nums text-slate-100">{q(sucursal.suscripcion?.montoAcordado || 0)}</p>
+                                    </li>
                                 );
                             })}
-                        </div>
+                        </ul>
                     )}
-                </SurfaceCard>
+                </section>
 
-                {/* Distribución de planes y salud de vigencia */}
-                <SurfaceCard variant="panel" className="p-4 sm:p-5 space-y-4">
-                    <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
-                            <Layers className="h-4 w-4" />
+                {/* Planes y vigencia */}
+                <section className="rounded-3xl bg-[#1e1e1e] border border-[#2e2e2e] p-6 space-y-7">
+                    <div>
+                        <h2 className="text-[16px] font-bold text-slate-100">Planes</h2>
+                        <div className="mt-4 flex h-2.5 gap-1 overflow-hidden rounded-full bg-[#2e2e2e]">
+                            {PLANES.map((p) => (planesCount[p.key] || 0) > 0 && (
+                                <span key={p.key} className="h-full" style={{ flexGrow: planesCount[p.key], backgroundColor: p.color }} />
+                            ))}
                         </div>
-                        <div>
-                            <h2 className="text-sm font-bold text-slate-100">
-                                Distribución de planes
-                            </h2>
-                            <p className="text-[0.6875rem] text-slate-400">
-                                Suscripciones por nivel de servicio
-                            </p>
-                        </div>
+                        <ul className="mt-4 space-y-2.5">
+                            {PLANES.map((p) => {
+                                const n = planesCount[p.key] || 0;
+                                return (
+                                    <li key={p.key} className={cn('flex items-center justify-between text-[14px]', n === 0 && 'opacity-50')}>
+                                        <span className="flex items-center gap-2.5 text-slate-300">
+                                            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: n ? p.color : '#48484a' }} />
+                                            {p.key}
+                                        </span>
+                                        <span className="font-semibold tabular-nums text-slate-100">{n}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </div>
 
-                    <div className="rounded-2xl bg-[#252526] border border-[#2e2e2e] p-4 space-y-3.5">
-                        {PLAN_CONFIG.map((plan) => {
-                            const count = planesCount[plan.key] || 0;
-                            const pct =
-                                totalSucursales > 0
-                                    ? Math.round((count / totalSucursales) * 100)
-                                    : 0;
-
-                            return (
-                                <div key={plan.key} className="space-y-1.5">
-                                    <div className="flex items-center justify-between text-xs">
-                                        <span className="font-medium text-slate-200">
-                                            {plan.label}
-                                        </span>
-                                        <span className="text-slate-400 tabular-nums">
-                                            {count} ({pct}%)
-                                        </span>
-                                    </div>
-                                    <div className="h-2 rounded-full bg-[#1e1e1e] overflow-hidden">
-                                        <div
-                                            className={cn(
-                                                'h-full rounded-full transition-all duration-300',
-                                                plan.barClass
-                                            )}
-                                            style={{ width: `${pct}%` }}
-                                        />
-                                    </div>
+                    <div className="border-t border-[#2e2e2e] pt-6">
+                        <h2 className="text-[16px] font-bold text-slate-100">Vigencia</h2>
+                        <dl className="mt-4 space-y-2.5 text-[14px]">
+                            {([['Al día', sucursalesActivas - proximasAVencer, 'var(--ec-verde, #4ADE80)'], ['Por vencer en 5 días', proximasAVencer, 'var(--ec-ambar, #F5B94A)'], ['Vencidas o suspendidas', sucursalesAtencion, 'var(--ec-rojo, #FF6B5E)']] as const).map(([t, n, c]) => (
+                                <div key={t} className="flex items-center justify-between">
+                                    <dt className="text-slate-300">{t}</dt>
+                                    <dd className="font-bold tabular-nums" style={{ color: n > 0 ? c : 'var(--ec-gris, #7F8A9C)' }}>{isLoading ? '—' : n}</dd>
                                 </div>
-                            );
-                        })}
+                            ))}
+                        </dl>
                     </div>
-
-                    <div className="rounded-2xl bg-[#252526] border border-[#2e2e2e] p-4 space-y-2.5">
-                        <p className="text-xs font-semibold text-slate-200">
-                            Resumen de vigencia
-                        </p>
-                        <div className="grid grid-cols-3 gap-2 text-center">
-                            <div className="rounded-xl bg-[#1e1e1e] border border-[#2e2e2e] p-2.5">
-                                <p className="text-base font-bold text-emerald-400 tabular-nums">
-                                    {sucursalesActivas}
-                                </p>
-                                <p className="text-[0.6875rem] text-slate-400">Activas</p>
-                            </div>
-                            <div className="rounded-xl bg-[#1e1e1e] border border-[#2e2e2e] p-2.5">
-                                <p className="text-base font-bold text-amber-400 tabular-nums">
-                                    {proximasAVencer}
-                                </p>
-                                <p className="text-[0.6875rem] text-slate-400">Por vencer</p>
-                            </div>
-                            <div className="rounded-xl bg-[#1e1e1e] border border-[#2e2e2e] p-2.5">
-                                <p className="text-base font-bold text-rose-400 tabular-nums">
-                                    {sucursalesAtencion}
-                                </p>
-                                <p className="text-[0.6875rem] text-slate-400">Inactivas</p>
-                            </div>
-                        </div>
-                    </div>
-                </SurfaceCard>
+                </section>
             </div>
         </div>
     );
 }
-

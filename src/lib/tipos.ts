@@ -422,6 +422,8 @@ export interface Mesa {
   tiempoTranscurrido?: number; 
   costo?: number;
   numControles?: number;
+  /** Guantes entregados en la sesión de una mesa de billar. */
+  numGuantes?: number;
   idVentaPrepagada?: string | null;
 }
 

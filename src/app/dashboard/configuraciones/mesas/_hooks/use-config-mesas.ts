@@ -115,11 +115,13 @@ export function useConfigMesas() {
           transaction.set(correlativoRef, { correlativo: nuevoCorrelativo }, { merge: true })
         })
       }
-      toast({ title: "Éxito", description: "Tarifa guardada correctamente." })
+      toast(editingTarifa
+        ? { title: "Tarifa guardada", description: `Los cambios de «${tarifaForm.nombre}» se aplican a las estaciones que la usan.` }
+        : { title: "Tarifa creada", description: `«${tarifaForm.nombre}» ya se puede asignar a las estaciones de ${tarifaForm.tipoDeMesa}.` })
       setIsTarifaModalOpen(false)
       setEditingTarifa(null)
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo guardar la tarifa", description: error.message, variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -129,9 +131,9 @@ export function useConfigMesas() {
     if (!firestore || !tarifaToDelete || !sucursalId) return
     try {
       await deleteDoc(doc(firestore, `sucursales/${sucursalId}/tarifas`, tarifaToDelete.docId))
-      toast({ title: "Éxito", description: "Tarifa eliminada." })
+      toast({ title: "Tarifa eliminada", description: `«${tarifaToDelete.nombre}» ya no está disponible para las estaciones.` })
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo eliminar la tarifa", description: error.message, variant: "destructive" })
     } finally {
       setTarifaToDelete(null)
     }
@@ -155,7 +157,7 @@ export function useConfigMesas() {
   const handleMesaSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!firestore || !sucursalId || !mesaForm.numeroMesa || !mesaForm.tarifaId) {
-      toast({ title: "Error", description: "Completa los campos obligatorios.", variant: "destructive" })
+      toast({ title: "Faltan datos", description: "Escribe el número de la estación y elige su tarifa.", variant: "destructive" })
       return
     }
     setLoading(true)
@@ -167,11 +169,14 @@ export function useConfigMesas() {
         estado: editingMesa ? editingMesa.estado : 'disponible',
       }
       await setDoc(mesaRef, dataToSave, { merge: true })
-      toast({ title: "Éxito", description: "Estación guardada correctamente." })
+      const nombreEst = `${mesaForm.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} ${mesaForm.numeroMesa}`
+      toast(editingMesa
+        ? { title: "Estación guardada", description: `Los cambios de ${nombreEst} quedaron guardados.` }
+        : { title: "Estación creada", description: `${nombreEst} ya aparece en la sala, lista para usar.` })
       setIsMesaModalOpen(false)
       setEditingMesa(null)
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo guardar la estación", description: error.message, variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -181,9 +186,9 @@ export function useConfigMesas() {
     if (!firestore || !mesaToDelete || !sucursalId) return
     try {
       await deleteDoc(doc(firestore, `sucursales/${sucursalId}/mesas_de_billar`, mesaToDelete.docId))
-      toast({ title: "Éxito", description: "Estación eliminada." })
+      toast({ title: "Estación eliminada", description: `${mesaToDelete.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} ${mesaToDelete.numeroMesa} ya no aparece en la sala.` })
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo eliminar la estación", description: error.message, variant: "destructive" })
     } finally {
       setMesaToDelete(null)
     }

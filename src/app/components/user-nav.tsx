@@ -11,7 +11,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { LogOut, Moon, Sun, Monitor } from "lucide-react"
@@ -19,13 +18,14 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { olvidarSesion } from "@/firebase/provider"
 import { useUser } from "@/firebase"
 import { useTheme } from "next-themes"
+import { cn } from "@/lib/utils"
 
 export function UserNav() {
   const { user, isUserLoading, profile } = useUser()
   const router = useRouter()
   const auth = getAuth()
   const [isMounted, setIsMounted] = useState(false)
-  const { setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
 
   useEffect(() => {
     setIsMounted(true)
@@ -64,6 +64,10 @@ export function UserNav() {
   const displayName = profile?.nombre || user.displayName || user.email;
   const displayEmail = profile?.email || user.email;
 
+  const nombre = profile?.nombre || user.displayName || '';
+  const temas = [{ id: 'light', n: 'Claro', I: Sun }, { id: 'dark', n: 'Oscuro', I: Moon }, { id: 'system', n: 'Sistema', I: Monitor }] as const;
+
+  // Tarjeta de perfil: arriba avatar grande, nombre, correo y rol; abajo el tema en tres cuadros y cerrar sesión.
   return (
     <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -75,38 +79,31 @@ export function UserNav() {
                 </Avatar>
             </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-64 mt-2 rounded-2xl p-2 font-body" align="end" forceMount>
-            <DropdownMenuLabel className="font-normal p-3">
-            <div className="flex flex-col space-y-1">
-                <p className="text-sm font-bold leading-none text-foreground">{displayName}</p>
-                <p className="text-xs leading-none text-muted-foreground truncate mt-1">
-                {displayEmail}
-                </p>
-                {profile?.rol && (
-                  <p className="text-[0.5625rem] leading-none text-primary mt-2 tracking-widest font-black opacity-80 bg-primary/5 w-fit px-2 py-1 rounded-full">
-                    {profile.rol}
-                  </p>
-                )}
-            </div>
+        <DropdownMenuContent className="mt-2 w-72 overflow-hidden rounded-[22px] border border-[#2e2e2e] bg-[#1e1e1e] p-0 text-slate-100 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.7)] font-body" align="end" forceMount>
+            <DropdownMenuLabel className="flex flex-col items-center gap-2 bg-[#252526] px-5 pb-5 pt-6 text-center font-normal">
+                <span style={{ color: '#fff' }} className="grid h-16 w-16 place-items-center rounded-full bg-sky-600 text-[20px] font-bold">{getInitials(displayName, displayEmail)}</span>
+                <span className="min-w-0 max-w-full leading-tight">
+                    <span className="block truncate text-[15px] font-bold text-slate-50">{nombre || 'Sin nombre'}</span>
+                    <span className="block truncate text-[12.5px] text-slate-400">{displayEmail}</span>
+                </span>
+                {profile?.rol && <span className="inline-flex h-6 items-center rounded-full bg-sky-500/10 px-2.5 text-[11.5px] font-semibold text-sky-300">{profile.rol}</span>}
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="my-2" />
-             <DropdownMenuGroup>
-                <p className="px-3 py-1.5 text-[0.5625rem] font-black text-muted-foreground tracking-widest">Apariencia</p>
-                <DropdownMenuItem onClick={() => setTheme("light")} className="rounded-xl cursor-pointer">
-                    <Sun className="mr-2 h-4 w-4" /> <span className="text-xs font-medium">Modo claro</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme("dark")} className="rounded-xl cursor-pointer">
-                    <Moon className="mr-2 h-4 w-4" /> <span className="text-xs font-medium">Modo oscuro</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme("system")} className="rounded-xl cursor-pointer">
-                    <Monitor className="mr-2 h-4 w-4" /> <span className="text-xs font-medium">Sistema</span>
-                </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator className="my-2" />
-            <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive focus:bg-destructive/10 rounded-xl cursor-pointer">
-                <LogOut className="mr-2 h-4 w-4" />
-                <span className="text-xs font-bold tracking-wider">Cerrar sesión</span>
-            </DropdownMenuItem>
+            <div className="p-4">
+                <p className="mb-2 text-[12.5px] font-medium text-slate-400">Apariencia</p>
+                <DropdownMenuGroup className="grid grid-cols-3 gap-2">
+                    {temas.map(({ id, n, I }) => (
+                        <DropdownMenuItem key={id} onSelect={(e) => { e.preventDefault(); setTheme(id) }}
+                            className={cn('flex h-16 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl text-[12.5px] font-semibold', theme === id ? 'bg-sky-500/10 text-sky-300 ring-1 ring-sky-500/50 focus:bg-sky-500/15 focus:text-sky-300' : 'bg-[#252526] text-slate-300 focus:bg-[#313131] focus:text-slate-100')}>
+                            <I className="h-5 w-5" />{n}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuGroup>
+                <div className="mt-3 border-t border-[#2e2e2e] pt-2">
+                    <DropdownMenuItem onSelect={handleLogout} className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full text-[13.5px] font-semibold text-rose-400 focus:bg-rose-500/10 focus:text-rose-400">
+                        <LogOut className="h-4 w-4" />Cerrar sesión
+                    </DropdownMenuItem>
+                </div>
+            </div>
         </DropdownMenuContent>
     </DropdownMenu>
   )

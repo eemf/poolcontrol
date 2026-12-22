@@ -179,13 +179,13 @@ export function useCompras() {
       }
       toast({
         title: "Proveedor eliminado",
-        description: `Se eliminó "${proveedorToDelete.nombre}" correctamente.`,
+        description: `${proveedorToDelete.nombre} ya no aparece en la lista de proveedores.`,
       });
       setProveedorToDelete(null);
     } catch (error: any) {
       toast({
-        title: "Error al eliminar",
-        description: error?.message || "No se pudo eliminar el proveedor.",
+        title: "No se pudo eliminar el proveedor",
+        description: error?.message || "Inténtalo de nuevo.",
         variant: "destructive",
       });
     } finally {
@@ -199,7 +199,7 @@ export function useCompras() {
     setLoading(true);
 
     try {
-      await runTransaction(firestore, async (transaction) => {
+      const idGuardado = await runTransaction(firestore, async (transaction) => {
         const sid = sucursalId;
         const corrRef = doc(firestore, `sucursales/${sid}/correlativos`, "compras");
         const corrHistorialRef = doc(firestore, `sucursales/${sid}/correlativos`, 'historial_inventario');
@@ -297,12 +297,18 @@ export function useCompras() {
             items: itemsEnCompra.map(i => ({ nombre: i.nombreProducto, cantidad: i.cantidad, costoUnitario: i.costoUnitario }))
           }
         }, transaction);
+        return idFinal;
       });
 
-      toast({ title: "Éxito", description: `Compra ${editingCompra ? 'actualizada' : 'registrada'} correctamente.` });
+      const unidades = itemsEnCompra.filter(i => i.tipo === 'producto').reduce((s, i) => s + i.cantidad, 0);
+      const total = itemsEnCompra.reduce((s, i) => s + i.costoUnitario * i.cantidad, 0);
+      toast({
+        title: `Compra #${idGuardado} ${editingCompra ? 'actualizada' : 'registrada'}`,
+        description: `Q${total.toFixed(2)}${unidades ? ` · el inventario quedó al día con ${unidades} ${unidades === 1 ? 'unidad' : 'unidades'}` : ''}.`,
+      });
       setIsModalOpen(false);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "No se pudo guardar la compra", description: error?.message || "Inténtalo de nuevo.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -369,10 +375,10 @@ export function useCompras() {
           }, transaction);
         }
       });
-      toast({ title: "Éxito", description: "Compra eliminada." });
+      toast({ title: `Compra #${compraToDelete.idCompra} eliminada`, description: "Sus productos se restaron del inventario." });
       setCompraToDelete(null);
     } catch (e: any) {
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "No se pudo eliminar la compra", description: e?.message || "Inténtalo de nuevo.", variant: "destructive" });
     } finally {
       setLoading(false);
     }

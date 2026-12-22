@@ -94,7 +94,7 @@ export function DetalleRegistrosProcesados({
               : ((item.totalLiquidado ?? item.pagosTarjeta ?? item.monto ?? item.montoTotal ?? item.gananciaATrasladar ?? item.costoTotalTraslado) ?? 0)
 
             return (
-              <div key={item.id} className="px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs hover:bg-[#313131]/50 transition-colors">
+              <div key={item.id} className="px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs hover:bg-[#313131] transition-colors">
                 <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:gap-2">
                   <span className="font-medium text-slate-100 truncate">{nombre}</span>
                   <span className="text-[0.625rem] text-slate-400 shrink-0 tabular-nums">{fechaStr}</span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { SignoQ } from '@/components/ui/signo-q';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Dialog,
@@ -451,9 +452,7 @@ export function NuevoTrasladoDialog({
                       Precio
                     </Label>
                     <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400 text-xs font-bold pointer-events-none">
-                        Q
-                      </span>
+                      <SignoQ className="w-9 text-[14px]" />
                       <Input
                         id="costo"
                         ref={costoInputRef}
@@ -471,7 +470,7 @@ export function NuevoTrasladoDialog({
                           }
                         }}
                         disabled={controlsDisabled}
-                        className="w-full px-8 text-center h-10 font-bold text-sm tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        className="w-full pl-11 pr-4 text-center h-10 font-bold text-sm tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
                     </div>
                   </div>

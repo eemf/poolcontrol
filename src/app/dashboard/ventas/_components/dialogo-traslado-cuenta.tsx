@@ -421,7 +421,7 @@ export function DialogoTrasladoCuenta({
                       }
                       className={cn(
                         'flex items-center justify-between py-2.5 px-2 transition-colors text-xs',
-                        modoTraslado === 'parcial' && 'cursor-pointer hover:bg-[#1e1e1e]/60 rounded-lg',
+                        modoTraslado === 'parcial' && 'cursor-pointer hover:bg-[#2e2e2e] rounded-lg',
                         !estaSeleccionado && 'opacity-55'
                       )}
                     >

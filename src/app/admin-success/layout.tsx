@@ -1,15 +1,9 @@
 'use client'
 
 import { PantallaCarga } from '@/components/movil/esqueleto';
-import {
-  Sidebar,
-  SidebarProvider,
-} from "@/components/ui/sidebar"
-import AdminDashboardNav from "@/app/components/admin-dashboard-nav"
 import { useUser } from '@/firebase'
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
-import { Loader2 } from 'lucide-react'
 import { AdminHeader } from "@/app/components/admin-header"
 import { BarraMaestroMovil } from "./_components/movil/comun-maestro"
 
@@ -41,13 +35,10 @@ export default function AdminLayout({
   }
 
   return (
-    <SidebarProvider>
-      {/* En el teléfono el encabezado se cambia por la barra inferior */}
+   <>
+      {/* En escritorio el menú va en la barra superior; en el teléfono, en la barra inferior */}
       <div className="hidden md:block"><AdminHeader /></div>
       <div className="flex h-[100dvh] md:h-[calc(100vh-3.5rem)]">
-        <Sidebar>
-          <AdminDashboardNav />
-        </Sidebar>
         <main 
           className="flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6"
         >
@@ -55,6 +46,6 @@ export default function AdminLayout({
         </main>
       </div>
       <BarraMaestroMovil />
-    </SidebarProvider>
+    </>
   )
 }

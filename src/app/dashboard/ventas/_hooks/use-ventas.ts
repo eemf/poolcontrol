@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { cambiarClienteCuenta } from '@/lib/firebase/servicios/cambio-cliente';
 import { collection, onSnapshot, query, where, Timestamp, orderBy, doc, limit, setDoc } from 'firebase/firestore';
 import { useFirebase, useUser } from '@/firebase';
 import type { Venta, Producto, Cliente, DetalleVenta, Preparacion, EstadoCaja, ProductoVirtual, Promocion } from '@/lib/tipos';
@@ -396,6 +397,23 @@ export function useVentas() {
       if (cantidadInputRef.current) cantidadInputRef.current.select();
     }, 100);
   };
+
+  const ventaActiva = useMemo(() => (idVentaActiva ? ventasPendientes.find(x => x.id === idVentaActiva) || ventasACredito.find(x => x.id === idVentaActiva) || null : null), [idVentaActiva, ventasPendientes, ventasACredito]);
+
+  /** Corrige el cliente de la cuenta abierta; devuelve si se pudo. */
+  const manejarCambiarClienteCuenta = useCallback(async (nuevoId: string) => {
+    const cli = clientes.find(c => c.id === nuevoId);
+    if (!firestore || !user || !sucursalId || !ventaActiva || !cli) return false;
+    try {
+      await cambiarClienteCuenta(firestore, sucursalId, ventaActiva.id, { id: cli.id, nombre: cli.nombre }, { id: user.uid, nombre: profile?.nombre });
+      setClienteSeleccionadoId(cli.id);
+      toast({ title: 'Cliente cambiado', description: `La cuenta #${ventaActiva.idVenta} ahora está a nombre de ${cli.nombre}.` });
+      return true;
+    } catch (e: any) {
+      toast({ title: 'No se pudo cambiar el cliente', description: e.message, variant: 'destructive' });
+      return false;
+    }
+  }, [clientes, firestore, user, sucursalId, ventaActiva, profile, toast]);
 
   const manejarClickEditarVenta = (venta: Venta) => {
     if (idVentaActiva === venta.id) return;
@@ -856,7 +874,7 @@ export function useVentas() {
       setDialogoPagoAbierto(false);
       clienteInputRef.current?.focus();
     } catch (e: any) { 
-      toast({ title: "Error", description: e.message, variant: "destructive" }); 
+      toast({ title: "No se pudo cobrar", description: e.message, variant: "destructive" }); 
     } finally {
       setProcesandoGuardado(false);
     }
@@ -895,7 +913,7 @@ export function useVentas() {
       }
     } catch (e: any) {
       console.error("Error al descartar cambios:", e);
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "No se pudo cancelar la venta", description: e.message, variant: "destructive" });
     } finally {
       setClienteSeleccionadoId('');
       setCarrito([]);
@@ -919,7 +937,7 @@ export function useVentas() {
   const confirmarConsumoInterno = async (elegidas?: unknown) => {
     if (!firestore || !sucursalId || !ventaParaConsumo || !pinConsumo || !user) return;
     const c = clientes.find(x => x.id === ventaParaConsumo.clienteId);
-    if (c?.pinConsumoInterno !== pinConsumo) return toast({ title: "Error", description: "PIN incorrecto", variant: "destructive" });
+    if (c?.pinConsumoInterno !== pinConsumo) return toast({ title: "PIN incorrecto", description: "PIN incorrecto", variant: "destructive" });
     try {
       const ids = Array.isArray(elegidas) ? elegidas.filter((x): x is string => typeof x === 'string') : [];
       if (ids.length > 1 || (ids.length === 1 && ids[0] !== ventaParaConsumo.id)) {
@@ -931,7 +949,7 @@ export function useVentas() {
       await liquidarComoConsumoInterno(firestore, sucursalId, ventaParaConsumo.id, user.uid);
       setDialogoConsumoInternoAbierto(false); toast({ title: "Consumo Interno Registrado" });
       clienteInputRef.current?.focus();
-    } catch (e: any) { toast({ title: "Error", description: e.message, variant: "destructive" }); }
+    } catch (e: any) { toast({ title: "No se pudo registrar el consumo interno", description: e.message, variant: "destructive" }); }
   };
 
   const abrirDialogoPago = (v: Venta) => { 
@@ -1112,9 +1130,9 @@ export function useVentas() {
     setProcesandoCredito(venta.id);
     try {
       await pasarVentaACredito(firestore, sucursalId, venta.id);
-      toast({ title: "Éxito", description: `Venta movida a crédito.` });
+      toast({ title: "Venta pasada a crédito", description: `Venta movida a crédito.` });
       clienteInputRef.current?.focus();
-    } catch (e: any) { toast({ title: "Error", description: e.message, variant: "destructive" }); }
+    } catch (e: any) { toast({ title: "No se pudo pasar a crédito", description: e.message, variant: "destructive" }); }
     finally { setProcesandoCredito(null); setAlertaCreditoMonedasAbierta(false); }
   };
 
@@ -1214,6 +1232,10 @@ export function useVentas() {
         totalVentaActiva,
         opcionesClientes,
         opcionesProductos,
+        ventaActiva,
+        ventasPendientes,
+        ventasACredito,
+        tieneItemsNuevos: carrito.some(item => item.idDetalle === 0),
         puedeOperar: !clienteSeleccionadoId || (carrito.length === 0 && !idVentaActiva)
       },
       actions: {
@@ -1231,6 +1253,7 @@ export function useVentas() {
         ajustarProductoDirecto,
         manejarAnadirItemManual,
         manejarGuardarVenta,
+        manejarCambiarClienteCuenta,
         onProductoEnter
       }
     },

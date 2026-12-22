@@ -109,7 +109,7 @@ export function useCatalogoProductos() {
     const nuevaLista = [...ubicacionesDisponibles, limpia]
     await setDoc(doc(firestore, `sucursales/${sucursalId}/generales/actual`), { ubicacionesProducto: nuevaLista }, { merge: true })
     setUbicacion(limpia)
-    toast({ title: "Ubicación agregada", description: `"${limpia}" se añadió al listado.` })
+    toast({ title: "Ubicación agregada", description: `«${limpia}» ya está en la lista y quedó elegida.` })
   }, [firestore, sucursalId, ubicacionesDisponibles, toast])
 
   const eliminarUbicacion = useCallback(async (ubicacionAEliminar: string) => {
@@ -117,7 +117,7 @@ export function useCatalogoProductos() {
     const nuevaLista = ubicacionesDisponibles.filter(u => u !== ubicacionAEliminar)
     await setDoc(doc(firestore, `sucursales/${sucursalId}/generales/actual`), { ubicacionesProducto: nuevaLista }, { merge: true })
     if (ubicacion === ubicacionAEliminar) setUbicacion('')
-    toast({ title: "Ubicación eliminada", description: `"${ubicacionAEliminar}" fue removida del listado.` })
+    toast({ title: "Ubicación quitada", description: `«${ubicacionAEliminar}» ya no aparece en la lista. Los productos que la tenían la conservan.` })
   }, [firestore, sucursalId, ubicacionesDisponibles, ubicacion, toast])
 
   const filteredProducts = useMemo(() => {
@@ -167,6 +167,7 @@ export function useCatalogoProductos() {
       preparaciones
     }
 
+    let nuevoNumero = 0
     try {
       if (editingProduct) {
         await setDoc(doc(firestore, `sucursales/${sucursalId}/productos`, editingProduct.docId), dataToSave, { merge: true })
@@ -191,6 +192,7 @@ export function useCatalogoProductos() {
           const corrRef = doc(firestore, `sucursales/${sucursalId}/correlativos`, "productos")
           const corrSnap = await transaction.get(corrRef)
           const nuevoId = (corrSnap.data()?.correlativo || 0) + 1
+          nuevoNumero = nuevoId
           transaction.set(doc(firestore, `sucursales/${sucursalId}/productos`, nuevoId.toString()), { ...dataToSave, idProducto: nuevoId })
           transaction.set(corrRef, { correlativo: nuevoId }, { merge: true })
 
@@ -212,11 +214,13 @@ export function useCatalogoProductos() {
           }, transaction)
         })
       }
-      toast({ title: "Éxito", description: "Catálogo actualizado." })
+      toast(editingProduct
+        ? { title: "Cambios guardados", description: `«${nombre}» quedó actualizado en el catálogo.` }
+        : { title: "Producto agregado", description: `«${nombre}» ya está en el catálogo con el #${nuevoNumero}.` })
       resetForm()
       setIsModalOpen(false)
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo guardar el producto", description: error.message || "Revisa tu conexión e inténtalo de nuevo.", variant: "destructive" })
     } finally {
       setLoading(false)
     }
@@ -240,10 +244,10 @@ export function useCatalogoProductos() {
           nombre: productToDelete.nombre
         }
       })
-      toast({ title: "Éxito", description: "Producto eliminado." })
+      toast({ title: "Producto eliminado", description: `«${productToDelete.nombre}» salió del catálogo.` })
       setProductToDelete(null)
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo eliminar el producto", description: error.message || "Revisa tu conexión e inténtalo de nuevo.", variant: "destructive" })
     } finally {
       setLoading(false)
     }

@@ -25,10 +25,8 @@ const ESTADO: Record<string, [string, string]> = {
   Pagada: ['Pagada', 'bg-[#E4F4EA] text-[#1F8A4C]'], 'Pendiente de pago': ['Pendiente de pago', 'bg-[#FDF0D8] text-[#B26A00]'], credito: ['A crédito', 'bg-[#EFE8FA] text-[#6B3FA0]'],
 };
 
-/** Cómo está la venta ahora y todo lo que se le hizo en el período cargado (toca un paso para verlo). */
-export function VentaRelacionada({ id, actual, registros, nombreDe, onAbrir, onVerVenta }: {
-  id: string; actual: RegistroAuditoria; registros: RegistroAuditoria[]; nombreDe: (r: RegistroAuditoria) => string; onAbrir: (r: RegistroAuditoria) => void; onVerVenta: (id: string) => void;
-}) {
+/** La venta tal como está ahora: undefined mientras carga, null si no existe. */
+export function useVentaDoc(id: string) {
   const { firestore } = useFirebase();
   const { sucursalId } = useSucursal();
   const [venta, setVenta] = useState<(Venta & { id: string }) | null | undefined>(undefined);
@@ -41,6 +39,14 @@ export function VentaRelacionada({ id, actual, registros, nombreDe, onAbrir, onV
       .catch(() => vivo && setVenta(null));
     return () => { vivo = false; };
   }, [firestore, sucursalId, id]);
+  return venta;
+}
+
+/** Cómo está la venta ahora y todo lo que se le hizo en el período cargado (toca un paso para verlo). */
+export function VentaRelacionada({ id, actual, registros, nombreDe, onAbrir, onVerVenta }: {
+  id: string; actual: RegistroAuditoria; registros: RegistroAuditoria[]; nombreDe: (r: RegistroAuditoria) => string; onAbrir: (r: RegistroAuditoria) => void; onVerVenta: (id: string) => void;
+}) {
+  const venta = useVentaDoc(id);
 
   const pasos = registros.filter((r) => ventaDe(r) === id).sort((a, b) => toDate(a.fecha).getTime() - toDate(b.fecha).getTime());
   const fila = (k: string, v: string, c?: string) => (

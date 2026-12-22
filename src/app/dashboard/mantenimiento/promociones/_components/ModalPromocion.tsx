@@ -1,5 +1,6 @@
 'use client'
 
+import { SignoQ } from '@/components/ui/signo-q';
 import { Dispatch, FormEvent, SetStateAction, useMemo, useState } from 'react'
 import {
   Dialog,
@@ -226,9 +227,7 @@ export function ModalPromocion({
                     Precio promocional por unidad*
                   </Label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-400 text-xs font-bold pointer-events-none">
-                      Q
-                    </span>
+                    <SignoQ className="w-9 text-[14px]" />
                     <InputNumero
                       step="0.01"
                       min="0"
@@ -241,7 +240,7 @@ export function ModalPromocion({
                       }
                       onClick={(e) => e.currentTarget.select()}
                       placeholder="10.00"
-                      className="rounded-full h-10 pl-8 pr-3 bg-[#1e1e1e] border-[#2e2e2e] text-sm font-bold text-emerald-400 tabular-nums"
+                      className="text-center rounded-full h-10 pl-11 pr-4 bg-[#1e1e1e] border-[#2e2e2e] text-sm font-bold text-emerald-400 tabular-nums"
                     />
                   </div>
                 </div>
@@ -272,9 +271,7 @@ export function ModalPromocion({
                       Precio del paquete*
                     </Label>
                     <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-400 text-xs font-bold pointer-events-none">
-                        Q
-                      </span>
+                      <SignoQ className="w-9 text-[14px]" />
                       <InputNumero
                         step="0.01"
                         min="0"
@@ -287,7 +284,7 @@ export function ModalPromocion({
                         }
                         onClick={(e) => e.currentTarget.select()}
                         placeholder="20.00"
-                        className="rounded-full h-10 pl-8 pr-3 bg-[#1e1e1e] border-[#2e2e2e] text-sm font-bold text-emerald-400 tabular-nums"
+                        className="text-center rounded-full h-10 pl-11 pr-4 bg-[#1e1e1e] border-[#2e2e2e] text-sm font-bold text-emerald-400 tabular-nums"
                       />
                     </div>
                   </div>

@@ -142,11 +142,11 @@ export function useUsuariosMaestro() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!firestore || !currentUser || !nombre || !email || !rol || !selectedSucursalId || (!editingUser && !password)) {
-      toast({ title: "Error", description: "Todos los campos son obligatorios.", variant: "destructive" })
+      toast({ title: "Faltan datos", description: "Todos los campos son obligatorios.", variant: "destructive" })
       return
     }
     if (!editingUser && password.length < 6) {
-      toast({ title: "Error", description: "La contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
+      toast({ title: "Contraseña muy corta", description: "La contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
       return
     }
     setLoading(true)
@@ -199,7 +199,7 @@ export function useUsuariosMaestro() {
 
         if (password.trim()) {
           if (password.length < 6) {
-            toast({ title: "Error", description: "La nueva contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
+            toast({ title: "Contraseña muy corta", description: "La nueva contraseña debe tener al menos 6 caracteres.", variant: "destructive" })
             setLoading(false)
             return
           }
@@ -241,14 +241,14 @@ export function useUsuariosMaestro() {
       }
 
       await batch.commit()
-      toast({ title: "Éxito", description: `Usuario ${editingUser ? 'actualizado' : 'creado'} correctamente.` })
+      toast({ title: "Usuario guardado", description: `Usuario ${editingUser ? 'actualizado' : 'creado'} correctamente.` })
       handleCloseModal()
     } catch (error: any) {
       console.error("Error guardando usuario:", error)
       if (error.code === 'auth/email-already-in-use') {
-        toast({ variant: "destructive", title: "Error", description: "Este correo ya está en uso globalmente." })
+        toast({ variant: "destructive", title: "Correo ya registrado", description: "Este correo ya está en uso globalmente." })
       } else {
-        toast({ title: "Error", description: error.message || "No se pudo guardar el usuario.", variant: "destructive" })
+        toast({ title: "No se pudo guardar el usuario", description: error.message || "No se pudo guardar el usuario.", variant: "destructive" })
       }
     } finally {
       setLoading(false)
@@ -268,10 +268,10 @@ export function useUsuariosMaestro() {
 
     try {
       await batch.commit()
-      toast({ title: "Éxito", description: "Usuario eliminado del sistema." })
+      toast({ title: "Usuario eliminado", description: "Usuario eliminado del sistema." })
     } catch (error: any) {
       console.error("Error eliminando usuario:", error)
-      toast({ title: "Error", description: error.message, variant: "destructive" })
+      toast({ title: "No se pudo eliminar el usuario", description: error.message, variant: "destructive" })
     } finally {
       setLoading(false)
       setUserToDelete(null)

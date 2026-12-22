@@ -5,7 +5,7 @@
 
 @layer base {
   :root, .theme-default {
-    --background: 38 7% 95%; /* Light Cream */
+    --background: 216 27% 96%; /* #F3F5F8 */
     --foreground: 220 10% 15%; /* Dark Gray */
     
     --card: 0 0% 100%; /* Off-White */
@@ -20,7 +20,7 @@
     --secondary: 240 5% 85%; /* Gris un poco más oscuro */
     --secondary-foreground: 240 5% 25%; /* Texto más oscuro para contraste */
     
-    --muted: 38 7% 90%;
+    --muted: 214 30% 95%;
     --muted-foreground: 220 5% 45%;
     
     --accent: 35 85% 65%; /* Soft Amber */
@@ -29,8 +29,8 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     
-    --border: 38 7% 85%;
-    --input: 38 7% 88%;
+    --border: 215 26% 91%;
+    --input: 215 26% 91%;
     --ring: 199 89% 48%;
 
     --chart-1: 220 70% 50%;
@@ -41,7 +41,13 @@
     --radius: 0.5rem;
   }
 
-  .dark {
+  /* Las variables oscuras del escritorio están más abajo (html:not(.light) en pantallas anchas); el teléfono usa movil-oscuro.css. */
+}
+
+@layer base {
+  /* Escritorio oscuro (paleta oficial) salvo que el usuario elija «Claro» (escritorio-claro.css). El teléfono tiene su propio modo. */
+  @media (min-width: 768px) {
+    html:not(.light), html:not(.light) .theme-default {
     --background: 0 0% 7%; /* #121212 (Antigravity IDE Deep Canvas / Base) */
     --foreground: 0 0% 95%; /* #f3f4f6 (Antigravity Text) */
     --card: 0 0% 11.8%; /* #1e1e1e (Antigravity IDE Panel / Main Container) */
@@ -61,6 +67,8 @@
     --border: 0 0% 18%; /* #2e2e2e (Antigravity Border) */
     --input: 0 0% 18%; /* #2e2e2e */
     --ring: 207 100% 42%;
+      }
+    html:not(.light) { color-scheme: dark; }
   }
 }
 
@@ -175,6 +183,8 @@
 @keyframes hoja-sube { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes hoja-baja { from { transform: translateY(var(--hoja-desde, 0px)); } to { transform: translateY(100%); } }
 @keyframes velo-entra { from { opacity: 0; } to { opacity: 1; } }
+/* Línea de tiempo de los mensajes de sistema (escritorio): se vacía mientras el aviso sigue en pantalla. */
+@keyframes aviso-tiempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes velo-sale { from { opacity: 1; } to { opacity: 0; } }
 @media (max-width: 767px) {
   /* Teléfono: cuando el teclado virtual está abierto, la barra inferior no sube encima del teclado. */

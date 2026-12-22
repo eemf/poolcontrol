@@ -130,11 +130,13 @@ export function useRoles() {
           transaction.set(corrRef, { correlativo: nuevoId }, { merge: true });
         });
       }
-      toast({ title: 'Éxito', description: 'Rol guardado correctamente.' });
+      toast(editingRol
+        ? { title: 'Cambios guardados', description: `El rol «${nombre}» quedó actualizado.` }
+        : { title: 'Rol creado', description: `«${nombre}» ya está en la lista. Asígnale permisos en Permisos.` });
       setIsModalOpen(false);
       setEditingRol(null);
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo guardar el rol', description: error.message || 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -146,10 +148,10 @@ export function useRoles() {
     setLoading(true);
     try {
       await deleteDoc(doc(firestore, `sucursales/${sucursalId}/roles`, rolToDelete.docId));
-      toast({ title: 'Éxito', description: 'Rol eliminado.' });
+      toast({ title: 'Rol eliminado', description: `«${rolToDelete.nombre}» salió de la sucursal.` });
       setRolToDelete(null);
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo eliminar el rol', description: error.message || 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' });
     } finally {
       setLoading(false);
     }

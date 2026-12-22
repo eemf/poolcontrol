@@ -13,6 +13,7 @@ import { analizarComando, type ComandoAnalizado } from '@/lib/utils/analizar-com
 import { collection } from 'firebase/firestore';
 import { useSucursal } from '@/hooks/use-sucursal';
 import { useEffect } from 'react';
+import { OpcionesVentaRapida } from './opciones-venta-rapida';
 
 const ATAJOS_MONEDAS = [
     { cmd: '-5', etiqueta: 'Q5' },
@@ -55,7 +56,10 @@ export default function QuickDispatchInput({
     autoFocus = false,
     mostrarAtajos = false,
     tragamonedas = true,
+    opciones = false,
 }: {
+    /** Escritorio oscuro: al enfocar el campo se abre un panel con monedas y productos más usados. */
+    opciones?: boolean;
     claro?: boolean;
     autoFocus?: boolean;
     mostrarAtajos?: boolean;
@@ -69,12 +73,14 @@ export default function QuickDispatchInput({
     const [frecuentes, setFrecuentes] = useState<FrecuenteItem[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
     const { sucursalId, isLoading: isLoadingSucursal } = useSucursal();
+    const conAtajos = mostrarAtajos || opciones;
+    const [panel, setPanel] = useState(false);
 
     useEffect(() => {
-        if (mostrarAtajos && sucursalId) {
+        if (conAtajos && sucursalId) {
             setFrecuentes(leerFrecuentes(sucursalId));
         }
-    }, [mostrarAtajos, sucursalId]);
+    }, [conAtajos, sucursalId]);
 
     useEffect(() => {
         if (user) {
@@ -244,7 +250,7 @@ export default function QuickDispatchInput({
 
     // Atajos de productos más usados (historial de esta sucursal + respaldo con productos con stock)
     const atajosProductos = useMemo(() => {
-        if (!mostrarAtajos) return [];
+        if (!conAtajos) return [];
         const lista: { cmd: string; etiqueta: string; frecuente?: boolean }[] = [];
         const vistos = new Set<string>(ATAJOS_MONEDAS.map((m) => m.cmd.toLowerCase()));
 
@@ -270,7 +276,7 @@ export default function QuickDispatchInput({
             }
         }
         return lista;
-    }, [mostrarAtajos, frecuentes, productosFisicos]);
+    }, [conAtajos, frecuentes, productosFisicos]);
 
     // Tocar la misma sugerencia otra vez suma: -5 → -10 → -15; casino → 2*casino → 3*casino.
     const elegirAtajo = (cmd: string) => {
@@ -292,16 +298,20 @@ export default function QuickDispatchInput({
     const campo = (
         <div className={cn(
             "relative w-full items-center flex rounded-full text-sm",
-            claro
+            opciones
+                ? "h-10 w-[320px] border border-[#2e2e2e] bg-[#252526] text-slate-100 focus-within:border-sky-500"
+                : claro
                 ? "h-12 border-[1.5px] border-[#0B7C77] bg-white text-[#14284B] shadow-[0_0_0_4px_rgba(11,124,119,0.12)]"
                 : "max-w-sm h-9 border border-input bg-background ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
         )}>
-            <Zap className={cn("absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 pointer-events-none", claro ? "left-4 h-[18px] w-[18px] text-[#0B7C77]" : "text-muted-foreground")} />
+            <Zap className={cn("absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 pointer-events-none", claro ? "left-4 h-[18px] w-[18px] text-[#0B7C77]" : opciones ? "left-3.5 text-amber-400" : "text-muted-foreground")} />
             <Input
                 ref={inputRef}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
+                onFocus={() => opciones && setPanel(true)}
                 onKeyDown={(e) => {
+                    if (e.key === 'Escape' && opciones) { setPanel(false); inputRef.current?.blur(); }
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         handleDispatch();
@@ -313,20 +323,22 @@ export default function QuickDispatchInput({
                 autoCorrect="off"
                 className={cn(
                     "pl-9 pr-24 h-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
+                    opciones && "pl-10 text-[13.5px] text-slate-100 placeholder:text-slate-400",
                     claro && "pl-11 pr-[8.5rem] text-[16px] font-semibold text-[#14284B] caret-[#0B7C77] placeholder:text-[#8A97AB] placeholder:font-medium"
                 )}
                 disabled={loading || isLoading}
             />
             {inputValue && !loading && (
                 <button type="button" aria-label="Borrar texto" onClick={() => { setInputValue(''); inputRef.current?.focus(); }}
-                    className={cn("absolute top-1/2 -translate-y-1/2 h-[18px] w-[18px] rounded-full bg-[#9AA8BD] text-white flex items-center justify-center", claro ? "right-[6.75rem] h-6 w-6" : "right-[4.5rem]")}>
-                    <X className={claro ? "h-3.5 w-3.5" : "h-3 w-3"} strokeWidth={3} />
+                    className={cn("absolute top-1/2 -translate-y-1/2 h-[18px] w-[18px] rounded-full bg-[#9AA8BD] text-white flex items-center justify-center", claro ? "right-[6.75rem] h-6 w-6" : opciones ? "right-[5.25rem] h-7 w-7 bg-transparent text-slate-400 hover:bg-[#313131] hover:text-slate-100" : "right-[4.5rem]")}
+                    onMouseDown={(e) => opciones && e.preventDefault()}>
+                    <X className={claro ? "h-3.5 w-3.5" : opciones ? "h-4 w-4" : "h-3 w-3"} strokeWidth={claro ? 3 : opciones ? 2.2 : 3} />
                 </button>
             )}
             <Button
                 type="submit"
                 size="sm"
-                className={cn("absolute right-1 top-1/2 -translate-y-1/2 h-7", claro && "right-1.5 h-9 px-5 rounded-full bg-[#0B7C77] hover:bg-[#096964] text-white text-[14px] font-bold")}
+                className={cn("absolute right-1 top-1/2 -translate-y-1/2 h-7", claro && "right-1.5 h-9 px-5 rounded-full bg-[#0B7C77] hover:bg-[#096964] text-white text-[14px] font-bold", opciones && "right-1 h-8 px-4 rounded-full bg-sky-600 hover:bg-sky-500 text-white text-[13px] font-bold")}
                 onClick={handleDispatch}
                 disabled={loading || isLoading || !inputValue}
             >
@@ -334,6 +346,19 @@ export default function QuickDispatchInput({
             </Button>
         </div>
     );
+
+    if (opciones) {
+        // El panel se cierra al salir del campo y de sus opciones.
+        return (
+            <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPanel(false); }}>
+                {campo}
+                {panel && !loading && (
+                    <OpcionesVentaRapida monedas={tragamonedas ? ATAJOS_MONEDAS : []} productos={atajosProductos} valor={inputValue}
+                        onElegir={(cmd) => { elegirAtajo(cmd); inputRef.current?.focus(); }} />
+                )}
+            </div>
+        );
+    }
 
     if (!mostrarAtajos) return campo;
 

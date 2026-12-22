@@ -76,7 +76,7 @@ export default function CuentasPage() {
     e.preventDefault();
     if (!firestore || !sucursalId) return;
     if (!formState.nombre || formState.saldo === '') {
-        toast({ title: "Error", description: "El nombre y el saldo son obligatorios.", variant: "destructive" });
+        toast({ title: "Faltan datos", description: "El nombre y el saldo son obligatorios.", variant: "destructive" });
         return;
     }
     setLoading(true);
@@ -87,10 +87,10 @@ export default function CuentasPage() {
             { ...formState, saldo: Number(formState.saldo) }, 
             editingCuenta?.id
         );
-        toast({ title: "Éxito", description: `Cuenta ${editingCuenta ? 'actualizada' : 'creada'} correctamente.` });
+        toast({ title: "Cuenta guardada", description: `Cuenta ${editingCuenta ? 'actualizada' : 'creada'} correctamente.` });
         setIsModalOpen(false);
     } catch (error: any) {
-        toast({ title: "Error", description: error.message || "No se pudo guardar la cuenta.", variant: "destructive" });
+        toast({ title: "No se pudo guardar la cuenta", description: error.message || "No se pudo guardar la cuenta.", variant: "destructive" });
     } finally {
         setLoading(false);
     }
@@ -101,10 +101,10 @@ export default function CuentasPage() {
     setLoading(true);
     try {
         await eliminarCuenta(firestore, sucursalId, cuentaToDelete.id);
-        toast({ title: "Éxito", description: "La cuenta ha sido eliminada." });
+        toast({ title: "Cuenta eliminada", description: "La cuenta ha sido eliminada." });
         setCuentaToDelete(null);
     } catch(error: any) {
-        toast({ title: "Error", description: error.message || "No se pudo eliminar la cuenta.", variant: "destructive" });
+        toast({ title: "No se pudo eliminar la cuenta", description: error.message || "No se pudo eliminar la cuenta.", variant: "destructive" });
     } finally {
         setLoading(false);
     }

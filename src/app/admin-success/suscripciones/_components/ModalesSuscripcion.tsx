@@ -1,44 +1,18 @@
 'use client';
 
-import {
-    ArrowRight,
-    CalendarClock,
-    HandCoins,
-    History,
-    Loader2,
-    Save,
-} from 'lucide-react';
-import { format, addMonths } from 'date-fns';
+import type { ReactNode } from 'react';
+import { addMonths, format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { ArrowRight, CalendarClock, HandCoins, History, Loader2, type LucideIcon } from 'lucide-react';
 import type { PagoSuscripcion, Sucursal, Suscripcion } from '@/lib/tipos';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { InputNumero } from '@/components/ui/input-numero';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { ModalConfirmacion } from '@/components/comunes';
+import { cn } from '@/lib/utils';
 import { ESTADOS, METODOS, PLANES } from '../_hooks/use-suscripciones-admin';
 
 interface ModalesSuscripcionProps {
     loading: boolean;
-    // Pago
     sucursalParaPago: Sucursal | null;
     onClosePago: () => void;
     pagoMeses: number;
@@ -48,12 +22,10 @@ interface ModalesSuscripcionProps {
     pagoMetodo: string;
     setPagoMetodo: (v: string) => void;
     onRegistrarPago: (e: React.FormEvent) => void;
-    // Historial
     sucursalParaHistorial: Sucursal | null;
     onCloseHistorial: () => void;
     historialPagos: PagoSuscripcion[] | null;
     isLoadingHistorial: boolean;
-    // Editar
     editingSucursal: Sucursal | null;
     onCloseEdit: () => void;
     plan: Suscripcion['plan'];
@@ -66,443 +38,152 @@ interface ModalesSuscripcionProps {
     setVencimientoStr: (v: string) => void;
     onExtendOneMonth: () => void;
     onUpdate: (e: React.FormEvent) => void;
-    // Suspensión
     sucursalToSuspend: { s: Sucursal; m: 'administrativo' | 'tecnico' } | null;
     onCloseSuspend: () => void;
     onToggleSuspension: () => void;
 }
 
-export function ModalesSuscripcion({
-    loading,
-    sucursalParaPago,
-    onClosePago,
-    pagoMeses,
-    setPagoMeses,
-    pagoMonto,
-    setPagoMonto,
-    pagoMetodo,
-    setPagoMetodo,
-    onRegistrarPago,
-    sucursalParaHistorial,
-    onCloseHistorial,
-    historialPagos,
-    isLoadingHistorial,
-    editingSucursal,
-    onCloseEdit,
-    plan,
-    setPlan,
-    estado,
-    setEstado,
-    monto,
-    setMonto,
-    vencimientoStr,
-    setVencimientoStr,
-    onExtendOneMonth,
-    onUpdate,
-    sucursalToSuspend,
-    onCloseSuspend,
-    onToggleSuspension,
-}: ModalesSuscripcionProps) {
-    const isActiveToSuspend = sucursalToSuspend?.s.suscripcion?.estado === 'activo';
+const ESTADO_TEXTO = { activo: 'Activa', vencido: 'Vencida', suspendido: 'Suspendida' } as const;
+const fecha = (d: Date) => format(d, "d 'de' MMMM yyyy", { locale: es });
+const ETIQUETA = 'pl-1 text-[12.5px] font-medium text-slate-300';
+const CAMPO = 'mt-1.5 w-full h-10 rounded-full bg-[#252526] border border-[#2e2e2e] px-4 text-[14px] text-slate-100 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/30';
 
+/** Ventana con el mismo estilo de los modales de sucursal y usuario: icono junto al título, contenido y pie con línea. */
+function Ventana({ abierta, onCerrar, bloqueada, ancho = 'sm:max-w-[540px]', icono: I, titulo, sub, pie, children, onSubmit }: {
+    abierta: boolean; onCerrar: () => void; bloqueada?: boolean; ancho?: string; icono: LucideIcon; titulo: string; sub?: string;
+    pie: ReactNode; children: ReactNode; onSubmit?: (e: React.FormEvent) => void;
+}) {
+    const Cuerpo = onSubmit ? 'form' : 'div';
+    return (
+        <Dialog open={abierta} onOpenChange={(o) => !o && !bloqueada && onCerrar()}>
+            <DialogContent className={cn(ancho, 'p-0 sm:p-0 gap-0 outline-none focus:outline-none focus-visible:outline-none overflow-hidden bg-[#1e1e1e] border-[#2e2e2e] rounded-3xl text-slate-100 font-body')}>
+                <Cuerpo onSubmit={onSubmit} className="flex flex-col max-h-[85vh]">
+                    <header className="flex items-center gap-3 px-6 pt-6 pr-14">
+                        <span className="h-11 w-11 shrink-0 rounded-full bg-sky-500/10 border border-sky-500/20 grid place-items-center text-sky-400"><I className="h-5 w-5" /></span>
+                        <div className="min-w-0">
+                            <DialogTitle className="text-[18px] leading-tight font-bold text-slate-50 truncate">{titulo}</DialogTitle>
+                            <DialogDescription className="mt-0.5 text-[12.5px] text-slate-400 truncate">{sub}</DialogDescription>
+                        </div>
+                    </header>
+                    <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">{children}</div>
+                    <footer className="flex items-center gap-3 border-t border-[#2e2e2e] px-6 py-4">{pie}</footer>
+                </Cuerpo>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/** Fila de píldoras para elegir una opción (meses, método, plan, estado). */
+function Pildoras<T extends string | number>({ etiqueta, opciones, valor, onChange }: { etiqueta: string; opciones: { valor: T; texto: string }[]; valor: T; onChange: (v: T) => void }) {
+    return (
+        <div>
+            <p className={ETIQUETA}>{etiqueta}</p>
+            <div role="radiogroup" aria-label={etiqueta} className="mt-1.5 flex flex-wrap gap-2">
+                {opciones.map((o) => (
+                    <button key={String(o.valor)} type="button" role="radio" aria-checked={o.valor === valor} onClick={() => onChange(o.valor)}
+                        className={cn('h-9 px-4 rounded-full border text-[13.5px] font-semibold transition-colors', o.valor === valor ? 'bg-sky-600 border-sky-600 text-white' : 'bg-[#252526] border-[#2e2e2e] text-slate-300 hover:bg-[#313131]')}>
+                        {o.texto}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function Botones({ onCancelar, loading, texto, disabled, cancelar = 'Cancelar' }: { onCancelar: () => void; loading?: boolean; texto?: string; disabled?: boolean; cancelar?: string }) {
     return (
         <>
-            {/* Modal de Registro de Pago */}
-            <Dialog open={!!sucursalParaPago} onOpenChange={(open) => !open && onClosePago()}>
-                <DialogContent className="sm:max-w-md rounded-2xl bg-[#1e1e1e] border border-[#2e2e2e] p-6 text-slate-100">
-                    <form onSubmit={onRegistrarPago} className="space-y-5">
-                        <DialogHeader className="space-y-2 text-left">
-                            <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-                                    <HandCoins className="h-5 w-5" />
-                                </div>
-                                <div>
-                                    <DialogTitle className="font-headline text-lg text-slate-100">
-                                        Registrar pago
-                                    </DialogTitle>
-                                    <DialogDescription className="text-xs text-slate-400">
-                                        Extender vigencia para{' '}
-                                        <span className="font-semibold text-slate-200">
-                                            {sucursalParaPago?.nombre}
-                                        </span>
-                                        .
-                                    </DialogDescription>
-                                </div>
-                            </div>
-                        </DialogHeader>
-
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-slate-300 ml-1">
-                                        Meses a pagar
-                                    </Label>
-                                    <Select
-                                        value={String(pagoMeses)}
-                                        onValueChange={(v) => {
-                                            const m = Number(v);
-                                            setPagoMeses(m);
-                                            setPagoMonto(
-                                                (sucursalParaPago?.suscripcion?.montoAcordado || 0) * m
-                                            );
-                                        }}
-                                    >
-                                        <SelectTrigger className="rounded-full h-9 bg-[#252526] border-[#2e2e2e] text-slate-100">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent className="bg-[#252526] border-[#2e2e2e] text-slate-100">
-                                            {[1, 2, 3, 6, 12].map((m) => (
-                                                <SelectItem key={m} value={String(m)}>
-                                                    {m} {m === 1 ? 'Mes' : 'Meses'}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-slate-300 ml-1">
-                                        Método
-                                    </Label>
-                                    <Select value={pagoMetodo} onValueChange={setPagoMetodo}>
-                                        <SelectTrigger className="rounded-full h-9 bg-[#252526] border-[#2e2e2e] text-slate-100">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent className="bg-[#252526] border-[#2e2e2e] text-slate-100">
-                                            {METODOS.map((m) => (
-                                                <SelectItem key={m} value={m}>
-                                                    {m}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-slate-300 ml-1">
-                                    Monto a recibir (Q)
-                                </Label>
-                                <InputNumero
-                                    value={pagoMonto}
-                                    onChange={(e) =>
-                                        setPagoMonto(e.target.value === '' ? '' : Number(e.target.value))
-                                    }
-                                    className="rounded-full h-11 font-bold text-xl text-emerald-400 bg-[#252526] border-[#2e2e2e] text-center"
-                                />
-                            </div>
-
-                            <div className="bg-[#252526] border border-[#2e2e2e] p-3.5 rounded-2xl flex items-center justify-between">
-                                <div className="space-y-0.5">
-                                    <p className="text-xs font-medium text-slate-400">Vencimiento nuevo</p>
-                                    <p className="text-sm font-bold text-slate-100">
-                                        {sucursalParaPago?.suscripcion?.fechaVencimiento
-                                            ? format(
-                                                  addMonths(
-                                                      sucursalParaPago.suscripcion.fechaVencimiento.toDate() >
-                                                          new Date()
-                                                          ? sucursalParaPago.suscripcion.fechaVencimiento.toDate()
-                                                          : new Date(),
-                                                      pagoMeses
-                                                  ),
-                                                  'dd MMM, yyyy',
-                                                  { locale: es }
-                                              )
-                                            : format(addMonths(new Date(), pagoMeses), 'dd MMM, yyyy', {
-                                                  locale: es,
-                                              })}
-                                    </p>
-                                </div>
-                                <div className="h-8 w-8 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
-                                    <ArrowRight className="h-4 w-4" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <DialogFooter className="flex flex-row items-center justify-between gap-3 pt-1">
-                            <DialogClose asChild>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="rounded-full h-9 px-5 bg-[#252526] border-[#2e2e2e] hover:bg-[#313131] text-slate-200 font-semibold"
-                                >
-                                    Cancelar
-                                </Button>
-                            </DialogClose>
-                            <Button
-                                type="submit"
-                                disabled={loading}
-                                className="rounded-full h-9 px-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
-                            >
-                                {loading ? (
-                                    <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                                ) : (
-                                    <Save className="mr-2 h-4 w-4" />
-                                )}
-                                Confirmar y extender
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
-            {/* Modal de Historial de Pagos */}
-            <Dialog
-                open={!!sucursalParaHistorial}
-                onOpenChange={(open) => !open && onCloseHistorial()}
-            >
-                <DialogContent className="sm:max-w-2xl rounded-2xl bg-[#1e1e1e] border border-[#2e2e2e] p-6 text-slate-100">
-                    <DialogHeader className="space-y-2 text-left">
-                        <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
-                                <History className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <DialogTitle className="font-headline text-lg text-slate-100">
-                                    Historial de pagos
-                                </DialogTitle>
-                                <DialogDescription className="text-xs text-slate-400">
-                                    Registro histórico para{' '}
-                                    <span className="font-semibold text-slate-200">
-                                        {sucursalParaHistorial?.nombre}
-                                    </span>
-                                    .
-                                </DialogDescription>
-                            </div>
-                        </div>
-                    </DialogHeader>
-
-                    <ScrollArea className="max-h-[55vh] pr-2">
-                        {isLoadingHistorial ? (
-                            <div className="flex justify-center py-12">
-                                <Loader2 className="animate-spin h-7 w-7 text-sky-400" />
-                            </div>
-                        ) : !historialPagos || historialPagos.length === 0 ? (
-                            <div className="py-12 rounded-2xl bg-[#252526] border border-[#2e2e2e] text-center text-sm text-slate-400">
-                                No hay pagos registrados para esta sucursal.
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                {historialPagos.map((pago) => (
-                                    <div
-                                        key={pago.id}
-                                        className="rounded-2xl bg-[#252526] border border-[#2e2e2e] p-4 space-y-3"
-                                    >
-                                        <div className="flex items-center justify-between gap-4">
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div className="h-10 w-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-                                                    <HandCoins className="h-5 w-5" />
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <p className="font-bold text-base text-slate-100 tabular-nums">
-                                                        Q{pago.monto.toFixed(2)}
-                                                    </p>
-                                                    <p className="text-xs text-slate-400">
-                                                        {format(pago.fecha.toDate(), 'dd MMM, yyyy - hh:mm a', {
-                                                            locale: es,
-                                                        })}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="text-right shrink-0 space-y-1">
-                                                <Badge
-                                                    variant="outline"
-                                                    className="rounded-full bg-[#1e1e1e] border-[#2e2e2e] text-slate-200 text-[0.6875rem] font-semibold px-2.5 py-0.5"
-                                                >
-                                                    {pago.metodo}
-                                                </Badge>
-                                                <p className="text-xs font-medium text-slate-400">
-                                                    {pago.meses} {pago.meses === 1 ? 'Mes' : 'Meses'}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <div className="bg-[#1e1e1e] border border-[#2e2e2e] rounded-xl px-3.5 py-2 flex items-center justify-between text-xs text-slate-400">
-                                            <span>
-                                                De: {format(pago.vencimientoPrevio.toDate(), 'dd/MM/yyyy')}
-                                            </span>
-                                            <ArrowRight className="h-3.5 w-3.5 text-sky-400" />
-                                            <span className="font-semibold text-slate-200">
-                                                A: {format(pago.vencimientoNuevo.toDate(), 'dd/MM/yyyy')}
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </ScrollArea>
-
-                    <DialogFooter className="flex flex-row justify-end pt-2">
-                        <DialogClose asChild>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="rounded-full h-9 px-6 bg-[#252526] border-[#2e2e2e] hover:bg-[#313131] text-slate-200 font-semibold"
-                            >
-                                Cerrar
-                            </Button>
-                        </DialogClose>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* Modal de Configuración Completa */}
-            <Dialog open={!!editingSucursal} onOpenChange={(open) => !open && onCloseEdit()}>
-                <DialogContent className="sm:max-w-md rounded-2xl bg-[#1e1e1e] border border-[#2e2e2e] p-6 text-slate-100">
-                    <form onSubmit={onUpdate} className="space-y-5">
-                        <DialogHeader className="space-y-2 text-left">
-                            <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
-                                    <CalendarClock className="h-5 w-5" />
-                                </div>
-                                <div>
-                                    <DialogTitle className="font-headline text-lg text-slate-100">
-                                        Configurar suscripción
-                                    </DialogTitle>
-                                    <DialogDescription className="text-xs text-slate-400">
-                                        Ajusta los términos de servicio para{' '}
-                                        <span className="font-semibold text-slate-200">
-                                            {editingSucursal?.nombre}
-                                        </span>
-                                        .
-                                    </DialogDescription>
-                                </div>
-                            </div>
-                        </DialogHeader>
-
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-slate-300 ml-1">
-                                        Plan
-                                    </Label>
-                                    <Select
-                                        value={plan}
-                                        onValueChange={(v) => setPlan(v as Suscripcion['plan'])}
-                                    >
-                                        <SelectTrigger className="rounded-full h-9 bg-[#252526] border-[#2e2e2e] text-slate-100">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent className="bg-[#252526] border-[#2e2e2e] text-slate-100">
-                                            {PLANES.map((p) => (
-                                                <SelectItem key={p} value={p}>
-                                                    {p}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-slate-300 ml-1">
-                                        Estado
-                                    </Label>
-                                    <Select
-                                        value={estado}
-                                        onValueChange={(v) => setEstado(v as Suscripcion['estado'])}
-                                    >
-                                        <SelectTrigger className="rounded-full h-9 bg-[#252526] border-[#2e2e2e] text-slate-100 capitalize">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent className="bg-[#252526] border-[#2e2e2e] text-slate-100">
-                                            {ESTADOS.map((e) => (
-                                                <SelectItem key={e} value={e} className="capitalize">
-                                                    {e}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-slate-300 ml-1">
-                                    Monto mensual (Q)
-                                </Label>
-                                <InputNumero
-                                    value={monto}
-                                    onChange={(e) =>
-                                        setMonto(e.target.value === '' ? '' : Number(e.target.value))
-                                    }
-                                    className="rounded-full h-9 bg-[#252526] border-[#2e2e2e] text-sky-400 font-bold"
-                                />
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-slate-300 ml-1">
-                                    Fecha de vencimiento
-                                </Label>
-                                <div className="flex gap-2">
-                                    <Input
-                                        type="date"
-                                        value={vencimientoStr}
-                                        onChange={(e) => setVencimientoStr(e.target.value)}
-                                        className="rounded-full h-9 flex-1 bg-[#252526] border-[#2e2e2e] text-slate-100"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={onExtendOneMonth}
-                                        className="rounded-full h-9 shrink-0 px-4 bg-[#252526] border-[#2e2e2e] hover:bg-[#313131] text-slate-200 font-semibold"
-                                    >
-                                        +1 Mes
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <DialogFooter className="flex flex-row items-center justify-between gap-3 pt-1">
-                            <DialogClose asChild>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="rounded-full h-9 px-5 bg-[#252526] border-[#2e2e2e] hover:bg-[#313131] text-slate-200 font-semibold"
-                                >
-                                    Cancelar
-                                </Button>
-                            </DialogClose>
-                            <Button
-                                type="submit"
-                                disabled={loading}
-                                className="rounded-full h-9 px-5 bg-sky-600 hover:bg-sky-500 text-white font-semibold"
-                            >
-                                {loading ? (
-                                    <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                                ) : (
-                                    <Save className="mr-2 h-4 w-4" />
-                                )}
-                                Guardar cambios
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
-            {/* Confirmación de Suspensión / Reactivación */}
-            <ModalConfirmacion
-                open={!!sucursalToSuspend}
-                onOpenChange={(open) => !open && onCloseSuspend()}
-                tipo={isActiveToSuspend ? 'destructivo' : 'exito'}
-                titulo={
-                    isActiveToSuspend
-                        ? sucursalToSuspend?.m === 'administrativo'
-                            ? '¿Suspensión administrativa?'
-                            : '¿Simular error de servidor?'
-                        : '¿Reactivar acceso?'
-                }
-                subtitulo={
-                    isActiveToSuspend
-                        ? sucursalToSuspend?.m === 'administrativo'
-                            ? `Estás a punto de desconectar a ${sucursalToSuspend?.s.nombre}. Verán un mensaje de suscripción vencida.`
-                            : `Estás a punto de simular una falla de conexión en ${sucursalToSuspend?.s.nombre}. El personal creerá que hay un error técnico.`
-                        : `Se restablecerá el acceso para ${sucursalToSuspend?.s.nombre} inmediatamente.`
-                }
-                textoCancelar="Cancelar"
-                textoConfirmar={isActiveToSuspend ? 'Sí, desconectar' : 'Sí, reactivar'}
-                procesando={loading}
-                onConfirmar={onToggleSuspension}
-            />
+            <button type="button" onClick={onCancelar} disabled={loading} className="ml-auto h-9 px-4 rounded-full text-[13px] font-semibold text-slate-300 hover:bg-[#252526] disabled:opacity-50">{cancelar}</button>
+            {texto && (
+                <button type="submit" disabled={disabled || loading} className="h-9 px-5 whitespace-nowrap rounded-full inline-flex items-center gap-2 bg-sky-600 hover:bg-[#0078D4] disabled:opacity-50 text-white text-[13px] font-semibold">
+                    {loading && <Loader2 className="h-4 w-4 animate-spin" />}{texto}
+                </button>
+            )}
         </>
     );
 }
 
+export function ModalesSuscripcion(p: ModalesSuscripcionProps) {
+    const pago = p.sucursalParaPago;
+    const mensual = pago?.suscripcion?.montoAcordado || 0;
+    const vencPago = pago?.suscripcion?.fechaVencimiento?.toDate();
+    const nuevoVenc = addMonths(vencPago && vencPago > new Date() ? vencPago : new Date(), p.pagoMeses);
+    const susp = p.sucursalToSuspend;
+    const desconectar = susp?.s.suscripcion?.estado === 'activo';
+
+    return (
+        <>
+            <Ventana abierta={!!pago} onCerrar={p.onClosePago} bloqueada={p.loading} icono={HandCoins} titulo="Registrar pago" sub={pago?.nombre} onSubmit={p.onRegistrarPago}
+                pie={<><p className="text-[13px] text-slate-400 whitespace-nowrap">Vence el <span className="font-semibold text-slate-200">{fecha(nuevoVenc)}</span></p>
+                    <Botones onCancelar={p.onClosePago} loading={p.loading} texto="Registrar pago" disabled={p.pagoMonto === ''} /></>}>
+                <Pildoras etiqueta="Meses" opciones={[1, 2, 3, 6, 12].map((m) => ({ valor: m, texto: m === 1 ? '1 mes' : `${m} meses` }))} valor={p.pagoMeses}
+                    onChange={(m) => { p.setPagoMeses(m); p.setPagoMonto(mensual * m); }} />
+                <label className="block">
+                    <span className={ETIQUETA}>Monto recibido</span>
+                    <InputNumero value={p.pagoMonto} onChange={(e) => p.setPagoMonto(e.target.value === '' ? '' : Number(e.target.value))}
+                        className="mt-1.5 rounded-full h-12 bg-[#252526] border-[#2e2e2e] text-[20px] font-bold text-slate-50 text-center" />
+                    <span className="mt-1 pl-1 block text-[12px] text-slate-400">Mensualidad acordada: Q{mensual.toFixed(2)}</span>
+                </label>
+                <Pildoras etiqueta="Método" opciones={METODOS.map((m) => ({ valor: m as string, texto: m }))} valor={p.pagoMetodo} onChange={p.setPagoMetodo} />
+            </Ventana>
+
+            <Ventana abierta={!!p.sucursalParaHistorial} onCerrar={p.onCloseHistorial} ancho="sm:max-w-[560px]" icono={History} titulo="Historial de pagos" sub={p.sucursalParaHistorial?.nombre}
+                pie={<Botones onCancelar={p.onCloseHistorial} cancelar="Cerrar" />}>
+                {p.isLoadingHistorial ? (
+                    <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-sky-400" /></div>
+                ) : !p.historialPagos?.length ? (
+                    <p className="py-10 text-center text-[14px] text-slate-400">Todavía no hay pagos registrados.</p>
+                ) : (
+                    <ul className="-my-2 divide-y divide-[#2e2e2e]">
+                        {p.historialPagos.map((h) => (
+                            <li key={h.id} className="flex items-center gap-4 py-3">
+                                <span className="flex-1 min-w-0">
+                                    <span className="block text-[14.5px] font-semibold text-slate-100">{format(h.fecha.toDate(), "d MMM yyyy, h:mm a", { locale: es })}</span>
+                                    <span className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-slate-400">
+                                        {h.metodo}, {h.meses} {h.meses === 1 ? 'mes' : 'meses'}, vencimiento {format(h.vencimientoPrevio.toDate(), 'dd/MM/yy')}
+                                        <ArrowRight className="h-3 w-3" />{format(h.vencimientoNuevo.toDate(), 'dd/MM/yy')}
+                                    </span>
+                                </span>
+                                <span className="text-[16px] font-bold tabular-nums text-slate-50">Q{h.monto.toFixed(2)}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </Ventana>
+
+            <Ventana abierta={!!p.editingSucursal} onCerrar={p.onCloseEdit} bloqueada={p.loading} icono={CalendarClock} titulo="Editar suscripción" sub={p.editingSucursal?.nombre} onSubmit={p.onUpdate}
+                pie={<Botones onCancelar={p.onCloseEdit} loading={p.loading} texto="Guardar cambios" disabled={!p.vencimientoStr} />}>
+                <Pildoras etiqueta="Plan" opciones={PLANES.map((x) => ({ valor: x as string, texto: x }))} valor={p.plan} onChange={(v) => p.setPlan(v as Suscripcion['plan'])} />
+                <Pildoras etiqueta="Estado" opciones={ESTADOS.map((x) => ({ valor: x as string, texto: ESTADO_TEXTO[x] }))} valor={p.estado} onChange={(v) => p.setEstado(v as Suscripcion['estado'])} />
+                <label className="block">
+                    <span className={ETIQUETA}>Monto mensual</span>
+                    <InputNumero value={p.monto} onChange={(e) => p.setMonto(e.target.value === '' ? '' : Number(e.target.value))}
+                        className="mt-1.5 rounded-full h-10 bg-[#252526] border-[#2e2e2e] text-[15px] font-semibold text-slate-100" />
+                </label>
+                <div>
+                    <span className={ETIQUETA}>Vence</span>
+                    <div className="flex gap-2">
+                        <input type="date" value={p.vencimientoStr} onChange={(e) => p.setVencimientoStr(e.target.value)} aria-label="Fecha de vencimiento" className={cn(CAMPO, 'flex-1')} />
+                        <button type="button" onClick={p.onExtendOneMonth} disabled={!p.vencimientoStr} className="mt-1.5 h-10 px-4 shrink-0 rounded-full bg-[#252526] border border-[#2e2e2e] hover:bg-[#313131] text-[13px] font-semibold text-sky-400 disabled:opacity-50">+1 mes</button>
+                    </div>
+                </div>
+            </Ventana>
+
+            <ModalConfirmacion
+                open={!!susp}
+                onOpenChange={(o) => !o && p.onCloseSuspend()}
+                tipo={desconectar ? 'destructivo' : 'exito'}
+                titulo={desconectar ? (susp?.m === 'administrativo' ? '¿Suspensión administrativa?' : '¿Simular falla técnica?') : '¿Reactivar acceso?'}
+                subtitulo={desconectar
+                    ? susp?.m === 'administrativo'
+                        ? `${susp?.s.nombre} quedará desconectada y verá un aviso de suscripción vencida.`
+                        : `${susp?.s.nombre} verá una falla de conexión; el personal creerá que es un error técnico.`
+                    : `${susp?.s.nombre || ''} recupera el acceso de inmediato.`}
+                textoCancelar="Cancelar"
+                textoConfirmar={desconectar ? 'Sí, desconectar' : 'Sí, reactivar'}
+                procesando={p.loading}
+                onConfirmar={p.onToggleSuspension}
+            />
+        </>
+    );
+}

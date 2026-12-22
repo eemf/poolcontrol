@@ -14,7 +14,7 @@ import { RaizMaestro, BarraTitulo, Segmento, FilaAccion } from '../../_component
 import { estadoSucursal } from '../../_components/movil/inicio-maestro-movil';
 import { HojaPagoMovil, HojaHistorialMovil, HojaEditarSuscripcionMovil } from './hojas-suscripcion-movil';
 import { isSuscripcionActiva, type useSuscripcionesAdmin } from '../_hooks/use-suscripciones-admin';
-import { GRUPO } from '@/components/movil/campos';
+import { LISTA } from '@/components/movil/campos';
 
 type H = ReturnType<typeof useSuscripcionesAdmin>;
 
@@ -34,13 +34,19 @@ function estado(s: Sucursal) {
 
 /** Suscripciones del panel maestro en el teléfono: lista con el estado y hoja de acciones (pago, historial, editar, suspender). */
 export function SuscripcionesMovil({ h }: { h: H }) {
-  const [sel, setSel] = useState<Sucursal | null>(null);
+  // Se guarda el id (no la sucursal) para que la hoja muestre los datos al día después de pagar o editar.
+  const [selId, setSelId] = useState<string | null>(null);
   const lista = h.filteredSucursales;
+  const sel = lista.find((x) => x.id === selId) ?? null;
+  const setSel = (s: Sucursal | null) => setSelId(s?.id ?? null);
+  // Mientras una hoja hija (pago, historial, editar, suspender) está abierta, la de acciones se oculta sin perder la
+  // sucursal elegida; al cerrar la hija vuelve a aparecer.
+  const hija = !!(h.sucursalParaPago || h.sucursalParaHistorial || h.editingSucursal || h.sucursalToSuspend);
   const filtrando = !!h.searchTerm || h.filtroEstado !== 'todas';
   const sub = sel?.suscripcion;
   const suspAdmin = sub?.estado === 'suspendido' && sub.motivoSuspension === 'administrativo';
   const suspTec = sub?.estado === 'suspendido' && sub.motivoSuspension === 'tecnico';
-  const hacer = (fn: () => void) => { setSel(null); fn(); };
+  const hacer = (fn: () => void) => fn();
 
   const susp = h.sucursalToSuspend;
   const desconectar = susp?.s.suscripcion?.estado === 'activo';
@@ -77,10 +83,10 @@ export function SuscripcionesMovil({ h }: { h: H }) {
           })}
       </div>
 
-      <HojaMovil open={!!sel} onOpenChange={(o) => !o && setSel(null)} titulo={sel?.nombre || ''}
+      <HojaMovil open={!!sel && !hija} onOpenChange={(o) => !o && !hija && setSel(null)} titulo={sel?.nombre || ''}
         sub={sub ? `${sub.plan} · vence ${fechaCorta(sub.fechaVencimiento?.toDate())}` : 'Sin suscripción'}
         accion={{ texto: 'Registrar pago', onClick: () => sel && hacer(() => h.handleOpenPago(sel)) }}>
-        <div className={cn('shrink-0', GRUPO)}>
+        <div className={cn('shrink-0', LISTA)}>
           <FilaAccion icono={History} texto="Historial de pagos" onClick={() => sel && hacer(() => h.setSucursalParaHistorial(sel))} />
           <FilaAccion icono={Pencil} texto="Editar suscripción" sub="Plan, estado, monto y vencimiento" onClick={() => sel && hacer(() => h.handleOpenEdit(sel))} />
           <FilaAccion icono={Power} texto={suspAdmin ? 'Reactivar acceso' : 'Suspensión administrativa'} sub={suspAdmin ? undefined : 'Verán que la suscripción venció'} peligro={!suspAdmin}

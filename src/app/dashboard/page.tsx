@@ -2,25 +2,14 @@
 
 import React from 'react';
 import { Home, Loader2, ShieldAlert } from 'lucide-react';
-import { PageHeader, SurfaceCard } from '@/components/comunes';
 import { useDashboard } from './_hooks/use-dashboard';
-import { DashboardKPIs } from './_components/dashboard-kpis';
-import { DashboardTopStations } from './_components/dashboard-top-stations';
-import { DashboardCharts } from './_components/dashboard-charts';
+import { EncabezadoAcento } from './_components/inicio/encabezado-acento';
+import { EstiloTablero } from './_components/inicio/tablero';
 import { InicioMovil } from './_components/inicio-movil';
 
 export default function DashboardPage() {
-  const {
-    isLoading,
-    tienePermiso,
-    metrics,
-    topTurno,
-    topSemana,
-    topMes,
-    chartDataSemanal,
-    chartDataEstaciones,
-    chartDataMensual,
-  } = useDashboard();
+  const dashboard = useDashboard();
+  const { isLoading, tienePermiso, metrics, topTurno, topSemana, topMes } = dashboard;
 
   if (isLoading) {
     return (
@@ -49,32 +38,12 @@ export default function DashboardPage() {
     <>
     <InicioMovil metrics={metrics} topTurno={topTurno} topSemana={topSemana} topMes={topMes} />
     <div className="hidden md:block space-y-6 animate-in fade-in duration-300">
-      <PageHeader
-        title="Resumen de Sucursal"
-        description="Control operativo, financiero y métricas de rendimiento del turno actual."
-        icon={Home}
+      <EncabezadoAcento
+        titulo="Resumen de sucursal"
+        descripcion="Control operativo, financiero y métricas de rendimiento del turno actual."
+        icono={Home}
       />
-
-      {/* Tarjetas Principales de KPIs */}
-      <DashboardKPIs metrics={metrics} />
-
-      {/* Gráficos de Rendimiento y Top Estaciones */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <DashboardCharts
-            chartDataSemanal={chartDataSemanal}
-            chartDataEstaciones={chartDataEstaciones}
-            chartDataMensual={chartDataMensual}
-          />
-        </div>
-        <div>
-          <DashboardTopStations
-            topTurno={topTurno}
-            topSemana={topSemana}
-            topMes={topMes}
-          />
-        </div>
-      </div>
+      <EstiloTablero d={dashboard} tipo="apiladas" />
     </div>
     </>
   );

@@ -60,13 +60,13 @@ export function usePreferenciaFuente() {
       setEscalaState(aplicado);
       setEscalaGuardada(aplicado);
       toast({
-        title: 'Preferencia guardada',
-        description: `El tamaño de fuente se guardó al ${aplicado}% en este dispositivo.`,
+        title: 'Tamaño guardado',
+        description: `Este equipo mostrará el texto al ${aplicado}%. Los demás equipos no cambian.`,
       });
     } catch (error: any) {
       toast({
-        title: 'Error al guardar',
-        description: error.message || 'No se pudo guardar la preferencia de fuente.',
+        title: 'No se pudo guardar el tamaño',
+        description: error.message || 'El navegador no permitió guardarlo; revisa que no esté en modo privado.',
         variant: 'destructive',
       });
     } finally {

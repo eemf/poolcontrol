@@ -1,5 +1,6 @@
 'use client';
 
+import { SignoQ } from '@/components/ui/signo-q';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,9 +72,7 @@ export function ModalGasto({
                 Monto
               </Label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400 text-xs font-bold pointer-events-none">
-                  Q
-                </span>
+                <SignoQ className="w-9 text-[14px]" />
                 <Input
                   id="monto"
                   type="number"
@@ -85,7 +84,7 @@ export function ModalGasto({
                   required
                   min="0.01"
                   step="0.01"
-                  className="w-full px-8 h-10 text-center font-bold text-sm tabular-nums rounded-full bg-[#252526] border-[#2e2e2e] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-full pl-11 pr-4 h-10 text-center font-bold text-sm tabular-nums rounded-full bg-[#252526] border-[#2e2e2e] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
               </div>
             </div>

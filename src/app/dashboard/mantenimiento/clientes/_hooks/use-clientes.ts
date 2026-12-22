@@ -136,17 +136,37 @@ export function useClientes() {
   /** Crea un cliente nuevo con correlativo atómico o actualiza uno existente. */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firestore || !sucursalId || !formData.nombre) return;
+    const nombreLimpio = formData.nombre.trim();
+    if (!firestore || !sucursalId) return;
+    if (!nombreLimpio) {
+      toast({
+        title: 'Falta el nombre',
+        description: 'Escribe el nombre completo del cliente o proveedor.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    if (formData.consumoInterno && formData.pinConsumoInterno && formData.pinConsumoInterno.length !== 4) {
+      toast({
+        title: 'PIN incompleto',
+        description: 'El PIN de consumo interno debe tener 4 dígitos o quedar vacío.',
+        variant: 'destructive',
+      });
+      return;
+    }
     setLoading(true);
 
     try {
+      const payload = {
+        ...formData,
+        nombre: nombreLimpio,
+        telefono: formData.telefono.trim(),
+        pinConsumoInterno: formData.consumoInterno ? formData.pinConsumoInterno : '',
+      };
       if (editingCustomer) {
         await setDoc(
           doc(firestore, `sucursales/${sucursalId}/clientes`, editingCustomer.docId),
-          {
-            ...formData,
-            pinConsumoInterno: formData.consumoInterno ? formData.pinConsumoInterno : '',
-          },
+          payload,
           { merge: true }
         );
       } else {
@@ -156,20 +176,19 @@ export function useClientes() {
           const nuevoId = (corrSnap.data()?.correlativo || 0) + 1;
           transaction.set(
             doc(firestore, `sucursales/${sucursalId}/clientes`, nuevoId.toString()),
-            {
-              ...formData,
-              idcliente: nuevoId,
-              pinConsumoInterno: formData.consumoInterno ? formData.pinConsumoInterno : '',
-            }
+            { ...payload, idcliente: nuevoId }
           );
           transaction.set(corrRef, { correlativo: nuevoId }, { merge: true });
         });
       }
-      toast({ title: 'Éxito', description: 'Registro guardado.' });
+      toast({
+        title: editingCustomer ? 'Cliente actualizado' : 'Cliente registrado',
+        description: `${nombreLimpio} se guardó correctamente en el catálogo.`,
+      });
       setIsModalOpen(false);
       resetForm();
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo guardar', description: error.message || 'Inténtalo de nuevo.', variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -179,14 +198,18 @@ export function useClientes() {
   const handleDelete = async () => {
     if (!firestore || !customerToDelete || !sucursalId) return;
     setLoading(true);
+    const nombreEliminado = customerToDelete.nombre;
     try {
       await deleteDoc(
         doc(firestore, `sucursales/${sucursalId}/clientes`, customerToDelete.docId)
       );
-      toast({ title: 'Éxito', description: 'Cliente eliminado.' });
+      toast({
+        title: 'Registro eliminado',
+        description: `${nombreEliminado} se eliminó del catálogo.`,
+      });
       setCustomerToDelete(null);
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: 'No se pudo eliminar', description: error.message || 'Inténtalo de nuevo.', variant: 'destructive' });
     } finally {
       setLoading(false);
     }

@@ -113,7 +113,8 @@ export function useSucursalesAdmin() {
       setFormState({
         nombre: editingSucursal.nombre,
         direccion: editingSucursal.direccion || '',
-        features: editingSucursal.features || { ...defaultFeatures },
+        // Un módulo sin valor guardado cuenta como encendido (así lo lee toda la app): se rellena antes de mostrarlo.
+        features: { ...defaultFeatures, ...editingSucursal.features },
       });
     } else {
       resetForm();
