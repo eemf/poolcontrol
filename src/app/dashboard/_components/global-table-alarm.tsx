@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { collection, doc, query, updateDoc, where } from 'firebase/firestore';
-import { Timer, Check } from 'lucide-react';
 import { useCollection, useMemoFirebase, useFirebase } from '@/firebase';
-import { Button } from '@/components/ui/button';
 import { toDate } from '@/lib/firebase/servicios/utils';
 import type { Mesa } from '@/lib/tipos';
+import { TiempoCulminado } from './tiempo-culminado';
 
 interface GlobalTableAlarmProps {
   userId?: string;
@@ -206,41 +205,12 @@ export const GlobalTableAlarm = React.memo(function GlobalTableAlarm({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[100] pointer-events-auto flex items-center justify-center bg-black/75 backdrop-blur-[2px] p-4 font-body animate-in fade-in duration-150"
         >
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            className="w-full max-w-sm rounded-xl sm:rounded-lg bg-[#1e1e1e] border border-[#2e2e2e] text-slate-100 p-5 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
-                <Timer className="w-5 h-5" />
-              </div>
-              <div className="text-left min-w-0">
-                <h3 className="font-headline text-base font-bold text-slate-100 leading-tight">
-                  ¡Tiempo Culminado!
-                </h3>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  El tiempo para la sesión de juego de la{' '}
-                  <strong className="text-slate-100 font-semibold">
-                    {primeraMesaEnAlarma.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} #
-                    {primeraMesaEnAlarma.numeroMesa}
-                  </strong>{' '}
-                  ha finalizado.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end pt-0.5">
-              <Button
-                type="button"
-                onClick={handleAcceptAlert}
-                className="rounded-full h-9 px-6 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-md"
-              >
-                <Check className="mr-1.5 h-3.5 w-3.5" />
-                Entendido
-              </Button>
-            </div>
-          </div>
+          <TiempoCulminado
+            nombre={`${primeraMesaEnAlarma.tipoDeMesa === 'Consola' ? 'Consola' : 'Mesa'} #${primeraMesaEnAlarma.numeroMesa}`}
+            segundos={primeraMesaEnAlarma.tiempoDefinido ?? 0}
+            inicio={toDate(primeraMesaEnAlarma.horaInicio)}
+            onAceptar={handleAcceptAlert}
+          />
         </div>
       )}
     </>

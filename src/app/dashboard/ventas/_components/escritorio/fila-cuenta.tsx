@@ -57,13 +57,13 @@ function Detalle({ x, p, deudaCredito, eliminado, traslado }: { x: Venta; p: P; 
                 <span className={cn('inline-flex h-7 min-w-[32px] shrink-0 items-center justify-center rounded-full bg-slate-500/15 px-2 text-[13px] font-bold tabular-nums', pagado ? 'text-slate-500' : 'text-slate-100')}>{i.cantidad}×</span>
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className={cn('block truncate text-[14px] font-semibold text-slate-100', pagado && 'text-slate-500 line-through')}>{i.nombreProducto}</span>
-                  <span className="mt-0.5 block text-[12px] text-slate-500">
+                  <span className="mt-0.5 block text-[12.5px] text-slate-500">
                     {cuando(i.fechaAgregado)}{pagado && <span className="font-semibold text-emerald-400"> · Pagado</span>}{parcial && <span className="font-semibold text-amber-400"> · Debe {qq(i.saldo)}</span>}
                     {i.promocionAplicada && <span className="font-semibold text-amber-400"> · {i.promocionAplicada.nombre}</span>}
                   </span>
                 </span>
                 <span className="text-right leading-tight">
-                  {i.promocionAplicada && i.precioOriginal !== undefined && <span className="block text-[11px] tabular-nums text-slate-500 line-through">{qq(i.precioOriginal * i.cantidad)}</span>}
+                  {i.promocionAplicada && i.precioOriginal !== undefined && <span className="block text-[12.5px] tabular-nums text-slate-500 line-through">{qq(i.precioOriginal * i.cantidad)}</span>}
                   <span className={cn('block text-[14px] font-bold tabular-nums text-slate-100', pagado && 'text-slate-500 line-through')}>{qq(i.subtotal)}</span>
                 </span>
               </div>
@@ -109,13 +109,13 @@ export function FilaCuenta({ x, p, buscando, abierta, onAbrir, deudaDe, origenDe
             {traslado && <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-violet-400" aria-label="Traslado" />}
             {nueva && <span className="h-2 w-2 shrink-0 rounded-full bg-teal-400" aria-label="Actualizada" />}
           </span>
-          <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[12.5px] tabular-nums text-slate-500">
+          <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] tabular-nums text-slate-400">
             <span className="truncate">#{x.idVenta}{!extra && ` · desde ${cuando(x.fecha)}`}{buscando && esCredito && <span className="text-amber-400"> · crédito</span>}</span>
             {deuda.credito > 0.001 && <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-400" aria-label="Crédito"><CreditCard className="h-3.5 w-3.5" />{qq(deuda.credito)}</span>}
             {deuda.traslado > 0.001 && <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-violet-400" aria-label="Traslado"><ArrowRightLeft className="h-3.5 w-3.5" />{qq(deuda.traslado)}</span>}
           </span>
           {verPartes && (
-            <span className="mt-0.5 flex items-center gap-3 text-[12px] tabular-nums text-slate-400">
+            <span className="mt-0.5 flex items-center gap-3 text-[13px] tabular-nums text-slate-300">
               {partes.map(({ nombre, I, color, total, abonado, f }) => (
                 <span key={nombre} className="inline-flex shrink-0 items-center gap-1" aria-label={`${nombre}: abonado ${f(abonado)} de ${f(total)}`}>
                   <I className={cn('h-3.5 w-3.5', color)} /><span><span className="font-semibold text-emerald-400">{f(abonado)}</span>/{f(total)}</span>
@@ -127,7 +127,7 @@ export function FilaCuenta({ x, p, buscando, abierta, onAbrir, deudaDe, origenDe
         </span>
         <span className="shrink-0 text-right leading-tight">
           <span className={cn('block text-[15px] font-bold tabular-nums', esCredito ? 'text-amber-400' : 'text-slate-50')}>{qq(x.saldo)}</span>
-          {extra && <span className="mt-0.5 block text-[11.5px] tabular-nums text-slate-500">Total {qq(x.saldo + deuda.credito + deuda.traslado)}</span>}
+          {extra && <span className="mt-0.5 block text-[13px] font-semibold tabular-nums text-sky-400">Total {qq(x.saldo + deuda.credito + deuda.traslado)}</span>}
         </span>
       </button>
       {abierta && <Detalle x={x} p={p} deudaCredito={esCredito ? 0 : deuda.credito + deuda.traslado} eliminado={eliminado} traslado={traslado} />}

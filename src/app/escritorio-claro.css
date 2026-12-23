@@ -59,3 +59,9 @@ html.light {
   html.light [class~="hover:text-slate-200"]:hover { color: var(--ec-texto) !important; }
   html.light [class~="hover:text-slate-100"]:hover { color: var(--ec-texto) !important; }
 }
+
+/* Modo oscuro del escritorio: los grises 500 y 600 de texto no se leen sobre #1e1e1e/#252526 (contraste 3:1 o menos);
+   se aclaran a un tono con 5:1. Con :where no pisa los hover ni los colores de estado. */
+@media (min-width: 768px) {
+  :where(html.dark) .text-slate-500, :where(html.dark) .text-slate-600 { color: #8C9BB1; }
+}

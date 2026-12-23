@@ -5,6 +5,7 @@ import { MessageSquare, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { tipoAviso } from '@/components/ui/aviso-tipo';
 import { EncabezadoAcento } from '@/app/dashboard/_components/inicio/encabezado-acento';
+import { PruebaTiempoCulminado } from './_components/tiempo-culminado';
 
 type Ej = { t: string; d: string; v?: 'destructive' };
 /** Mensajes reales de la aplicación: el tipo y el icono salen de su título, igual que en el sistema. */
@@ -88,6 +89,7 @@ export default function PruebaMensajes() {
   return (
     <div className="flex flex-col gap-6 font-body">
       <EncabezadoAcento titulo="Mensajes de sistema" icono={MessageSquare} descripcion="Los avisos que aparecen abajo a la izquierda al guardar, cobrar o cuando algo falla." />
+      <PruebaTiempoCulminado />
       <div className="grid gap-4 xl:grid-cols-2">
         <Grupo titulo="Actual" nota="Tarjeta teñida del color del aviso, con borde de color e icono grande.">{(e) => <Actual e={e} />}</Grupo>
         <Grupo titulo="Variante A · Superficie" nota="Tarjeta gris como el resto de la aplicación; solo el icono lleva color, más grande y centrado. Abajo, la línea de tiempo hasta que se cierra.">{(e) => <Superficie e={e} />}</Grupo>
