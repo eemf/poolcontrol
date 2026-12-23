@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { CONSULTA_MOVIL } from '@/hooks/use-mobile';
 
 /**
  * MobileKeyboardHandler
@@ -20,7 +21,7 @@ export function MobileKeyboardHandler() {
     const syncVisualViewportVars = () => {
       const root = document.documentElement;
       const vv = window.visualViewport;
-      if (!vv || window.innerWidth >= 768) {
+      if (!vv || !window.matchMedia(CONSULTA_MOVIL).matches) {
         root.style.removeProperty('--app-vv-height');
         root.style.removeProperty('--app-vv-offset-top');
         root.classList.remove('teclado-abierto');
@@ -42,12 +43,7 @@ export function MobileKeyboardHandler() {
     window.visualViewport?.addEventListener('scroll', syncVisualViewportVars);
     window.addEventListener('resize', syncVisualViewportVars);
 
-    const isMobile = () => {
-      return (
-        window.innerWidth < 768 ||
-        (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches)
-      );
-    };
+    const isMobile = () => window.matchMedia(CONSULTA_MOVIL).matches;
 
     const isTextEditable = (el: EventTarget | null): el is HTMLElement => {
       if (!(el instanceof HTMLElement)) return false;

@@ -1,6 +1,7 @@
 'use client';
 
 import { createElement, useEffect, useRef, useState } from 'react';
+import { CONSULTA_MOVIL } from '@/hooks/use-mobile';
 
 /**
  * Botón «atrás» del teléfono: con un emergente abierto lo cierra en lugar de salir de la página.
@@ -45,7 +46,7 @@ export function useAtrasCierra(abierto: boolean, cerrar: () => void) {
   useEffect(() => {
     if (!abierto || typeof window === 'undefined') return;
     // Solo en el teléfono, y solo si la entrada actual es de Next (si no, su enrutador recargaría la página al volver).
-    if (!window.matchMedia('(max-width: 767px)').matches || !window.history.state?.__NA) return;
+    if (!window.matchMedia(CONSULTA_MOVIL).matches || !window.history.state?.__NA) return;
     instalar();
     const entrada: Entrada = { id: ++siguiente, cerrar: () => ref.current() };
     pila.push(entrada);

@@ -12,13 +12,14 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 791,
+    build: 792,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b791",
+    tagGit: "v2.0.0-b792",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Teléfonos plegables: al girar la pantalla se mantiene la vista móvil en vez de pasar a la de escritorio.",
       "Cierre de caja: corregido el efectivo contado y el fondo del siguiente período, que perdían el punto decimal (125.50 quedaba en 12550).",
       "Campos de dinero: todos aceptan centavos, con punto o con coma.",
       "Modo oscuro de escritorio: los textos grises tenues se aclararon en todas las páginas para que se lean.",
