@@ -12,13 +12,14 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 792,
+    build: 793,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b792",
+    tagGit: "v2.0.0-b793",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Teléfonos y plegables: la vista móvil ya no se pierde a veces en el momento de girar la pantalla; también aplica en iPhone.",
       "Teléfonos plegables: al girar la pantalla se mantiene la vista móvil en vez de pasar a la de escritorio.",
       "Cierre de caja: corregido el efectivo contado y el fondo del siguiente período, que perdían el punto decimal (125.50 quedaba en 12550).",
       "Campos de dinero: todos aceptan centavos, con punto o con coma.",
