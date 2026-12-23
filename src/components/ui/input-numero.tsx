@@ -44,6 +44,8 @@ const InputNumero = React.forwardRef<
     <Input
       ref={internalRef}
       type="number"
+      inputMode="decimal"
+      step="any"
       className={cn(
         // Ocultar flechas en Chrome, Safari, Edge, Opera
         "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",

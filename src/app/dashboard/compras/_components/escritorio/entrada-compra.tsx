@@ -4,14 +4,13 @@ import { SignoQ } from '@/components/ui/signo-q';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { History, Loader2, Plus, ReceiptText, Search } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 import { AutocompleteInput } from '@/components/ui/autocomplete-input';
 import { BLANCO, qq } from '@/app/dashboard/mesas/_components/escritorio/cobro-piezas';
 import type { ItemCompra } from '@/lib/tipos';
 import type { CompraConDocId, ProductoConDocId } from '@/app/dashboard/compras/_hooks/use-compras';
 
 const campo = 'h-11 w-full rounded-full border border-[#2e2e2e] bg-[#252526] px-4 text-[15px] text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none disabled:opacity-50';
-const numero = (v: string) => v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
 const enfocar = (r: React.RefObject<HTMLInputElement | null>) => setTimeout(() => { r.current?.focus(); r.current?.select(); }, 20);
 
 /**
@@ -115,7 +114,7 @@ export function EntradaCompra({ abierto, proveedorId, productos, compras, editan
           <span className="mb-1 block pl-1 text-[12.5px] text-slate-400">{gasto ? 'Costo' : 'Precio c/u'}</span>
           <span className="relative block">
             <SignoQ className="w-9 text-[14px]" />
-            <input ref={rPrecio} inputMode="decimal" value={precio} placeholder="0.00" onChange={(e) => setPrecio(numero(e.target.value))} onFocus={(e) => e.target.select()}
+            <input ref={rPrecio} inputMode="decimal" value={precio} placeholder="0.00" onChange={(e) => setPrecio(limpiarMonto(e.target.value))} onFocus={(e) => e.target.select()}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregar(); } }} className={cn(campo, 'pl-11 font-bold tabular-nums')} />
           </span>
         </label>

@@ -6,7 +6,7 @@ import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { AutocompleteOption } from '@/components/ui/autocomplete-input';
 import type { ParteCobro } from '@/lib/firebase/servicios/mesas';
 import { Segmentado } from '@/components/movil/kit-movil';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 import { CampoCliente } from './buscador-cliente-movil';
 import { AVISO, AVISO_AMBAR, LISTA } from '@/components/movil/campos';
 
@@ -144,7 +144,7 @@ function MontoParte({ centavos, onCambio, disabled }: { centavos: number; onCamb
         value={texto ?? (centavos / 100).toFixed(2)}
         onFocus={(e) => { setTexto((centavos / 100).toFixed(2)); const el = e.target; setTimeout(() => el.setSelectionRange(0, el.value.length)); }}
         onChange={(e) => {
-          const limpio = e.target.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+          const limpio = limpiarMonto(e.target.value);
           setTexto(limpio);
           onCambio(Math.round((Number(limpio) || 0) * 100));
         }}

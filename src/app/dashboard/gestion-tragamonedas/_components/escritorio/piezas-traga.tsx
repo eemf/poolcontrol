@@ -4,7 +4,7 @@ import { SignoQ } from '@/components/ui/signo-q';
 import type { ReactNode } from 'react';
 import { Award, Landmark, Loader2, MinusCircle, Trophy } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 import { BLANCO, Secundario } from '@/app/dashboard/mesas/_components/escritorio/cobro-piezas';
 
 export type Tono = 'sky' | 'emerald' | 'amber' | 'rose';
@@ -76,7 +76,7 @@ export function MontoGrande({ etiqueta, valor, onCambio, onListo, color = 'text-
       <span className="relative mt-1.5 flex h-11 items-center rounded-full border border-[#2e2e2e] bg-[#1e1e1e] transition-colors focus-within:border-sky-500">
         <SignoQ />
         <input inputMode="decimal" value={valor} placeholder="0.00" autoFocus={autoFocus}
-          onChange={(e) => onCambio(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'))}
+          onChange={(e) => onCambio(limpiarMonto(e.target.value))}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onListo?.(); } }}
           className={cn('text-center h-full w-full min-w-0 bg-transparent pl-14 pr-4 text-[16px] font-bold tabular-nums text-slate-50 placeholder:text-slate-600 focus:outline-none')} />
       </span>
@@ -94,7 +94,7 @@ export function CampoMonto({ etiqueta, valor, onCambio, onListo, color = 'text-s
       <span className="relative block">
         <SignoQ />
         <input inputMode="decimal" value={valor} placeholder="0.00" autoFocus={autoFocus}
-          onChange={(e) => onCambio(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'))}
+          onChange={(e) => onCambio(limpiarMonto(e.target.value))}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onListo?.(); } }}
           className={cn('text-center h-11 w-full rounded-full border bg-[#252526] pl-14 pr-4 text-[16px] font-bold tabular-nums text-slate-50 placeholder:text-slate-600 focus:outline-none',
             error ? 'border-rose-500' : 'border-[#2e2e2e] focus:border-sky-500')} />

@@ -4,7 +4,7 @@ import { EsqueletoResumen } from '@/components/movil/esqueleto';
 import React, { useEffect, useState } from 'react';
 import { HojaHistorialCuadres } from '../historial/_components/historial-cuadres-movil';
 import { ChevronRight, History, PiggyBank } from '@/components/movil/iconos';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 import { CIFRA, fuenteTexto, TITULO } from '@/components/movil/fuentes';
 import { Vacio } from '@/components/movil/vacio';
 import { HojaMovil } from '@/components/movil/hoja';
@@ -15,7 +15,6 @@ import { CAMPO_LARGO } from '@/components/movil/campos';
 
 type C = ReturnType<typeof useCuadreTragamonedasCierre>;
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
-const limpiar = (t: string) => t.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
 
 /** Cuadre de tragamonedas en el teléfono: ganancia arriba, lo sacado a mano por máquina, lo del siguiente período y finalizar. */
 export function CuadreTragamonedasMovil({ c }: { c: C }) {
@@ -139,7 +138,7 @@ function CampoQ({ etiqueta, valor, onCambio }: { etiqueta: string; valor: number
     <label className="h-11 w-[7.5rem] shrink-0 rounded-full bg-[#F1F4F8] flex items-center gap-1 px-3.5 focus-within:ring-2 focus-within:ring-[#0B7C77]">
       <span className="text-[14px] font-semibold text-[#8A97AB]">Q</span>
       <input inputMode="decimal" placeholder="0.00" aria-label={etiqueta} value={texto} onFocus={(e) => e.target.select()}
-        onChange={(e) => { const t = limpiar(e.target.value); setTexto(t); onCambio(t === '.' ? '' : t); }}
+        onChange={(e) => { const t = limpiarMonto(e.target.value); setTexto(t); onCambio(t === '.' ? '' : t); }}
         className="w-full min-w-0 bg-transparent text-right text-[16px] font-bold tabular-nums outline-none placeholder:text-[#B7C1D1]" />
     </label>
   );

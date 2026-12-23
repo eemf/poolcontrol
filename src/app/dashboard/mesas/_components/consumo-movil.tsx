@@ -5,7 +5,7 @@ import { Vacio } from '@/components/movil/vacio';
 import { Check, ChevronLeft, ChevronRight, Loader2, Minus, Package, Plus, ReceiptText, Search, ShoppingBag, Trash2, X } from '@/components/movil/iconos';
 import { format } from 'date-fns';
 import type { Preparacion, Producto } from '@/lib/tipos';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 import { toDate } from '@/lib/firebase/servicios/utils';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { HojaMovil, PaginaConfirmar } from '@/components/movil/hoja';
@@ -271,7 +271,7 @@ function CargoManual({ p }: { p: ConsumptionDialogProps }) {
             placeholder="0.00"
             onFocus={(e) => e.target.setSelectionRange(0, e.target.value.length)}
             onChange={(e) => {
-              const t = e.target.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+              const t = limpiarMonto(e.target.value);
               setPrecio(t);
               p.setPrecioConsumoManual(t === '' || t === '.' ? '' : Number(t));
             }}

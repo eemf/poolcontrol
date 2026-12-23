@@ -1,17 +1,16 @@
 'use client';
 
 import { SignoQ } from '@/components/ui/signo-q';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertTriangle, Archive, Banknote, CheckCircle2, Scale, Wallet } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 import { qq } from '@/app/dashboard/mesas/_components/escritorio/cobro-piezas';
 import type { useCierreCaja } from '@/app/dashboard/cierre-caja/_hooks/use-cierre-caja';
 import { Cifra, Fila, Molde } from '@/app/dashboard/gestion-tragamonedas/_components/escritorio/piezas-traga';
 
 export type C = ReturnType<typeof useCierreCaja>;
-const num = (v: string) => (v === '' ? '' : Number(v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')));
 
 /** Lo que el cierre necesita saber en cada diseño. */
 export function datosCierre(c: C) {
@@ -40,10 +39,13 @@ export function datosCierre(c: C) {
 export function CampoQ({ id, valor, onCambio, autoFocus, inputRef, className }: {
   id: string; valor: number | ''; onCambio: (v: number | '') => void; autoFocus?: boolean; inputRef?: React.Ref<HTMLInputElement>; className?: string;
 }) {
+  // Mientras se escribe se respeta el texto: si se convirtiera a número en cada tecla, «125.» perdería el punto y 125.50 quedaría en 12550.
+  const [borrador, setBorrador] = useState<string | null>(null);
   return (
     <span className={cn('relative block', className)}>
       <SignoQ />
-      <input id={id} ref={inputRef} inputMode="decimal" placeholder="0.00" autoFocus={autoFocus} value={valor} onChange={(e) => onCambio(num(e.target.value))}
+      <input id={id} ref={inputRef} inputMode="decimal" placeholder="0.00" autoFocus={autoFocus} value={borrador ?? (valor === '' ? '' : valor.toFixed(2))} onBlur={() => setBorrador(null)}
+        onChange={(e) => { const t = limpiarMonto(e.target.value).replace(/(\.\d\d).*/, '$1'); setBorrador(t); onCambio(t === '' || t === '.' ? '' : Number(t)); }}
         className="text-center h-11 w-full rounded-full border border-[#2e2e2e] bg-[#252526] pl-14 pr-4 text-[16px] font-bold tabular-nums text-slate-50 placeholder:text-slate-600 focus:border-sky-500 focus:outline-none" />
     </span>
   );

@@ -4,6 +4,7 @@ import { SignoQ } from '@/components/ui/signo-q';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { ArrowRight, Loader2, PackageOpen, Plus, Search, Send, Trash2, Truck } from 'lucide-react';
+import { limpiarMonto } from '@/lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AutocompleteInput } from '@/components/ui/autocomplete-input';
@@ -309,7 +310,7 @@ export function ModalNuevoTraslado({
                       inputMode="decimal"
                       value={costo}
                       disabled={!destinoId}
-                      onChange={(e) => setCosto(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'))}
+                      onChange={(e) => setCosto(limpiarMonto(e.target.value))}
                       onFocus={(e) => e.target.select()}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {

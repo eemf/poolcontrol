@@ -3,12 +3,12 @@
 import { SignoQ } from '@/components/ui/signo-q';
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, ReceiptText, Save } from 'lucide-react';
+import { limpiarMonto } from '@/lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { BLANCO, Secundario, qq } from '@/app/dashboard/mesas/_components/escritorio/cobro-piezas';
 import { Cifra } from '@/app/dashboard/gestion-tragamonedas/_components/escritorio/piezas-traga';
 import type { useGastos } from '@/app/dashboard/gastos/_hooks/use-gastos';
 
-const limpiarDecimal = (v: string) => v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
 
 /** Modal dividido para crear o editar un gasto: izquierda vista previa del monto; derecha formulario. */
 export function ModalGastoEscritorio({ g }: { g: ReturnType<typeof useGastos> }) {
@@ -80,9 +80,9 @@ export function ModalGastoEscritorio({ g }: { g: ReturnType<typeof useGastos> })
                   required
                   value={montoTexto}
                   onChange={(e) => {
-                    const limpio = limpiarDecimal(e.target.value);
+                    const limpio = limpiarMonto(e.target.value);
                     setMontoTexto(limpio);
-                    g.setMonto(limpio === '' ? '' : Number(limpio));
+                    g.setMonto(limpio === '' || limpio === '.' ? '' : Number(limpio));
                   }}
                   onFocus={(e) => e.target.select()}
                   placeholder="0.00"

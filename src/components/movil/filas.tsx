@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Check } from '@/components/movil/iconos';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 
 export const q = (n: number) => `Q${(n || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -48,7 +48,7 @@ export function FilaMonto({ etiqueta, valor, onCambio, autoFocus, onListo, pildo
         value={texto}
         onFocus={(e) => e.target.setSelectionRange(0, e.target.value.length)}
         onChange={(e) => {
-          const t = e.target.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+          const t = limpiarMonto(e.target.value);
           setTexto(t);
           onCambio(t === '' || t === '.' ? '' : Number(t));
         }}

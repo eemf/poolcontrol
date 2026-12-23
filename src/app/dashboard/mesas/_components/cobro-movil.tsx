@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Coins, CreditCard, IconoMesa, Gamepad2, Loader2, User, Users, Zap, type LucideIcon } from '@/components/movil/iconos';
 import type { TipoPagoAnticipadoMesa } from '@/lib/firebase/servicios/mesas';
-import { cn } from '@/lib/utils';
+import { cn, limpiarMonto } from '@/lib/utils';
 import { CampoCliente, PaginaClientes } from './buscador-cliente-movil';
 import { DivisionMovil, PaginaRevision, PieDivision, useDivision } from './division-movil';
 import { HojaMovil, Opciones, PaginaConfirmar, Seccion } from '@/components/movil/hoja';
@@ -275,7 +275,7 @@ function CampoMonto({ inicial, onCambio, onListo }: { inicial: number | ''; onCa
       value={texto}
       onFocus={(e) => e.target.setSelectionRange(0, e.target.value.length)}
       onChange={(e) => {
-        const limpio = e.target.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+        const limpio = limpiarMonto(e.target.value);
         setTexto(limpio);
         onCambio(limpio === '' || limpio === '.' ? '' : Number(limpio));
       }}

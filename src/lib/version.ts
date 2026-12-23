@@ -12,13 +12,15 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 790,
+    build: 791,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b790",
+    tagGit: "v2.0.0-b791",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Cierre de caja: corregido el efectivo contado y el fondo del siguiente período, que perdían el punto decimal (125.50 quedaba en 12550).",
+      "Campos de dinero: todos aceptan centavos, con punto o con coma.",
       "Modo oscuro de escritorio: los textos grises tenues se aclararon en todas las páginas para que se lean.",
       "Punto de venta: el total general va en celeste, y el número y el detalle de cada cuenta son más grandes y claros.",
       "Tiempo culminado: el mensaje muestra la mesa en grande, cuánto jugó y desde qué hora.",
