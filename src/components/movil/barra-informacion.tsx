@@ -12,7 +12,7 @@ const q = (n: number) => `Q${(n || 0).toLocaleString('es-GT', { minimumFractionD
 /** Los datos de la barra: efectivo siempre; tarjeta si hubo; monedas si la sucursal usa tragamonedas. */
 export function metricasCaja(d: Datos, tragamonedas = true): Metrica[] {
   const m: Metrica[] = [{ id: 'efectivo', etiqueta: 'Efectivo', valor: q(d.totalEfectivo), icono: Banknote }];
-  if (d.totalVentasTarjeta > 0) m.push({ id: 'tarjeta', etiqueta: 'Tarjeta', valor: q(d.totalVentasTarjeta), icono: CreditCard });
+  if (d.totalTarjeta > 0) m.push({ id: 'tarjeta', etiqueta: 'Tarjeta', valor: q(d.totalTarjeta), icono: CreditCard });
   if (tragamonedas) {
     m.push({ id: 'monedas', etiqueta: 'Monedas', valor: Math.round(d.monedas || 0).toLocaleString('es-GT'), icono: Dices });
     m.push({ id: 'vmonedas', etiqueta: 'V. Monedas', valor: q(d.totalVentasMonedas), icono: Coins });

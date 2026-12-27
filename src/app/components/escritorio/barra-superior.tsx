@@ -71,9 +71,9 @@ export function BarraSuperior() {
               <Divisor />
             </>}
             <Dato I={Banknote} color="text-emerald-400" valor={`Q${c.totalEfectivo.toFixed(2)}`} nombre="Efectivo" />
-            {c.totalVentasTarjeta > 0 && <>
+            {c.totalTarjeta > 0 && <>
               <Divisor />
-              <Dato I={CreditCard} color="text-sky-400" valor={`Q${c.totalVentasTarjeta.toFixed(2)}`} nombre="Tarjeta" />
+              <Dato I={CreditCard} color="text-sky-400" valor={`Q${c.totalTarjeta.toFixed(2)}`} nombre="Tarjeta" />
             </>}
           </>
         )}

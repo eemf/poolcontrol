@@ -61,12 +61,12 @@ export function useDatosCaja() {
         acumuladoMonedasTraslado = 0,
     } = estadoCaja || {};
     const totalEfectivo = (estadoCaja?.efectivoInicial || 0) + (estadoCaja?.totalEfectivo || 0) + (estadoCaja?.totalMesas || 0);
-    // Solo consumos y tiempos (las monedas por tarjeta van en su propia ficha)
-    const totalVentasTarjeta = estadoCaja?.totalVentasTarjeta || 0;
+    // Todo lo cobrado con tarjeta en el turno, monedas incluidas: el mismo total que muestra el cierre de caja.
+    const totalTarjeta = (estadoCaja?.totalVentasTarjeta || 0) + (estadoCaja?.totalMonedasTarjeta || 0);
     return {
         cargando, monedas: monedaVirtual?.existencia ?? 0, totalDeuda, totalBase, totalExtraccion,
         totalVentasMonedas, efectivoAcumuladoMonedas, monedasIniciales, totalMonedasCredito,
-        acumuladoMonedasTarjeta, acumuladoMonedasTraslado, totalEfectivo, totalVentasTarjeta,
+        acumuladoMonedasTarjeta, acumuladoMonedasTraslado, totalEfectivo, totalTarjeta,
     };
 }
 
@@ -75,7 +75,7 @@ export function CashDisplay({ features }: { features?: { [key: string]: boolean 
     const c = { amber: 'text-amber-400', rose: 'text-rose-400', sky: 'text-sky-400', emerald: 'text-emerald-400', indigo: 'text-indigo-400', violet: 'text-violet-400', sep: 'text-slate-500' };
     const {
         cargando, monedas, totalDeuda, totalBase, totalExtraccion, totalVentasMonedas, efectivoAcumuladoMonedas,
-        monedasIniciales, totalMonedasCredito, acumuladoMonedasTarjeta, acumuladoMonedasTraslado, totalEfectivo, totalVentasTarjeta,
+        monedasIniciales, totalMonedasCredito, acumuladoMonedasTarjeta, acumuladoMonedasTraslado, totalEfectivo, totalTarjeta,
     } = useDatosCaja();
 
     if (cargando) {
@@ -144,10 +144,10 @@ export function CashDisplay({ features }: { features?: { [key: string]: boolean 
                     <span>Q{totalEfectivo.toFixed(2)}</span>
                 </div>
              )}
-             {totalVentasTarjeta > 0 && (
+             {totalTarjeta > 0 && (
                  <div className={cn(cardClasses, "font-semibold")}>
                     <CreditCard className={cn("h-3.5 w-3.5", c.indigo)} />
-                    <span>Q{totalVentasTarjeta.toFixed(2)}</span>
+                    <span>Q{totalTarjeta.toFixed(2)}</span>
                 </div>
             )}
         </div>

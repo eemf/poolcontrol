@@ -12,13 +12,14 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 795,
+    build: 796,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b795",
+    tagGit: "v2.0.0-b796",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Barra superior: el total de tarjeta incluye las monedas pagadas con tarjeta, igual que el cierre de caja.",
       "Caja: al anular una venta o cambiar la forma de pago, las monedas pagadas con tarjeta ya no se cuentan dos veces.",
       "Cobro de mesas: muestra cuántos guantes se deben devolver.",
       "Sala: las tarjetas de las mesas quedan siempre en orden por número.",
