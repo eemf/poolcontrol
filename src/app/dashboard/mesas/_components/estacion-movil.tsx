@@ -99,6 +99,7 @@ export function HojaEstacion({ mesa, tarifa, alquiler, agotado, serverOffset, on
             <Reloj mesa={mesa} serverOffset={serverOffset} />
           </p>
           {mesa.tipoDeMesa === 'Consola' && !!mesa.numControles && <p className="text-[13px] text-[#8A97AB] mt-1">{mesa.numControles} controles</p>}
+          {mesa.tipoDeMesa !== 'Consola' && !!mesa.numGuantes && <p className="text-[13px] text-[#8A97AB] mt-1">{mesa.numGuantes} {mesa.numGuantes === 1 ? 'guante entregado' : 'guantes entregados'}</p>}
         </div>
 
         <div className="flex gap-2">

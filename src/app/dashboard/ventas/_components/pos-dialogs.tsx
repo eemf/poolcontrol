@@ -87,7 +87,7 @@ interface POSDialogsProps {
     setMontoAbono: (val: number | '') => void;
     setPinConsumo: (val: string) => void;
     setIncluirCreditoEnPago: (val: boolean) => void;
-    manejarConfirmarAbono: () => void;
+    manejarConfirmarAbono: (metodo?: 'Efectivo' | 'Tarjeta') => void;
     procederConPago: (metodo: 'Efectivo' | 'Tarjeta') => void;
     manejarConfirmarCancelacion: () => void;
     manejarPermanecerEnVenta?: () => void;
@@ -559,7 +559,7 @@ export function POSDialogs({ state, actions, refs }: POSDialogsProps) {
                     </Button>
                     <Button
                       type="button"
-                      onClick={actions.manejarConfirmarAbono}
+                      onClick={() => actions.manejarConfirmarAbono()}
                       disabled={!state.montoAbono || Number(state.montoAbono) <= 0 || state.procesandoGuardado}
                       className="rounded-full h-9 px-5 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-md"
                     >

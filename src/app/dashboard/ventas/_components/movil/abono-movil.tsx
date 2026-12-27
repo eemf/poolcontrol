@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { q } from '@/components/movil/filas';
 import { cn } from '@/lib/utils';
+import { Opciones } from '@/components/movil/hoja';
 import { CampoMonto } from '@/components/movil/campo-monto';
 import type { Venta } from '@/lib/tipos';
 import { BotonPie, PaginaHoja, type V } from './comun';
@@ -18,6 +19,7 @@ export function Abono({ v, venta, atras, onAtras }: { v: V; venta: Venta; atras:
   const deCredito = credito ? venta.saldo || 0 : d.saldoCreditoCliente;
   const total = cuenta + deCredito;
   const monto = Number(d.montoAbono) || 0;
+  const [metodo, setMetodo] = useState<'Efectivo' | 'Tarjeta'>('Efectivo');
   const queda = Math.max(0, total - monto);
   const pct = total > 0 ? Math.min(100, (monto / total) * 100) : 0;
   // Texto propio para poder escribir "5." sin que el número lo borre; el hook guarda número o ''.
@@ -31,13 +33,15 @@ export function Abono({ v, venta, atras, onAtras }: { v: V; venta: Venta; atras:
 
   return (
     <PaginaHoja atras={atras} titulo="Abono" onAtras={onAtras} ocupado={d.procesandoGuardado}
-      pie={<BotonPie texto={monto > 0 ? `Recibir ${q(monto)} en efectivo` : 'Escriba el monto'} cargando={d.procesandoGuardado} deshabilitado={monto <= 0} onClick={da.manejarConfirmarAbono} />}>
+      pie={<BotonPie texto={monto > 0 ? `Recibir ${q(monto)} ${metodo === 'Tarjeta' ? 'con tarjeta' : 'en efectivo'}` : 'Escriba el monto'} cargando={d.procesandoGuardado} deshabilitado={monto <= 0} onClick={() => da.manejarConfirmarAbono(metodo)} />}>
       <div>
         <span className="block pb-1.5 text-[13px] font-medium text-[#5A6B85]">{venta.nombreCliente} entrega</span>
-        <CampoMonto etiqueta="Monto del abono" autoFocus texto={texto} onEnter={() => monto > 0 && da.manejarConfirmarAbono()}
+        <CampoMonto etiqueta="Monto del abono" autoFocus texto={texto} onEnter={() => monto > 0 && da.manejarConfirmarAbono(metodo)}
           onTexto={(t) => { setTexto(t); da.setMontoAbono(t === '' || t === '.' ? '' : Number(t)); }} />
         <p className="mt-1.5 text-[13px] text-[#5A6B85]">De <b className="text-[#14284B] tabular-nums">{q(total)}</b> que debe</p>
       </div>
+
+      <Opciones columnas={2} valor={metodo} onChange={setMetodo} opciones={[{ valor: 'Efectivo', texto: 'Efectivo' }, { valor: 'Tarjeta', texto: 'Tarjeta' }]} />
 
       <div>
         <div className="h-2.5 rounded-full bg-[#EEF1F6] overflow-hidden">

@@ -19,6 +19,22 @@ import { registrarMovimientoInventario } from './historial-inventario';
 import { registrarAuditoria } from './auditoria';
 
 /**
+ * En qué contadores de la caja entró un pago, igual que al cobrarlo (pagos.ts): las monedas llevan el suyo, también
+ * con tarjeta, y lo de cuentas trasladadas de otra sucursal cuenta como consumo.
+ */
+const repartoEnCaja = (pago: Pago, venta: Venta) => {
+  const r = { monedas: 0, mesas: 0, consumo: 0 };
+  pago.itemsSaldados.forEach((item) => {
+    const d = venta.detalles.find((x) => x.idDetalle === item.idDetalle);
+    if (d?.esTrasladoCuenta || venta.esTrasladoCuenta) r.consumo += item.montoAplicado;
+    else if (item.esVirtual) r.monedas += item.montoAplicado;
+    else if (d?.idProducto.startsWith('mesa-') || d?.idProducto.startsWith('division-mesa-')) r.mesas += item.montoAplicado;
+    else r.consumo += item.montoAplicado;
+  });
+  return r;
+};
+
+/**
  * Anula una venta completa, devolviendo stock y ajustando balances de caja.
  */
 export async function anularVentaCompleta(
@@ -76,26 +92,20 @@ export async function anularVentaCompleta(
     let revEfectivo = 0;
     let revMesas = 0;
     let revMonedasCash = 0;
-    let revTarjetaTotal = 0;
+    let revVentasTarjeta = 0;
     let revMonedasTarjeta = 0;
 
     for (const pago of payments) {
       if (pago.metodoPago === 'Consumo Interno') continue; // Cortesías no afectan dinero
 
+      const { monedas, mesas, consumo } = repartoEnCaja(pago, ventaData);
       if (pago.metodoPago === 'Efectivo') {
-        pago.itemsSaldados.forEach(item => {
-          const detalle = ventaData.detalles.find(d => d.idDetalle === item.idDetalle);
-          const esMesa = detalle?.idProducto.startsWith('mesa-') || detalle?.idProducto.startsWith('division-mesa-');
-
-          if (item.esVirtual) revMonedasCash += item.montoAplicado;
-          else if (esMesa) revMesas += item.montoAplicado;
-          else revEfectivo += item.montoAplicado;
-        });
+        revMonedasCash += monedas;
+        revMesas += mesas;
+        revEfectivo += consumo;
       } else if (pago.metodoPago === 'Tarjeta') {
-        revTarjetaTotal += pago.montoTotalPagado;
-        pago.itemsSaldados.forEach(item => {
-          if (item.esVirtual) revMonedasTarjeta += item.montoAplicado;
-        });
+        revMonedasTarjeta += monedas;
+        revVentasTarjeta += mesas + consumo;
       }
     }
 
@@ -116,7 +126,7 @@ export async function anularVentaCompleta(
       totalEfectivo: increment(-revEfectivo),
       totalMesas: increment(-revMesas),
       totalVentasMonedas: increment(-revMonedasCash),
-      totalVentasTarjeta: increment(-revTarjetaTotal),
+      totalVentasTarjeta: increment(-revVentasTarjeta),
       totalMonedasTarjeta: increment(-revMonedasTarjeta),
       acumuladoMonedasTarjeta: increment(-revMonedasTarjeta),
     });
@@ -260,18 +270,7 @@ export async function cambiarMetodoPago(
     if (metodoAnterior === nuevoMetodo) return;
 
     // 2. PROCESAMIENTO
-    let montoMonedas = 0;
-    let montoConsumo = 0;
-    let montoMesas = 0;
-
-    pData.itemsSaldados.forEach(item => {
-      const detalle = vData.detalles.find(d => d.idDetalle === item.idDetalle);
-      const esMesa = detalle?.idProducto.startsWith('mesa-') || detalle?.idProducto.startsWith('division-mesa-');
-
-      if (item.esVirtual) montoMonedas += item.montoAplicado;
-      else if (esMesa) montoMesas += item.montoAplicado;
-      else montoConsumo += item.montoAplicado;
-    });
+    const { monedas: montoMonedas, mesas: montoMesas, consumo: montoConsumo } = repartoEnCaja(pData, vData);
 
     // 3. ESCRITURAS AL FINAL
     if (nuevoMetodo === 'Tarjeta') {
@@ -280,14 +279,14 @@ export async function cambiarMetodoPago(
         totalEfectivo: increment(-montoConsumo),
         totalMesas: increment(-montoMesas),
         totalVentasMonedas: increment(-montoMonedas),
-        totalVentasTarjeta: increment(pData.montoTotalPagado),
+        totalVentasTarjeta: increment(montoConsumo + montoMesas),
         totalMonedasTarjeta: increment(montoMonedas),
         acumuladoMonedasTarjeta: increment(montoMonedas)
       });
     } else {
       // Ajuste de balances de Tarjeta a Efectivo
       transaction.update(generalesRef, {
-        totalVentasTarjeta: increment(-pData.montoTotalPagado),
+        totalVentasTarjeta: increment(-(montoConsumo + montoMesas)),
         totalMonedasTarjeta: increment(-montoMonedas),
         acumuladoMonedasTarjeta: increment(-montoMonedas),
         totalEfectivo: increment(montoConsumo),

@@ -154,9 +154,3 @@ export function BarraSala({ m, ahora }: { m: M; ahora: number }) {
     </div>
   );
 }
-
-/** Estaciones en juego primero (las agotadas arriba), luego las libres. */
-export const ordenar = (m: M, ahora: number) => [...(m.mesasData ?? [])].sort((a, b) => {
-  const da = datos(a, m, ahora), db = datos(b, m, ahora);
-  return Number(db.ocupada) - Number(da.ocupada) || Number(db.agotado) - Number(da.agotado) || a.numeroMesa - b.numeroMesa;
-});

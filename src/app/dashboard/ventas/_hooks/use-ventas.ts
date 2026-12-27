@@ -781,7 +781,7 @@ export function useVentas() {
     return total;
   }, [ventaParaPagar, itemsSeleccionadosParaPagar, incluirCreditoEnPago, saldoCreditoCliente]);
 
-  const manejarConfirmarAbono = async () => {
+  const manejarConfirmarAbono = async (metodo: 'Efectivo' | 'Tarjeta' = 'Efectivo') => {
     if (!firestore || !user || !sucursalId || !ventaParaPagar || !montoAbono || procesandoGuardado) return;
     const abonoNum = Number(montoAbono);
     if (abonoNum <= 0) return;
@@ -798,26 +798,26 @@ export function useVentas() {
           montoAbono: abonoNum,
           ventaPrincipalId: !esVentaCredito ? ventaParaPagar.id : null,
           ventaCreditoId: esVentaCredito ? ventaParaPagar.id : null,
-          metodoDePago: 'Efectivo',
+          metodoDePago: metodo,
         });
         toast({ 
           title: "Abono General Registrado", 
-          description: `Q${abonoNum.toFixed(2)} distribuido en cuenta y créditos.` 
+          description: `Q${abonoNum.toFixed(2)} distribuido en cuenta y créditos (${metodo}).` 
         });
       } else {
-        await registrarAbonoACuenta(firestore, sucursalId, ventaParaPagar.id, abonoNum, user.uid);
-        toast({ title: "Abono Registrado", description: "Q" + abonoNum.toFixed(2) });
+        await registrarAbonoACuenta(firestore, sucursalId, ventaParaPagar.id, abonoNum, user.uid, metodo);
+        toast({ title: "Abono Registrado", description: `Q${abonoNum.toFixed(2)} (${metodo})` });
       }
 
       const movAbono: MovimientoRecientePOS = {
         id: Date.now().toString(),
         tipo: 'abono',
         titulo: 'Abono a Cuenta',
-        descripcion: `Abono de Q${abonoNum.toFixed(2)} registrado para ${ventaParaPagar.nombreCliente || 'Cliente'}`,
+        descripcion: `Abono de Q${abonoNum.toFixed(2)} (${metodo}) registrado para ${ventaParaPagar.nombreCliente || 'Cliente'}`,
         idVenta: ventaParaPagar.idVenta,
         clienteNombre: ventaParaPagar.nombreCliente,
         montoTotal: abonoNum,
-        metodoPago: 'Efectivo',
+        metodoPago: metodo,
         fecha: new Date(),
         usuarioNombre: profile?.nombre || user.displayName || 'Operador',
       };

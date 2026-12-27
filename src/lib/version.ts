@@ -12,13 +12,18 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 793,
+    build: 795,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b793",
+    tagGit: "v2.0.0-b795",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Caja: al anular una venta o cambiar la forma de pago, las monedas pagadas con tarjeta ya no se cuentan dos veces.",
+      "Cobro de mesas: muestra cuántos guantes se deben devolver.",
+      "Sala: las tarjetas de las mesas quedan siempre en orden por número.",
+      "Punto de venta: los abonos se pueden recibir con tarjeta, en cuentas pendientes y a crédito.",
+      "Cobro de cuenta: en pantallas pequeñas se ve el total de cada producto y la ventana no cambia al cobrar.",
       "Teléfonos y plegables: la vista móvil ya no se pierde a veces en el momento de girar la pantalla; también aplica en iPhone.",
       "Teléfonos plegables: al girar la pantalla se mantiene la vista móvil en vez de pasar a la de escritorio.",
       "Cierre de caja: corregido el efectivo contado y el fondo del siguiente período, que perdían el punto decimal (125.50 quedaba en 12550).",

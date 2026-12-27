@@ -61,7 +61,7 @@ export function MovimientosDividido({ open, onOpenChange, movimientos }: { open:
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="max-w-[860px] gap-0 overflow-hidden rounded-[26px] border-[#2e2e2e] bg-[#1e1e1e] p-0 text-slate-100 sm:p-0">
-        <div className="grid grid-cols-[250px_1fr]">
+        <div className="grid grid-cols-[250px_minmax(0,1fr)]">
           <aside className="flex h-[540px] flex-col gap-4 bg-[#252526] p-6">
             <div className="flex items-center gap-3">
               <History className="h-6 w-6 shrink-0 text-sky-400" />

@@ -1,11 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { SignoQ } from '@/components/ui/signo-q';
-import { Banknote, Check, Coins, CreditCard, History } from 'lucide-react';
+import { Banknote, Check, Coins, CreditCard, History, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { InputNumero } from '@/components/ui/input-numero';
 import { cn } from '@/lib/utils';
-import { Ilustracion, Principal, Secundario, qq } from '@/app/dashboard/mesas/_components/escritorio/cobro-piezas';
+import { BLANCO, Ilustracion, Principal, Secundario, qq } from '@/app/dashboard/mesas/_components/escritorio/cobro-piezas';
 import type { V } from './comun';
 
 type D = V['dialogsProps'];
@@ -18,6 +19,7 @@ function Abono({ d, credito }: { d: D; credito: boolean }) {
   const { state: s, actions: a, refs } = d;
   const actual = credito ? 0 : s.ventaParaPagar?.saldo || 0;
   const cred = credito ? s.ventaParaPagar?.saldo || 0 : s.saldoCreditoCliente;
+  const [metodo, setMetodo] = useState<'Efectivo' | 'Tarjeta'>('Efectivo');
   const deuda = actual + cred, abono = Number(s.montoAbono) || 0;
   return (
     <div className="flex h-full flex-col gap-4">
@@ -31,17 +33,25 @@ function Abono({ d, credito }: { d: D; credito: boolean }) {
         <div className="relative">
           <SignoQ className="inset-y-3.5 w-16 text-[20px]" />
           <InputNumero ref={refs.abonoInputRef as React.RefObject<HTMLInputElement>} value={s.montoAbono} placeholder="0.00" autoFocus onFocus={(e) => e.target.select()}
-            onChange={(e) => a.setMontoAbono(e.target.value === '' ? '' : Number(e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); a.manejarConfirmarAbono(); } }}
+            onChange={(e) => a.setMontoAbono(e.target.value === '' ? '' : Number(e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); a.manejarConfirmarAbono(metodo); } }}
             className="text-center h-14 rounded-full border-[#2e2e2e] bg-[#252526] pl-20 text-[22px] font-bold tabular-nums text-slate-50" />
         </div>
       </label>
+      <div role="radiogroup" aria-label="Forma de pago del abono" className="grid grid-cols-2 gap-1 rounded-full bg-[#252526] p-1">
+        {(['Efectivo', 'Tarjeta'] as const).map((x) => (
+          <button key={x} type="button" role="radio" aria-checked={metodo === x} onClick={() => setMetodo(x)} disabled={s.procesandoGuardado} style={metodo === x ? BLANCO : undefined}
+            className={cn('inline-flex h-9 items-center justify-center gap-2 rounded-full text-[13.5px] font-semibold transition-colors', metodo === x ? 'bg-sky-600' : 'text-slate-400 hover:text-slate-200')}>
+            {x === 'Tarjeta' ? <CreditCard className="h-4 w-4" /> : <Banknote className="h-4 w-4" />}{x}
+          </button>
+        ))}
+      </div>
       <p className={cn('flex justify-between px-1 text-[13.5px]', abono > 0 ? 'text-emerald-400' : 'text-slate-500')}>
         <span>Queda después del abono</span><span className="font-bold tabular-nums">{qq(Math.max(0, deuda - abono))}</span>
       </p>
       <div className="mt-auto flex justify-end gap-2">
         <Secundario onClick={() => a.setDialogoAbonoAbierto(false)} disabled={s.procesandoGuardado}>Volver</Secundario>
-        <Principal onClick={a.manejarConfirmarAbono} disabled={!abono || abono <= 0 || s.procesandoGuardado} cargando={s.procesandoGuardado}>
-          {!s.procesandoGuardado && <Check className="h-4 w-4" />}Confirmar abono · {qq(abono)}
+        <Principal onClick={() => a.manejarConfirmarAbono(metodo)} disabled={!abono || abono <= 0 || s.procesandoGuardado} cargando={s.procesandoGuardado}>
+          {!s.procesandoGuardado && <Check className="h-4 w-4" />}Abonar {qq(abono)} {metodo === 'Tarjeta' ? 'con tarjeta' : 'en efectivo'}
         </Principal>
       </div>
     </div>
@@ -72,7 +82,7 @@ export function PagoDividido(d: D) {
     <Dialog open={s.dialogoPagoAbierto} onOpenChange={cerrar}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={(e) => ocupado && e.preventDefault()}
         className="max-w-[820px] gap-0 overflow-hidden rounded-[26px] border-[#2e2e2e] bg-[#1e1e1e] p-0 text-slate-100 sm:p-0">
-        <div className="grid grid-cols-[290px_1fr]">
+        <div className="grid grid-cols-[minmax(0,250px)_minmax(0,1fr)] lg:grid-cols-[290px_minmax(0,1fr)]">
           <aside className="flex h-[460px] flex-col gap-3 bg-[#252526] p-6">
             <div className="text-center">
               <DialogTitle className="flex items-center justify-center gap-2 text-[22px] font-bold text-slate-50"><Banknote className="h-[22px] w-[22px] text-emerald-400" />{credito ? 'Liquidar crédito' : 'Cobrar cuenta'}</DialogTitle>
@@ -142,11 +152,15 @@ export function PagoDividido(d: D) {
                     );
                   })}
                 </ul>
-                <div className="mt-3 flex items-center gap-2">
-                  <Secundario className="px-3" onClick={() => cerrar(false)} disabled={ocupado}>Cancelar</Secundario>
-                  <button type="button" onClick={abrirAbono} disabled={sinMonto} className="ml-auto h-11 inline-flex items-center gap-2 rounded-full bg-amber-500/15 px-4 text-[14px] font-semibold text-amber-400 hover:bg-amber-500/25 disabled:opacity-50"><Coins className="h-4 w-4" />Abono</button>
-                  <button type="button" onClick={() => a.setVistaDialogo('confirmarTarjeta')} disabled={sinMonto} className="h-11 inline-flex items-center gap-2 rounded-full bg-[#252526] px-4 text-[14px] font-semibold text-slate-200 hover:bg-[#313131] disabled:opacity-50"><CreditCard className="h-4 w-4 text-sky-400" />Tarjeta</button>
-                  <Principal tono="emerald" className="whitespace-nowrap" onClick={() => a.procederConPago('Efectivo')} disabled={sinMonto} cargando={ocupado}>Efectivo · {qq(s.montoAPagarDialogo)}</Principal>
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                  <Secundario className="mr-auto px-3" onClick={() => cerrar(false)} disabled={ocupado}>Cancelar</Secundario>
+                  <button type="button" onClick={abrirAbono} disabled={sinMonto} className="h-11 inline-flex items-center gap-2 rounded-full bg-amber-500/15 px-3 text-[14px] font-semibold text-amber-400 hover:bg-amber-500/25 disabled:opacity-50"><Coins className="h-4 w-4" />Abono</button>
+                  <button type="button" onClick={() => a.setVistaDialogo('confirmarTarjeta')} disabled={sinMonto} className="h-11 inline-flex items-center gap-2 rounded-full bg-[#252526] px-3 text-[14px] font-semibold text-slate-200 hover:bg-[#313131] disabled:opacity-50"><CreditCard className="h-4 w-4 text-sky-400" />Tarjeta</button>
+                  {/* Al cobrar, el monto sigue ocupando su lugar detrás del giro: el botón no cambia de tamaño ni mueve la lista. */}
+                  <Principal tono="emerald" className="relative whitespace-nowrap px-4" onClick={() => a.procederConPago('Efectivo')} disabled={sinMonto}>
+                    <span className={cn(ocupado && 'opacity-0')}>Efectivo · {qq(s.montoAPagarDialogo)}</span>
+                    {ocupado && <Loader2 aria-label="Cobrando" className="absolute inset-0 m-auto h-5 w-5 animate-spin" />}
+                  </Principal>
                 </div>
               </>
             )}

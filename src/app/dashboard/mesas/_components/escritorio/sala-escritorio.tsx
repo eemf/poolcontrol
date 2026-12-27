@@ -5,12 +5,12 @@ import { useResumenSala } from '../income-summary';
 import { datos, useAhora, type M } from './comun';
 import { AccionesPanel, CuentaPanel } from './cuenta-panel';
 import { CobrosPanel } from './cobros-panel';
-import { Acciones, Anillo, BarraSala, Cabecera, ordenar } from './anillo-piezas';
+import { Acciones, Anillo, BarraSala, Cabecera } from './anillo-piezas';
 
 /** Sala de juegos en escritorio (diseño Anillos con panel): todas las estaciones como tarjetas; al lado lo cobrado en el turno, solo cuando ya hay cobros. */
 export function SalaEscritorio({ m }: { m: M }) {
   const ahora = useAhora();
-  const lista = ordenar(m, ahora);
+  const lista = m.mesasData ?? []; // siempre por número de mesa: una tarjeta no cambia de lugar al iniciar o cobrar
   const { resumen, totalGeneral } = useResumenSala(m.generalesRef, m.sucursalId);
   const conCobros = resumen.length > 0;
   return (

@@ -4,7 +4,7 @@ import { SignoQ } from '@/components/ui/signo-q';
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { toDate } from '@/lib/firebase/servicios/utils';
-import { AlertTriangle, CheckCircle, CreditCard, Dices, Gamepad2, Pencil } from 'lucide-react';
+import { AlertTriangle, CheckCircle, CreditCard, Dices, Gamepad2, Hand, Pencil } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { InputNumero } from '@/components/ui/input-numero';
 import { cn } from '@/lib/utils';
@@ -98,6 +98,9 @@ export function CobroDividido(p: BillingDialogProps) {
               </div>
               <div className="flex justify-between py-1.5"><span className="text-slate-400">Consumos y ajustes</span><span className="font-semibold tabular-nums text-slate-100">{qq(p.consumoFijoModal)}</span></div>
             </div>
+            {!consola && !!mesa?.numGuantes && (
+              <p className="flex items-center justify-center gap-2 rounded-full bg-amber-500/15 py-2 text-[13.5px] font-bold text-amber-400"><Hand className="h-4 w-4" />Debe devolver {mesa.numGuantes} {mesa.numGuantes === 1 ? 'guante' : 'guantes'}</p>
+            )}
             <Detalle mesa={mesa} />
           </aside>
 
@@ -172,7 +175,6 @@ function Detalle({ mesa }: { mesa: BillingDialogProps['tableToCharge'] }) {
     mesa.horaInicio ? ['Inicio', format(toDate(mesa.horaInicio), 'h:mm a')] : null,
     ['Modo', mesa.modoJuego === 'definido' ? 'Tiempo definido' : 'Tiempo libre'],
     mesa.numControles ? ['Controles', String(mesa.numControles)] : null,
-    mesa.numGuantes ? ['Guantes', String(mesa.numGuantes)] : null,
   ].filter(Boolean) as string[][];
   return (
     <div className="flex min-h-0 flex-1 flex-col border-t border-dashed border-[#2e2e2e] pt-3 text-[13px]">

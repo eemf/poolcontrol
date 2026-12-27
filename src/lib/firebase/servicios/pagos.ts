@@ -1,5 +1,5 @@
 'use client';
-import { doc, type DocumentReference, runTransaction, Timestamp, Firestore, increment, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { doc, type DocumentReference, type Transaction, runTransaction, Timestamp, Firestore, increment, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import type { Venta, DetalleVenta, Pago, Cliente, Generales, TrasladoCuentaInterSucursal } from '@/lib/tipos';
 import { validarSucursal } from './utils';
 import { registrarAuditoria } from './auditoria';
@@ -50,6 +50,12 @@ const aplicarActualizacionTraslados = (
             fechaUltimoPago: Timestamp.now(),
         });
     });
+};
+
+/** Suma a la caja lo recibido con tarjeta: las monedas llevan su propio contador, igual que en el pago completo. */
+const sumarTarjetaACaja = (transaction: Transaction, generalesRef: DocumentReference, ventas: number, monedas: number) => {
+    if (ventas > 0) transaction.update(generalesRef, { totalVentasTarjeta: increment(ventas) });
+    if (monedas > 0) transaction.update(generalesRef, { totalMonedasTarjeta: increment(monedas), acumuladoMonedasTarjeta: increment(monedas) });
 };
 
 /**
@@ -121,13 +127,15 @@ export async function registrarAbonoACuenta(
 
             const nuevoSaldoDetalle = detalle.saldo - montoAAplicar;
             abonoRestante -= montoAAplicar;
-            const yaPagadoConTarjeta = (detalle.pagadoTarjeta ?? 0) > 0;
-            const metodoPagoItem = yaPagadoConTarjeta ? 'Mixto' : 'Efectivo';
+            const conTarjeta = metodoPago === 'Tarjeta';
+            const pagadoConOtro = (conTarjeta ? detalle.pagadoEfectivo : detalle.pagadoTarjeta) || 0;
+            const metodoPagoItem = pagadoConOtro > 0 ? 'Mixto' : metodoPago;
             
             return {
                 ...detalle,
                 saldo: nuevoSaldoDetalle,
-                pagadoEfectivo: (detalle.pagadoEfectivo || 0) + montoAAplicar,
+                pagadoEfectivo: (detalle.pagadoEfectivo || 0) + (conTarjeta ? 0 : montoAAplicar),
+                pagadoTarjeta: (detalle.pagadoTarjeta || 0) + (conTarjeta ? montoAAplicar : 0),
                 estado: nuevoSaldoDetalle < 0.01 ? 'Pagada' : 'Pendiente de pago',
                 metodoPago: nuevoSaldoDetalle < 0.01 ? metodoPagoItem : detalle.metodoPago,
             } as DetalleVenta;
@@ -197,7 +205,7 @@ export async function registrarAbonoACuenta(
 
         // Actualizar contadores globales de ingresos
         if (metodoPago === 'Tarjeta') {
-            transaction.update(generalesRef, { totalVentasTarjeta: increment(montoAbono) });
+            sumarTarjetaACaja(transaction, generalesRef, abonoAplicadoAOtros + abonoAplicadoAMesas, abonoAplicadoAMonedas);
         } else {
             if (abonoAplicadoAOtros > 0) transaction.update(generalesRef, { totalEfectivo: increment(abonoAplicadoAOtros) });
             if (abonoAplicadoAMesas > 0) transaction.update(generalesRef, { totalMesas: increment(abonoAplicadoAMesas) });
@@ -231,12 +239,13 @@ export async function registrarAbonoACuenta(
             categoria: 'ventas',
             accion: 'abono_registrado',
             titulo: `Abono a cuenta #${venta.idVenta}`,
-            descripcion: `${venta.nombreCliente} - Abono de Q${montoAbono.toFixed(2)} (Saldo rest: Q${(venta.saldo - montoAbono).toFixed(2)})`,
+            descripcion: `${venta.nombreCliente} - Abono de Q${montoAbono.toFixed(2)} (Saldo rest: Q${(venta.saldo - montoAbono).toFixed(2)}) (${metodoPago})`,
             detalles: {
                 idVenta: venta.idVenta,
                 ventaDocId: ventaId,
                 cliente: venta.nombreCliente,
                 montoAbonado: montoAbono,
+                metodoDePago: metodoPago,
                 saldoAnterior: venta.saldo,
                 saldoRestante: venta.saldo - montoAbono,
             }
@@ -1062,8 +1071,8 @@ export async function registrarAbonoGeneral(
 
                 const nuevoSaldoDetalle = detalle.saldo - montoAplicar;
                 montoLocalRestante -= montoAplicar;
-                const yaPagadoConTarjeta = (detalle.pagadoTarjeta ?? 0) > 0;
-                const metodoPagoItem = yaPagadoConTarjeta ? 'Mixto' : metodoDePago;
+                const pagadoConOtro = (metodoDePago === 'Tarjeta' ? detalle.pagadoEfectivo : detalle.pagadoTarjeta) || 0;
+                const metodoPagoItem = pagadoConOtro > 0 ? 'Mixto' : metodoDePago;
 
                 return {
                     ...detalle,
@@ -1167,9 +1176,13 @@ export async function registrarAbonoGeneral(
         aplicarActualizacionTraslados(transaction, trasladosSnapsGeneral, montosPorTrasladoGeneral);
 
         // Actualizar contadores globales de caja
-        if (totalEfectivoSum > 0) transaction.update(generalesRef, { totalEfectivo: increment(totalEfectivoSum) });
-        if (totalMesasSum > 0) transaction.update(generalesRef, { totalMesas: increment(totalMesasSum) });
-        if (totalMonedasSum > 0) transaction.update(generalesRef, { totalVentasMonedas: increment(totalMonedasSum) });
+        if (metodoDePago === 'Tarjeta') {
+            sumarTarjetaACaja(transaction, generalesRef, totalEfectivoSum + totalMesasSum, totalMonedasSum);
+        } else {
+            if (totalEfectivoSum > 0) transaction.update(generalesRef, { totalEfectivo: increment(totalEfectivoSum) });
+            if (totalMesasSum > 0) transaction.update(generalesRef, { totalMesas: increment(totalMesasSum) });
+            if (totalMonedasSum > 0) transaction.update(generalesRef, { totalVentasMonedas: increment(totalMonedasSum) });
+        }
         if (totalMonedasCreditoRestar > 0) {
             transaction.update(generalesRef, { totalMonedasCredito: increment(-totalMonedasCreditoRestar) });
         }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { Hand } from 'lucide-react';
 import { CheckCircle2, Clock, Coins, CreditCard, IconoMesa, Gamepad2, Loader2, User, Users, Zap, type LucideIcon } from '@/components/movil/iconos';
 import type { TipoPagoAnticipadoMesa } from '@/lib/firebase/servicios/mesas';
 import { cn, limpiarMonto } from '@/lib/utils';
@@ -8,7 +9,7 @@ import { CampoCliente, PaginaClientes } from './buscador-cliente-movil';
 import { DivisionMovil, PaginaRevision, PieDivision, useDivision } from './division-movil';
 import { HojaMovil, Opciones, PaginaConfirmar, Seccion } from '@/components/movil/hoja';
 import type { BillingDialogProps } from './billing-dialog';
-import { AVISO, AVISO_VERDE, LISTA } from '@/components/movil/campos';
+import { AVISO, AVISO_AMBAR, AVISO_VERDE, LISTA } from '@/components/movil/campos';
 
 const q = (n: number) => `Q${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 type Forma = 'rapido' | 'cuenta' | 'dividir' | 'anticipado';
@@ -201,6 +202,12 @@ export function CobroMovil(p: BillingDialogProps) {
           </div>
         </div>
       </div>
+
+      {!consola && !!mesa?.numGuantes && (
+        <p className={cn(AVISO, AVISO_AMBAR, 'items-center justify-center font-bold')}>
+          <Hand className="h-5 w-5 shrink-0" /> Debe devolver {mesa.numGuantes} {mesa.numGuantes === 1 ? 'guante' : 'guantes'}
+        </p>
+      )}
 
       {total <= 0 && !p.isEditingCost ? (
         <p className={cn(AVISO, AVISO_VERDE, 'items-center font-medium')}>
