@@ -16,11 +16,21 @@ export function getFontScaleStorageKey(_uid?: string | null): string {
   return FONT_SCALE_STORAGE_KEY;
 }
 
+/** Sin tamaño guardado se usa el del navegador (regla `html` de globals.css); antes se forzaba 16px y la app se veía pequeña. */
+function escalaDelNavegador(): number {
+  const raiz = document.documentElement;
+  const previa = raiz.style.fontSize;
+  raiz.style.fontSize = '';
+  const px = parseFloat(getComputedStyle(raiz).fontSize);
+  raiz.style.fontSize = previa;
+  return clampFontScale((px / 16) * 100);
+}
+
 export function readStoredDeviceFontScale(): number {
   if (typeof window === 'undefined') return FONT_SCALE_DEFAULT;
   try {
     const raw = localStorage.getItem(FONT_SCALE_STORAGE_KEY);
-    if (!raw) return FONT_SCALE_DEFAULT;
+    if (!raw) return escalaDelNavegador();
     return clampFontScale(Number(raw));
   } catch {
     return FONT_SCALE_DEFAULT;

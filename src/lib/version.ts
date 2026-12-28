@@ -12,13 +12,15 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 799,
+    build: 800,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b799",
+    tagGit: "v2.0.0-b800",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "La aplicación respeta la letra grande del navegador y ya no se encoge al abrir.",
+      "Tamaño de fuente: ahora también cambia la letra de las pantallas rediseñadas.",
       "Cuadre semanal en el teléfono: al marcar un registro la pantalla ya no regresa al inicio.",
       "Diseño a dos tonos en un solo contenedor: historiales de ventas, cierres, inventario y cuadres (semanal, mensual y tragamonedas), eliminar ventas por rango, inicio y panel maestro.",
       "Barra superior: el total de tarjeta incluye las monedas pagadas con tarjeta, igual que el cierre de caja.",

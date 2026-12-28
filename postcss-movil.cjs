@@ -24,6 +24,10 @@ module.exports = () => ({
   postcssPlugin: 'pantalla-movil',
   Once(root) {
     root.walkAtRules('media', (r) => { r.params = ajustar(r.params); });
+    // Letra en rem: las clases `text-[14px]` no cambiaban con «Tamaño de fuente» ni con la letra grande del navegador.
+    root.walkDecls(/^(font-size|line-height)$/, (d) => {
+      d.value = d.value.replace(/^([\d.]+)px$/, (_, n) => `${n / 16}rem`);
+    });
   },
 });
 module.exports.postcss = true;

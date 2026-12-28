@@ -3,6 +3,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tamaño base: respeta la letra grande del navegador (hasta 130%) y nunca baja de 16px.
+   El tamaño guardado en el equipo (user-font-scale-sync) va en línea y manda sobre este. */
+html { font-size: clamp(16px, 100%, 21px); }
+
 @layer base {
   :root, .theme-default {
     --background: 216 27% 96%; /* #F3F5F8 */
