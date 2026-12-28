@@ -79,12 +79,12 @@ export function ListaUsuariosMaestro(p: ListaUsuariosMaestroProps) {
           texto={searchTerm || filtroAcceso !== 'todos' ? 'Cambia el filtro o la búsqueda.' : 'Usa «Nuevo usuario» para agregar al primero.'} />
       ) : (
         <div className="grid grid-cols-[300px_minmax(0,1fr)] min-h-[440px] border-t border-[#2e2e2e]">
-          <nav aria-label="Usuarios" className="border-r border-[#2e2e2e] py-3">
+          <nav aria-label="Usuarios" className="bg-[#252526] py-3">
             {usuarios.map((x) => {
               const activo = x.docId === u.docId
               return (
                 <button key={x.docId} type="button" onClick={() => setId(x.docId)} aria-current={activo}
-                  className={cn('relative w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors', activo ? 'bg-[#252526]' : 'hover:bg-[#252526]')}>
+                  className={cn('relative w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors', activo ? 'bg-[#1e1e1e]' : 'hover:bg-[#2e2e2e]')}>
                   {activo && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0078D4]" />}
                   <span className="h-9 w-9 shrink-0 rounded-full bg-sky-500/10 text-sky-400 grid place-items-center text-[12px] font-bold">{iniciales(x.nombre)}</span>
                   <span className="min-w-0 flex-1">

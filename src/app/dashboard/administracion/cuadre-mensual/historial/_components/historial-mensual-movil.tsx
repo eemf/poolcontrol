@@ -2,9 +2,9 @@
 
 import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useState } from 'react';
-import { format, subMonths } from 'date-fns';
+import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { doc, getDoc, type Firestore } from 'firebase/firestore';
+import type { Firestore } from 'firebase/firestore';
 import { ArrowRight, CalendarCheck, Loader2 } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { CIFRA } from '@/components/movil/fuentes';
@@ -16,20 +16,11 @@ import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { FilaMov, PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import { Cabecera } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import { useHistorialCuadreMensual, type CuadreMensualConId as C } from '../_hooks/use-historial-cuadre-mensual';
+import { mes, useSemanas } from '../_hooks/use-semanas-mensual';
 import { LISTA, NOTA } from '@/components/movil/campos';
 
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
 const fecha = (c: C) => format(c.fecha.toDate(), 'd MMM yyyy · h:mm a', { locale: es });
-const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-/** Mes al que corresponde el cuadre (mismo criterio que la vista de escritorio). */
-const mes = (c: C) => {
-  if (c.fechaPeriodo) return mayus(format(c.fechaPeriodo.toDate(), 'MMMM yyyy', { locale: es }));
-  const [y, m] = (c.mesCorrespondiente || '').split('-').map(Number);
-  if (y && m) return mayus(format(new Date(y, m - 1, 1), 'MMMM yyyy', { locale: es }));
-  const f = new Date(c.fecha.toDate().getTime() - 5 * 3600 * 1000);
-  return mayus(format(f.getDate() <= 20 ? subMonths(f, 1) : f, 'MMMM yyyy', { locale: es }));
-};
-
 /** Historial de cuadres mensuales en una hoja emergente; el hook solo se monta la primera vez que se abre. */
 export function HojaHistorialMensual({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [usada, setUsada] = useState(open);
@@ -83,16 +74,7 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
 /** Detalle: lo liquidado y entre qué cuentas, el cálculo (sin ceros) y las semanas que entraron. */
 function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | null; sucursalId: string | null }) {
   const r = c.resumen;
-  const [semanas, setSemanas] = useState<any[] | null>(null);
-  useEffect(() => {
-    if (!firestore || !sucursalId) return;
-    let vivo = true;
-    Promise.all((c.idsCuadresProcesados || []).map((id) => getDoc(doc(firestore, `sucursales/${sucursalId}/cuadre_semanal`, id))))
-      .then((ds) => vivo && setSemanas(ds.filter((d) => d.exists()).map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a: any, b: any) => (b.fecha?.toMillis?.() || 0) - (a.fecha?.toMillis?.() || 0))))
-      .catch(() => vivo && setSemanas([]));
-    return () => { vivo = false; };
-  }, [c, firestore, sucursalId]);
+  const semanas = useSemanas(c, firestore, sucursalId);
 
   const filas: [string, number, boolean][] = [
     ['Efectivo', r.totalIngresosEfectivo, true], ['Tarjeta', r.totalIngresosTarjeta, true], ['Tragamonedas', r.totalIngresosTragamonedas ?? 0, true],

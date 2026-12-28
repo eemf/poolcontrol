@@ -17,6 +17,65 @@ import { useGruposSemanal, type Grupo, type Item, type S } from './grupos-semana
 
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
 
+type Acciones = { marcar: S['handleSelect']; abrir: (key: string) => void };
+
+// Seccion y Lado van fuera de la pantalla: definidas dentro se volvían a crear con cada toque y la página saltaba al inicio.
+function Seccion({ titulo, items, entra, marcar, abrir }: { titulo: string; items: Item[]; entra: boolean } & Acciones) {
+  if (!items.length) return null;
+  const todos = items.every((i) => i.marcado);
+  // Total del grupo: sin nada marcado muestra el de todos sus registros; al marcar, solo lo marcado.
+  const sel = items.filter((i) => i.marcado);
+  const total = (sel.length ? sel : items).reduce((t, i) => t + i.monto, 0);
+  return (
+    <section className="mt-4">
+      <div className="flex items-end justify-between gap-2 border-b border-[#EEF1F6] pb-1.5">
+        <div className="min-w-0 leading-tight">
+          <h3 className="text-[13px] font-semibold text-[#5A6B85]">{titulo} · {sel.length ? `${sel.length} de ${items.length}` : items.length}</h3>
+          <p className={cn('mt-0.5 text-[16px] font-bold tabular-nums', !sel.length ? 'text-[#8A97AB]' : entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(total)}</p>
+        </div>
+        <button type="button" onClick={() => items.forEach((i) => (todos ? i.marcado : !i.marcado) && marcar(i.id, !todos, i.tipo))}
+          className="shrink-0 whitespace-nowrap text-[13.5px] font-semibold text-[#0B7C77]">{todos ? 'Quitar todo' : 'Marcar todo'}</button>
+      </div>
+      <div className="divide-y divide-[#EEF1F6]">
+        {items.map((i) => (
+          <div key={i.key} className="flex items-center gap-3">
+            <button type="button" onClick={() => marcar(i.id, !i.marcado, i.tipo)} aria-pressed={i.marcado} aria-label={i.marcado ? 'Quitar del cuadre' : 'Marcar para el cuadre'}
+              className="-ml-1 p-1 shrink-0 active:opacity-60">
+              <span className={cn('h-6 w-6 rounded-full grid place-items-center border-2', i.marcado ? 'bg-[#0B7C77] border-[#0B7C77] text-white' : 'border-[#C9D3E1]')}>
+                {i.marcado && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+              </span>
+            </button>
+            {/* Tocar el resto de la fila abre el detalle del registro. */}
+            <button type="button" onClick={() => abrir(i.key)} className="flex-1 min-w-0 py-2.5 flex items-center gap-2 text-left active:bg-[#F6F8FB]">
+              <span className="flex-1 min-w-0 leading-tight">
+                <span className="block text-[15px] font-semibold break-words">{i.titulo}</span>
+                <span className="block text-[12.5px] text-[#8A97AB] mt-0.5 break-words">{i.sub}</span>
+              </span>
+              <span className={cn('text-[15px] font-bold tabular-nums shrink-0', !i.marcado ? 'text-[#8A97AB]' : entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(i.monto)}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#B7C1D1]" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Entradas o salidas: título con el total marcado y, debajo, una lista por cada sección.
+function Lado({ titulo, grupos, entra, ...acciones }: { titulo: string; grupos: Grupo[]; entra: boolean } & Acciones) {
+  if (!grupos.length) return null;
+  const total = grupos.flatMap((g) => g.items).filter((i) => i.marcado).reduce((t, i) => t + i.monto, 0);
+  return (
+    <div className="mt-6">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-[17px] font-bold">{titulo}</h2>
+        <span className={cn('text-[15px] font-bold tabular-nums', entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(total)}</span>
+      </div>
+      {grupos.map((g) => <Seccion key={g.titulo} titulo={g.titulo} items={g.items} entra={entra} {...acciones} />)}
+    </div>
+  );
+}
+
 /** Cuadre semanal en el teléfono: marca lo que entra y lo que sale; el balance se calcula arriba y se procesa abajo. */
 export function CuadreSemanalMovil({ s }: { s: S }) {
   const [cuenta, setCuenta] = useState<'origen' | 'destino' | null>(null);
@@ -35,62 +94,6 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
   const tot = s.totalesCalculados;
   const nombreCuenta = (id: string) => s.cuentas.find((c: any) => c.id === id)?.nombre || 'Elegir';
 
-  const Seccion = ({ titulo, items, entra }: { titulo: string; items: Item[]; entra: boolean }) => {
-    if (!items.length) return null;
-    const todos = items.every((i) => i.marcado);
-    // Total del grupo: sin nada marcado muestra el de todos sus registros; al marcar, solo lo marcado.
-    const sel = items.filter((i) => i.marcado);
-    const total = (sel.length ? sel : items).reduce((t, i) => t + i.monto, 0);
-    return (
-      <section className="mt-4">
-        <div className="flex items-end justify-between gap-2 border-b border-[#EEF1F6] pb-1.5">
-          <div className="min-w-0 leading-tight">
-            <h3 className="text-[13px] font-semibold text-[#5A6B85]">{titulo} · {sel.length ? `${sel.length} de ${items.length}` : items.length}</h3>
-            <p className={cn('mt-0.5 text-[16px] font-bold tabular-nums', !sel.length ? 'text-[#8A97AB]' : entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(total)}</p>
-          </div>
-          <button type="button" onClick={() => items.forEach((i) => (todos ? i.marcado : !i.marcado) && s.handleSelect(i.id, !todos, i.tipo))}
-            className="shrink-0 whitespace-nowrap text-[13.5px] font-semibold text-[#0B7C77]">{todos ? 'Quitar todo' : 'Marcar todo'}</button>
-        </div>
-        <div className="divide-y divide-[#EEF1F6]">
-          {items.map((i) => (
-            <div key={i.key} className="flex items-center gap-3">
-              <button type="button" onClick={() => s.handleSelect(i.id, !i.marcado, i.tipo)} aria-pressed={i.marcado} aria-label={i.marcado ? 'Quitar del cuadre' : 'Marcar para el cuadre'}
-                className="-ml-1 p-1 shrink-0 active:opacity-60">
-                <span className={cn('h-6 w-6 rounded-full grid place-items-center border-2', i.marcado ? 'bg-[#0B7C77] border-[#0B7C77] text-white' : 'border-[#C9D3E1]')}>
-                  {i.marcado && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                </span>
-              </button>
-              {/* Tocar el resto de la fila abre el detalle del registro. */}
-              <button type="button" onClick={() => setDetalle(i.key)} className="flex-1 min-w-0 py-2.5 flex items-center gap-2 text-left active:bg-[#F6F8FB]">
-                <span className="flex-1 min-w-0 leading-tight">
-                  <span className="block text-[15px] font-semibold break-words">{i.titulo}</span>
-                  <span className="block text-[12.5px] text-[#8A97AB] mt-0.5 break-words">{i.sub}</span>
-                </span>
-                <span className={cn('text-[15px] font-bold tabular-nums shrink-0', !i.marcado ? 'text-[#8A97AB]' : entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(i.monto)}</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[#B7C1D1]" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-    );
-  };
-
-  // Entradas o salidas: título con el total marcado y, debajo, una lista por cada sección.
-  const Lado = ({ titulo, grupos, entra }: { titulo: string; grupos: Grupo[]; entra: boolean }) => {
-    if (!grupos.length) return null;
-    const total = grupos.flatMap((g) => g.items).filter((i) => i.marcado).reduce((t, i) => t + i.monto, 0);
-    return (
-      <div className="mt-6">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[17px] font-bold">{titulo}</h2>
-          <span className={cn('text-[15px] font-bold tabular-nums', entra ? 'text-[#1F8A4C]' : 'text-[#C0392B]')}>{entra ? '+' : '−'}{q(total)}</span>
-        </div>
-        {grupos.map((g) => <Seccion key={g.titulo} titulo={g.titulo} items={g.items} entra={entra} />)}
-      </div>
-    );
-  };
-
   return (
     <div style={{ fontFamily: 'var(--font-texto)' }}
       className={cn(fuenteTexto.variable, 'md:hidden -mx-4 -mt-4 -mb-28 sm:-mx-6 sm:-mt-6 sm:-mb-28 min-h-[100dvh] flex flex-col bg-white px-5 pt-4 pb-[9.5rem] text-[#14284B] antialiased')}>
@@ -108,8 +111,8 @@ export function CuadreSemanalMovil({ s }: { s: S }) {
             <p className="text-[13.5px] text-[#5A6B85] tabular-nums">Balance de lo marcado · entra <b className="text-[#1F8A4C]">{q(tot.ingresos)}</b> · sale <b className="text-[#C0392B]">{q(tot.egresos)}</b></p>
           </div>
 
-          <Lado titulo="Entradas" grupos={entradas} entra />
-          <Lado titulo="Salidas" grupos={salidas} entra={false} />
+          <Lado titulo="Entradas" grupos={entradas} entra marcar={s.handleSelect} abrir={setDetalle} />
+          <Lado titulo="Salidas" grupos={salidas} entra={false} marcar={s.handleSelect} abrir={setDetalle} />
 
           <section className="mt-6">
             <h2 className="text-[17px] font-bold mb-2">Liquidar</h2>

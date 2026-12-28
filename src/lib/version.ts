@@ -12,13 +12,15 @@ export interface ReleaseItem {
 export const releaseHistory: ReleaseItem[] = [
   {
     version: "2.0.0",
-    build: 796,
+    build: 799,
     fecha: "2026-12-21",
     estado: "publicada_actual",
     tipo: "Compilación",
-    tagGit: "v2.0.0-b796",
+    tagGit: "v2.0.0-b799",
     descripcion: "Pruebas · Permisos: rediseño de escritorio dividido a dos tonos",
     cambios: [
+      "Cuadre semanal en el teléfono: al marcar un registro la pantalla ya no regresa al inicio.",
+      "Diseño a dos tonos en un solo contenedor: historiales de ventas, cierres, inventario y cuadres (semanal, mensual y tragamonedas), eliminar ventas por rango, inicio y panel maestro.",
       "Barra superior: el total de tarjeta incluye las monedas pagadas con tarjeta, igual que el cierre de caja.",
       "Caja: al anular una venta o cambiar la forma de pago, las monedas pagadas con tarjeta ya no se cuentan dos veces.",
       "Cobro de mesas: muestra cuántos guantes se deben devolver.",

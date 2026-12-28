@@ -29,13 +29,13 @@ export function HistorialInventarioEscritorio({ regresar }: { regresar: string }
       <EncabezadoAcento titulo="Historial de inventario" descripcion="Revisiones físicas y los ajustes de stock que dejaron." icono={History}
         accesos={<Link href={regresar} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1e1e1e] px-4 text-[13.5px] font-semibold text-slate-200 hover:bg-[#313131]"><ArrowLeft className="h-4 w-4 text-sky-400" />Regresar</Link>} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section className="flex flex-col gap-3 rounded-[22px] bg-[#1e1e1e] p-4 lg:h-[calc(100dvh-12.5rem)]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[26px] bg-[#1e1e1e] lg:h-[calc(100dvh-12.5rem)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <section className="flex min-h-0 flex-col gap-3 bg-[#252526] p-5">
           <label className="relative block">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input value={h.filtro} onChange={(e) => { h.setFiltro(e.target.value); setVer(PASO); setElegidoId(null); }} placeholder="# de revisión, producto u observación"
               onKeyDown={(e) => e.key === 'Escape' && h.setFiltro('')}
-              className="h-11 w-full rounded-full border border-[#2e2e2e] bg-[#252526] pl-10 pr-4 text-[14px] text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none" />
+              className="h-11 w-full rounded-full border border-[#2e2e2e] bg-[#1e1e1e] pl-10 pr-4 text-[14px] text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none" />
           </label>
 
           <div className="px-1">
@@ -56,13 +56,13 @@ export function HistorialInventarioEscritorio({ regresar }: { regresar: string }
                 {!h.filtro && <p className="max-w-[260px] text-[13px] text-slate-400">Las revisiones que guardes desde Inventario aparecerán aquí.</p>}
               </div>
             ) : (
-              <ul className="divide-y divide-[#2e2e2e]">
+              <ul className="space-y-0.5">
                 {lista.map((x) => {
                   const on = elegido?.id === x.id, n = cambiosDe(x).length;
                   return (
                     <li key={x.id}>
                       <button type="button" onClick={() => setElegidoId(x.id)}
-                        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors', on ? 'bg-[#252526]' : 'hover:bg-[#252526]')}>
+                        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors', on ? 'bg-[#1e1e1e]' : 'hover:bg-[#2e2e2e]')}>
                         <span className="min-w-0 flex-1 leading-tight">
                           <span className="flex items-center gap-2 text-[14.5px] font-bold text-slate-50">
                             #{x.idAjuste}<span className="font-medium text-slate-400">{format(fechaDe(x), "EEE d 'de' MMM, h:mm a", { locale: es })}</span>
@@ -77,12 +77,12 @@ export function HistorialInventarioEscritorio({ regresar }: { regresar: string }
               </ul>
             )}
             {hayMas && !h.isLoading && lista.length > 0 && (
-              <button type="button" onClick={verMas} className="mx-auto mt-3 flex h-10 items-center rounded-full bg-[#252526] px-5 text-[13.5px] font-semibold text-slate-200 hover:bg-[#313131]">Ver más</button>
+              <button type="button" onClick={verMas} className="mx-auto mt-3 flex h-10 items-center rounded-full bg-[#1e1e1e] px-5 text-[13.5px] font-semibold text-slate-200 hover:bg-[#313131]">Ver más</button>
             )}
           </div>
         </section>
 
-        <section className="rounded-[22px] bg-[#1e1e1e] p-6 lg:h-[calc(100dvh-12.5rem)] lg:overflow-y-auto custom-scrollbar">
+        <section className="min-h-0 p-6 lg:overflow-y-auto custom-scrollbar">
           {elegido ? <DetalleAjuste key={elegido.id} a={elegido} /> : (
             <div className="flex h-full min-h-[360px]">
               <Ilustracion icono={<ClipboardList className="h-9 w-9" />} tono="sky" titulo="Elige una revisión" texto="Toca una revisión de la lista para ver qué productos cambiaron." />

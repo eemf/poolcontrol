@@ -28,13 +28,13 @@ export function FichaSucursales({ sucursales, onIngresar, onEditar, onEliminar, 
   return (
     <div className={cn('grid grid-cols-[280px_minmax(0,1fr)] min-h-[520px]', !sinMarco && 'rounded-3xl border border-[#2e2e2e] bg-[#1e1e1e] overflow-hidden')}>
       {/* Lista */}
-      <nav aria-label="Sucursales" className="border-r border-[#2e2e2e] py-3">
+      <nav aria-label="Sucursales" className="bg-[#252526] py-3">
         {sucursales.map((x) => {
           const activa = x.docId === s.docId;
           const est = suscripcionDe(x)?.estado;
           return (
             <button key={x.docId} type="button" onClick={() => setId(x.docId)} aria-current={activa}
-              className={cn('relative w-full flex items-center gap-3 px-5 py-3 text-left transition-colors', activa ? 'bg-[#252526]' : 'hover:bg-[#252526]')}>
+              className={cn('relative w-full flex items-center gap-3 px-5 py-3 text-left transition-colors', activa ? 'bg-[#1e1e1e]' : 'hover:bg-[#2e2e2e]')}>
               {activa && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0078D4]" />}
               <span className={cn('h-2 w-2 rounded-full shrink-0', est ? ESTADO[est].punto : 'bg-slate-500')} />
               <span className="min-w-0 flex-1">

@@ -28,6 +28,7 @@ html.light {
   html.light [class~="border-[#48484a]"] { border-color: var(--ec-borde-fuerte) !important; }
   html.light [class~="data-[state=open]:border-[#2e2e2e]"][data-state=open] { border-color: var(--ec-borde) !important; }
   html.light [class~="data-[state=unchecked]:bg-[#313131]"][data-state=unchecked] { background-color: var(--ec-borde-fuerte) !important; }
+  html.light [class~="bg-[#313131]"] { background-color: var(--ec-hover) !important; }
   html.light [class~="hover:border-[#383838]"]:hover { border-color: var(--ec-borde-fuerte) !important; }
   html.light [class~="hover:border-[#3c3c3c]"]:hover { border-color: var(--ec-borde-fuerte) !important; }
   html.light [class~="text-slate-50"] { color: var(--ec-texto) !important; }

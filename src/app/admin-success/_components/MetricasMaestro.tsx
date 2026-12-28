@@ -102,9 +102,9 @@ export function MetricasMaestro({
                 )}
             </section>
 
-            <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-5">
+            <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#2e2e2e] bg-[#1e1e1e] xl:grid-cols-[minmax(0,1fr)_320px]">
                 {/* Sucursales */}
-                <section className="rounded-3xl bg-[#1e1e1e] border border-[#2e2e2e] overflow-hidden">
+                <section>
                     <header className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
                         <div>
                             <h2 className="text-[16px] font-bold text-slate-100">Sucursales</h2>
@@ -153,7 +153,7 @@ export function MetricasMaestro({
                 </section>
 
                 {/* Planes y vigencia */}
-                <section className="rounded-3xl bg-[#1e1e1e] border border-[#2e2e2e] p-6 space-y-7">
+                <section className="space-y-7 bg-[#252526] p-6">
                     <div>
                         <h2 className="text-[16px] font-bold text-slate-100">Planes</h2>
                         <div className="mt-4 flex h-2.5 gap-1 overflow-hidden rounded-full bg-[#2e2e2e]">

@@ -51,7 +51,7 @@ export function EstiloTablero({ d, tipo }: { d: D; tipo?: TipoGrafica }) {
           <RendimientoPestanas d={d} valor={vista} onChange={setVista} alto={300} tipo={tipo} />
         </div>
 
-        <aside className="border-l border-[#2e2e2e] p-7 space-y-6">
+        <aside className="bg-[#252526] p-7 space-y-6">
           <h3 className="text-[14px] font-semibold text-slate-200">Ocupación</h3>
           <Anillo pct={m.percBillar} color="#0284c7" titulo="Mesas de billar" detalle={`${m.ocupadasBillar} de ${m.totalBillar} ocupadas`} />
           <Anillo pct={m.percConsola} color="#a855f7" titulo="Consolas" detalle={`${m.ocupadasConsola} de ${m.totalConsola} ocupadas`} />

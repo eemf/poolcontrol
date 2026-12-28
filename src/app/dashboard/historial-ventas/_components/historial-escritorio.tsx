@@ -37,18 +37,18 @@ export function HistorialEscritorio({ regresar }: { regresar: string }) {
     <div className="flex flex-col gap-5 font-body">
       <EncabezadoAcento titulo="Historial de ventas" descripcion="Cobros y abonos por turno." icono={History}
         accesos={<Link href={regresar} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1e1e1e] px-4 text-[13.5px] font-semibold text-slate-200 hover:bg-[#313131]"><ArrowLeft className="h-4 w-4 text-sky-400" />Regresar</Link>} />
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section className="flex flex-col gap-3 rounded-[22px] bg-[#1e1e1e] p-4 lg:h-[calc(100dvh-12.5rem)]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[26px] bg-[#1e1e1e] lg:h-[calc(100dvh-12.5rem)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <section className="flex min-h-0 flex-col gap-3 bg-[#252526] p-5">
           <div className="flex items-center gap-2">
             {buscando ? (
               <label className="relative block flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input value={h.filtro} onChange={(e) => h.setFiltro(e.target.value)} placeholder="# de venta, # de pago o cliente" autoFocus
                   onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); cerrarBuscar(); } }}
-                  className="h-11 w-full rounded-full border border-[#2e2e2e] bg-[#252526] pl-10 pr-4 text-[14px] text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none" />
+                  className="h-11 w-full rounded-full border border-[#2e2e2e] bg-[#1e1e1e] pl-10 pr-4 text-[14px] text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none" />
               </label>
             ) : (
-              <div role="tablist" className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-[#252526] p-1">
+              <div role="tablist" className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-[#1e1e1e] p-1">
                 {([[false, 'Turno actual'], [true, 'Todas']] as const).map(([todas, t]) => {
                   const on = h.mostrarTodas === todas;
                   return (
@@ -61,7 +61,7 @@ export function HistorialEscritorio({ regresar }: { regresar: string }) {
               </div>
             )}
             <button type="button" onClick={() => (buscando ? cerrarBuscar() : setBuscar(true))} aria-label={buscando ? 'Cerrar búsqueda' : 'Buscar venta'} title={buscando ? 'Cerrar búsqueda' : 'Buscar venta'}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#252526] text-slate-300 hover:bg-[#313131]">
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#1e1e1e] text-slate-300 hover:bg-[#313131]">
               {buscando ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </button>
           </div>
@@ -91,13 +91,13 @@ export function HistorialEscritorio({ regresar }: { regresar: string }) {
                 texto={!h.mostrarTodas && !h.filtro ? 'Toca Todas para ver los turnos anteriores.' : undefined} />
             </div>
           ) : (
-            <ul className="-mx-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1">
+            <ul className="-mx-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1 custom-scrollbar">
               {lista.map((v) => {
                 const [et, ec] = estadoVenta(v), on = elegida?.ventaDocId === v.ventaDocId;
                 return (
                   <li key={v.ventaDocId}>
                     <button type="button" onClick={() => setElegidaId(v.ventaDocId)} aria-pressed={on}
-                      className={cn('flex w-full items-center gap-4 rounded-[18px] px-4 py-3 text-left transition-colors', on ? 'bg-sky-500/10 ring-1 ring-inset ring-sky-500/60' : 'hover:bg-[#252526]')}>
+                      className={cn('flex w-full items-center gap-4 rounded-[18px] px-4 py-3 text-left transition-colors', on ? 'bg-[#1e1e1e]' : 'hover:bg-[#2e2e2e]')}>
                       <ReceiptText className="h-5 w-5 shrink-0 text-slate-400" strokeWidth={1.75} />
                       <span className="min-w-0 flex-1 leading-tight">
                         <span className="block truncate text-[15px] font-semibold text-slate-100">{v.clienteNombre}</span>
@@ -113,7 +113,7 @@ export function HistorialEscritorio({ regresar }: { regresar: string }) {
               })}
               {total > lista.length && (
                 <li className="pt-2">
-                  <button type="button" onClick={() => h.setItemsPerPage(h.itemsPerPage + PASO)} className="h-10 w-full rounded-full bg-[#252526] text-[13.5px] font-semibold text-sky-400 hover:bg-[#313131]">
+                  <button type="button" onClick={() => h.setItemsPerPage(h.itemsPerPage + PASO)} className="h-10 w-full rounded-full bg-[#1e1e1e] text-[13.5px] font-semibold text-sky-400 hover:bg-[#313131]">
                     Ver {Math.min(PASO, total - lista.length)} más
                   </button>
                 </li>
@@ -122,7 +122,7 @@ export function HistorialEscritorio({ regresar }: { regresar: string }) {
           )}
         </section>
 
-        <section className="flex flex-col overflow-y-auto rounded-[22px] bg-[#1e1e1e] p-6 lg:h-[calc(100dvh-12.5rem)]">
+        <section className="flex min-h-0 flex-col overflow-y-auto p-6 custom-scrollbar">
           {elegida ? (
             <DetalleVentaEscritorio v={elegida} onAnular={() => h.setVentaAAnular(elegida)} onCambiar={(pago) => h.setPagoACambiar({ pago, ventaDocId: elegida.ventaDocId })} />
           ) : (

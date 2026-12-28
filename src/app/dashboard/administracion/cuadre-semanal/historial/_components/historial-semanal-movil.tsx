@@ -4,7 +4,7 @@ import { EsqueletoLista } from '@/components/movil/esqueleto';
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { doc, getDoc, type Firestore } from 'firebase/firestore';
+import type { Firestore } from 'firebase/firestore';
 import { ArrowRight, CalendarCheck, Loader2 } from '@/components/movil/iconos';
 import { cn } from '@/lib/utils';
 import { CIFRA } from '@/components/movil/fuentes';
@@ -15,6 +15,7 @@ import { BotonLupa, CampoLupa } from '@/components/movil/lupa';
 import { FilaMov, PASO, VerMas } from '@/app/dashboard/administracion/monitoreo-integral/_components/movil/comun';
 import { Cabecera } from '@/app/dashboard/compras/_components/movil/paginas-compra';
 import { useHistorialCuadreSemanal, type CuadreSemanalConId as C } from '../_hooks/use-historial-cuadre-semanal';
+import { useRegistrosSemanal } from '../_hooks/use-registros-semanal';
 import { LISTA, NOTA } from '@/components/movil/campos';
 
 const qN = (n: number) => (n < 0 ? `−${q(-n)}` : q(n));
@@ -86,44 +87,10 @@ function Historial({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   );
 }
 
-// Grupos de registros procesados: [título, ruta de la colección, ids, monto y nombre de cada documento].
-type Grupo = { titulo: string; ruta: string; ids: string[]; monto: (d: any) => number; nombre: (d: any) => string };
-
-function useRegistros(firestore: Firestore | null, grupos: Grupo[]) {
-  const [filas, setFilas] = useState<{ key: string; titulo: string; sub: string; monto: number; t: number }[] | null>(null);
-  useEffect(() => {
-    if (!firestore) return;
-    let vivo = true;
-    Promise.all(grupos.flatMap((g) => g.ids.map(async (id) => {
-      const s = await getDoc(doc(firestore, g.ruta, id));
-      if (!s.exists()) return null;
-      const d: any = s.data();
-      const f = d.fecha || d.fechaEnvio || d.fechaTraslado;
-      return { key: `${g.titulo}/${g.ruta}/${id}`, titulo: g.nombre(d), sub: `${g.titulo}${f?.toDate ? ` · ${format(f.toDate(), 'd MMM · h:mm a', { locale: es })}` : ''}`, monto: g.monto(d) || 0, t: f?.toMillis ? f.toMillis() : 0 };
-    }))).then((r) => vivo && setFilas((r.filter((x) => x && Math.abs(x.monto) >= 0.005) as any[]).sort((a, b) => b.t - a.t))).catch(() => vivo && setFilas([]));
-    return () => { vivo = false; };
-  }, [firestore]); // eslint-disable-line react-hooks/exhaustive-deps
-  return filas;
-}
-
 /** Detalle de un cuadre semanal: lo liquidado y entre qué cuentas, y los registros que entraron y salieron. */
 function Detalle({ c, firestore, sucursalId }: { c: C; firestore: Firestore | null; sucursalId: string | null }) {
-  const r = c.resumen, ids = c.idsProcesados, s = `sucursales/${sucursalId}`;
-  const entra = r.totalIngresosEfectivo + r.totalIngresosTarjeta + (r.totalIngresosTragamonedas || 0) + (r.totalIngresosTraslados || 0) + (r.totalIngresosTrasladosCuentas || 0);
-  const sale = r.totalCompras + r.totalGastos + (r.totalEgresosTrasladosCuentas || 0);
-  const cuenta = (d: any) => `Cuenta de ${d.clienteDestinoNombre}`;
-  const entradas = useRegistros(firestore, [
-    { titulo: 'Efectivo', ruta: `${s}/cierre_caja`, ids: ids.ingresosEfectivo, monto: (d) => d.totalLiquidado, nombre: (d) => `Cierre #${d.idCuadre}` },
-    { titulo: 'Tarjeta', ruta: `${s}/cierre_caja`, ids: ids.ingresosTarjeta, monto: (d) => d.pagosTarjeta, nombre: (d) => `Cierre #${d.idCuadre}` },
-    { titulo: 'Tragamonedas', ruta: `${s}/cuadre_tragamonedas`, ids: ids.ingresosTragamonedas || [], monto: (d) => d.gananciaATrasladar, nombre: (d) => `Cuadre #${d.idCuadre}` },
-    { titulo: 'Traslado', ruta: 'traslados', ids: ids.ingresosTraslados || [], monto: (d) => d.costoTotalTraslado, nombre: (d) => `#TR-${d.idTraslado} a ${d.sucursalDestinoNombre}` },
-    { titulo: 'Cuenta trasladada', ruta: 'traslados_cuentas', ids: ids.ingresosTrasladosCuentas || [], monto: (d) => d.montoPagadoEnDestino, nombre: cuenta },
-  ]);
-  const salidas = useRegistros(firestore, [
-    { titulo: 'Compra', ruta: `${s}/compras`, ids: ids.compras, monto: (d) => d.montoTotal, nombre: (d) => `Compra #${d.idCompra} · ${d.proveedorNombre || 'Sin proveedor'}` },
-    { titulo: 'Gasto', ruta: `${s}/gastos`, ids: ids.gastos, monto: (d) => d.monto, nombre: (d) => d.descripcion },
-    { titulo: 'Cuenta trasladada', ruta: 'traslados_cuentas', ids: ids.egresosTrasladosCuentas || [], monto: (d) => d.montoPagadoEnDestino, nombre: cuenta },
-  ]);
+  const r = c.resumen;
+  const { entra, sale, entradas, salidas } = useRegistrosSemanal(c, firestore, sucursalId);
 
   const Lista = ({ titulo, filas, signo }: { titulo: string; filas: typeof entradas; signo: '+' | '−' }) =>
     filas && filas.length === 0 ? null : (

@@ -31,18 +31,18 @@ export function HistorialCierresEscritorio({ regresar }: { regresar: string }) {
       <EncabezadoAcento titulo="Historial de cierres" descripcion="Cierres de caja y sus entregas pendientes." icono={History}
         accesos={<Link href={regresar} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1e1e1e] px-4 text-[13.5px] font-semibold text-slate-200 hover:bg-[#313131]"><ArrowLeft className="h-4 w-4 text-sky-400" />Regresar</Link>} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section className="flex flex-col gap-3 rounded-[22px] bg-[#1e1e1e] p-4 lg:h-[calc(100dvh-12.5rem)]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[26px] bg-[#1e1e1e] lg:h-[calc(100dvh-12.5rem)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <section className="flex min-h-0 flex-col gap-3 bg-[#252526] p-5">
           <div className="flex items-center gap-2">
             {buscando ? (
               <label className="relative block flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input value={h.filtro} onChange={(e) => h.setFiltro(e.target.value)} placeholder="# de cierre, usuario u observación" autoFocus
                   onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); cerrarBuscar(); } }}
-                  className="h-11 w-full rounded-full border border-[#2e2e2e] bg-[#252526] pl-10 pr-4 text-[14px] text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none" />
+                  className="h-11 w-full rounded-full border border-[#2e2e2e] bg-[#1e1e1e] pl-10 pr-4 text-[14px] text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none" />
               </label>
             ) : (
-              <div role="tablist" className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-[#252526] p-1">
+              <div role="tablist" className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-[#1e1e1e] p-1">
                 {([[false, 'Pendientes', h.totalPendientes], [true, 'Todos', h.totalCargados]] as const).map(([todos, t, n]) => {
                   const on = h.mostrarTodos === todos;
                   return (
@@ -55,7 +55,7 @@ export function HistorialCierresEscritorio({ regresar }: { regresar: string }) {
               </div>
             )}
             <button type="button" onClick={() => (buscando ? cerrarBuscar() : setBuscar(true))} aria-label={buscando ? 'Cerrar búsqueda' : 'Buscar cierre'} title={buscando ? 'Cerrar búsqueda' : 'Buscar cierre'}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#252526] text-slate-300 hover:bg-[#313131]">
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#1e1e1e] text-slate-300 hover:bg-[#313131]">
               {buscando ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </button>
           </div>
@@ -77,13 +77,13 @@ export function HistorialCierresEscritorio({ regresar }: { regresar: string }) {
                 {!h.mostrarTodos && !h.filtro && <p className="max-w-[260px] text-[13px] text-slate-400">Elige «Todos» para ver los cierres anteriores.</p>}
               </div>
             ) : (
-              <ul className="divide-y divide-[#2e2e2e]">
+              <ul className="space-y-0.5">
                 {lista.map((x) => {
                   const on = elegido?.id === x.id, f = toDate(x.fecha), pend = conPendiente(x);
                   return (
                     <li key={x.id}>
                       <button type="button" onClick={() => setElegidoId(x.id)}
-                        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors', on ? 'bg-[#252526]' : 'hover:bg-[#252526]')}>
+                        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors', on ? 'bg-[#1e1e1e]' : 'hover:bg-[#2e2e2e]')}>
                         <span className="min-w-0 flex-1 leading-tight">
                           <span className="flex items-center gap-2 text-[14.5px] font-bold text-slate-50">
                             #{x.idCuadre}<span className="font-medium text-slate-400">{format(f, "EEE d 'de' MMM, h:mm a", { locale: es })}</span>
@@ -104,14 +104,14 @@ export function HistorialCierresEscritorio({ regresar }: { regresar: string }) {
               </ul>
             )}
             {h.totalItems > lista.length && !h.isLoading && (
-              <button type="button" onClick={() => h.setItemsPerPage(h.itemsPerPage + PASO)} className="mx-auto mt-3 flex h-10 items-center rounded-full bg-[#252526] px-5 text-[13.5px] font-semibold text-slate-200 hover:bg-[#313131]">
+              <button type="button" onClick={() => h.setItemsPerPage(h.itemsPerPage + PASO)} className="mx-auto mt-3 flex h-10 items-center rounded-full bg-[#1e1e1e] px-5 text-[13.5px] font-semibold text-slate-200 hover:bg-[#313131]">
                 Ver más
               </button>
             )}
           </div>
         </section>
 
-        <section className="rounded-[22px] bg-[#1e1e1e] p-6 lg:h-[calc(100dvh-12.5rem)] lg:overflow-y-auto custom-scrollbar">
+        <section className="min-h-0 p-6 lg:overflow-y-auto custom-scrollbar">
           {elegido ? <DetalleCierre c={elegido} /> : (
             <div className="flex h-full min-h-[360px]">
               <Ilustracion icono={<Archive className="h-9 w-9" />} tono="sky" titulo="Elige un cierre" texto="Toca un cierre de la lista para ver su detalle." />
